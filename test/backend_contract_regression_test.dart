@@ -144,6 +144,7 @@ class _Checkout extends RemoteCheckoutRepository {
   Future<Map<String, dynamic>> quote(
     ShippingType shipping, {
     String? couponCode,
+    List<String>? cartItemIds,
   }) async {
     quotes++;
     return {
@@ -272,6 +273,7 @@ void main() {
           expect(request.url.path, '/api/v1/orders');
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           expect(body['quoteFingerprint'], 'displayed-price');
+          expect(body['cartItemIds'], ['line-1']);
           expect(body['expectedCartItems'], [
             {'id': 'line-1', 'quantity': 1, 'revision': 7},
           ]);
@@ -392,6 +394,9 @@ void main() {
     );
     addTearDown(container.dispose);
     final vm = container.read(checkoutViewModelProvider.notifier);
+    container
+        .read(cartViewModelProvider.notifier)
+        .acceptServerSnapshot(const CartSnapshot(items: [_item]));
     final oldRequest = vm.refreshQuote();
     final newRequest = vm.refreshQuote();
     await Future<void>.delayed(Duration.zero);
@@ -422,6 +427,49 @@ void main() {
     expect(container.read(checkoutViewModelProvider).isQuoting, isFalse);
   });
 
+  test('checkout quotes only checked cart lines', () async {
+    final api = ApiClient(
+      storage: _Storage(),
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/v1/orders/quote');
+        expect((jsonDecode(request.body) as Map)['cartItemIds'], ['line-1']);
+        return _json({
+          'subtotal': 100000,
+          'shippingFee': 0,
+          'discount': 0,
+          'total': 100000,
+          'quoteFingerprint': 'selected',
+        });
+      }),
+    );
+    final repository = MockCartRepository()
+      ..save(
+        CartSnapshot(
+          items: [
+            _item,
+            _item.copyWith(serverId: 'line-2', selectedSize: 'L'),
+          ],
+        ),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        cartRepositoryProvider.overrideWithValue(repository),
+        checkoutRepositoryProvider.overrideWithValue(
+          RemoteCheckoutRepository(api, RemoteCartRepository(api)),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final cart = container.read(cartViewModelProvider.notifier);
+    cart.selectAll(false);
+    cart.selectItem(container.read(cartViewModelProvider).items.first, true);
+    await container.read(checkoutViewModelProvider.notifier).refreshQuote();
+    expect(
+      container.read(checkoutViewModelProvider).serverQuote?.fingerprint,
+      'selected',
+    );
+  });
+
   test('quote cannot be submitted while a refresh is pending', () async {
     final pending = Completer<http.Response>();
     final api = ApiClient(
@@ -434,6 +482,9 @@ void main() {
     );
     addTearDown(container.dispose);
     final vm = container.read(checkoutViewModelProvider.notifier);
+    container
+        .read(cartViewModelProvider.notifier)
+        .acceptServerSnapshot(const CartSnapshot(items: [_item]));
     final refresh = vm.refreshQuote();
     expect(container.read(checkoutViewModelProvider).isQuoting, isTrue);
     expect(await vm.placeOrder(), isNull);
@@ -483,12 +534,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final cta = find.widgetWithText(ElevatedButton, 'Tiến hành thanh toán →');
-      await tester.scrollUntilVisible(
-        cta,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      final cta = find.byKey(const ValueKey('cart-checkout'));
       expect(tester.widget<ElevatedButton>(cta).onPressed, isNull);
       final context = tester.element(find.byType(CartScreen));
       final container = ProviderScope.containerOf(context);
@@ -497,8 +543,8 @@ void main() {
       expect(container.read(cartViewModelProvider).subtotal, 0);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 1500));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.close_rounded).hitTestable(), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.close_rounded).hitTestable());
+      expect(find.byTooltip('Xóa sản phẩm').hitTestable(), findsOneWidget);
+      await tester.tap(find.byTooltip('Xóa sản phẩm').hitTestable());
       await tester.pumpAndSettle();
       expect(repository.load().items, isEmpty);
       expect(tester.takeException(), isNull);

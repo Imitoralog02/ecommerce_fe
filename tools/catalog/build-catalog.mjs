@@ -98,7 +98,7 @@ SELECT set_config('app.stock_actor_type','CATALOG_IMPORT',true),
   set_config('app.stock_actor','neora-catalog-25',true),
   set_config('app.stock_reason','Initial stock for 25 additional demo products',true);
 INSERT INTO inventory.inventory_variants(id,product_id,size,color,available,active)
-SELECT gen_random_uuid()::text,i.id,s.size,c.color_name,20,true
+SELECT encode(sha256(convert_to(i.id,'UTF8') || decode('00','hex') || convert_to(s.size,'UTF8') || decode('00','hex') || convert_to(c.color_name,'UTF8')),'hex'),i.id,s.size,c.color_name,20,true
 FROM catalog_inserted i JOIN product.product_sizes s ON s.product_id=i.id
 JOIN product.product_colors c ON c.product_id=i.id;
 SELECT count(*) AS new_products FROM catalog_inserted;

@@ -17,6 +17,17 @@ Tiến độ và các việc cần làm được theo dõi trong [FRONTEND_ROADM
 
 Thanh điều hướng chính gồm **Trang chủ**, **Cửa hàng**, **Thông báo**, **Giỏ hàng** và **Cá nhân**. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh.
 
+Giỏ hàng có ô chọn từng sản phẩm và “Chọn tất cả”. Danh sách sản phẩm cuộn riêng;
+khung tạm tính và nút thanh toán cố định phía dưới, chỉ tính các món đã chọn.
+Checkout gửi lựa chọn này vào cả API báo giá và tạo đơn; những món chưa mua vẫn
+được giữ trong giỏ. Phí giao hàng và mã ưu đãi được xác nhận ở bước thanh toán.
+
+Bấm **Mã ưu đãi** tại thanh toán để mở danh sách mã dùng được cho những sản phẩm
+đã chọn và cách giao hàng hiện tại. Mỗi mã hiển thị mức giảm thực tế; bấm **Áp dụng**
+để cập nhật tổng tiền, hoặc **Bỏ mã** để gỡ. Chế độ API kiểm tra từng mã qua báo giá
+backend; chế độ demo dùng điều kiện của voucher đã lưu trong ví. Danh sách có
+trạng thái tải, không có mã phù hợp và thử lại khi lỗi kết nối.
+
 ## Công nghệ và cấu trúc
 
 - Flutter/Dart; yêu cầu Dart SDK `^3.12.0` theo [`pubspec.yaml`](pubspec.yaml).
@@ -54,7 +65,7 @@ Khi sửa nội dung trong `lib/l10n/app_vi.arb` hoặc `lib/l10n/app_en.arb`, c
 
 ## Dữ liệu và giới hạn hiện tại
 
-Các repository `Remote...Repository` được dùng cho luồng mua sắm COD chính. Onboarding, một số cài đặt, ví voucher/xu, đánh giá, đổi trả, lịch sử xem/tìm kiếm, chat và phương thức thanh toán mẫu vẫn dùng mock hoặc `shared_preferences`. Quên mật khẩu, tìm kiếm bằng ảnh, chat hỗ trợ và kiểm tra kết nối vẫn là demo. Backend chưa hỗ trợ voucher, xu hay thanh toán điện tử; các lựa chọn này bị khóa ở checkout API. Dữ liệu local còn lại chưa phải kho lưu trữ an toàn cho thông tin cá nhân hoặc thanh toán thật.
+Các repository `Remote...Repository` được dùng cho luồng mua sắm COD chính. Onboarding, một số cài đặt, ví voucher/xu, đánh giá, đổi trả, lịch sử xem/tìm kiếm, chat và phương thức thanh toán mẫu vẫn dùng mock hoặc `shared_preferences`. Quên mật khẩu, tìm kiếm bằng ảnh, chat hỗ trợ và kiểm tra kết nối vẫn là demo. Checkout API dùng mã ưu đãi từ backend; ví voucher/xu local và các phương thức thanh toán điện tử chưa được tích hợp vào luồng COD thật. Dữ liệu local còn lại chưa phải kho lưu trữ an toàn cho thông tin cá nhân hoặc thanh toán thật.
 
 Chọn ảnh trong tìm kiếm, đánh giá hoặc đổi trả hiện lấy **ảnh minh họa có sẵn trong app**; ảnh đánh giá/đổi trả khớp với sản phẩm được chọn. Tìm kiếm ảnh chỉ so khớp các asset trong catalog mẫu. Để thử màn mất kết nối, mở **Cá nhân → Cài đặt → Trạng thái demo** và bật **Mô phỏng mất kết nối**. Nút **Thử lại** giữ nguyên màn khi chế độ mẫu còn bật; **Tiếp tục dùng app** sẽ thoát. Trạng thái này chỉ tồn tại trong phiên chạy, không kiểm tra mạng thật và không xóa dữ liệu mẫu.
 

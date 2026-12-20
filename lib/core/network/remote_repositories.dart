@@ -680,12 +680,14 @@ class RemoteCheckoutRepository implements CheckoutRepository {
   Future<Map<String, dynamic>> quote(
     ShippingType shipping, {
     String? couponCode,
+    List<String>? cartItemIds,
   }) async {
     await cart.settle();
     return asMap(
       await api.post('/orders/quote', {
         'shippingType': shipping.name.toUpperCase(),
         'couponCode': couponCode,
+        'cartItemIds': ?cartItemIds,
       }),
     );
   }
@@ -757,6 +759,7 @@ class RemoteCheckoutRepository implements CheckoutRepository {
       'phone': request.address.phoneNumber,
       'addressLine': request.address.fullAddress,
       'expectedCartItems': expectedCartItems,
+      'cartItemIds': expectedCartItems.map((item) => item['id']).toList(),
       'quoteFingerprint': quoteFingerprint,
       if (request.couponCode != null) 'couponCode': request.couponCode,
     };

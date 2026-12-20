@@ -8,6 +8,9 @@ class PromotionOffer {
     required this.available,
     required this.remainingUses,
     this.endsAt,
+    this.previewDiscount = 0,
+    this.benefitLabel,
+    this.conditions,
   });
 
   final String code;
@@ -18,4 +21,21 @@ class PromotionOffer {
   final bool available;
   final int? remainingUses;
   final DateTime? endsAt;
+  final double previewDiscount;
+  final String? benefitLabel;
+  final String? conditions;
+
+  PromotionOffer withPreview(double discount) => PromotionOffer(
+    code: code,
+    title: title,
+    type: type,
+    value: value,
+    minSubtotal: minSubtotal,
+    available: available,
+    remainingUses: remainingUses,
+    endsAt: endsAt,
+    previewDiscount: discount,
+    benefitLabel: benefitLabel,
+    conditions: conditions,
+  );
 }

@@ -47,6 +47,13 @@ Chạy lại không thay đổi sản phẩm, giá, đơn hoặc tồn kho đã 
 này để phục hồi/xóa dữ liệu. Lịch sử tồn kho được ghi qua trigger hiện có.
 Mã số trùng với sản phẩm khác sẽ làm toàn bộ giao dịch thất bại.
 
+Mã biến thể mới phải khớp `InventoryService.variantId`: SHA-256 của chuỗi byte
+UTF-8 `productId`, byte NUL, `size`, byte NUL, `colorName`. Script hiện dùng đúng
+quy tắc này. Bản nhập ban đầu dùng UUID nên API cũ không tìm thấy tồn kho, dù
+database có 20 sản phẩm/biến thể. Catalog đã được sửa để tra cứu theo bộ khóa
+duy nhất sản phẩm–size–màu và giữ nguyên ID có sẵn; không đổi/xóa lịch sử kho.
+Đã kiểm tra qua Gateway local: 90/90 biến thể mới trả `available=20`.
+
 Đã nạp vào database local trong phiên làm việc này: 25 sản phẩm mới; dữ liệu
 và tồn kho của 8 sản phẩm cũ được đối chiếu trước/sau và không thay đổi.
 

@@ -1,10 +1,103 @@
 # Frontend project context
 
-Updated: 2026-12-19
+Updated: 2026-12-21
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 Backend: D:\app\srcvscode\ecommerce_be (separate project context)
 
 ## Current objective and result
+
+Checkout now opens a scrollable offer picker when the user taps "Mã ưu đãi".
+It lists only promotions applicable to the selected checkout products and current
+shipping option, sorted by actual savings. Each row shows its code, title, actual
+discount/benefit, minimum spend and expiry when supplied. Apply and remove update
+the bill and close the picker; the applied code remains visible on Checkout.
+Loading, empty, retry and application-error states are implemented. A quota race
+keeps the picker open, reports the error and reloads the eligible list.
+
+Remote eligibility uses existing GET /promotions plus POST /orders/quote for the
+selected cartItemIds and shipping. Server subtotal and computed discount remain
+authoritative, including caps and quota; previews do not overwrite the current
+bill/coupon or consume uses. Invalid/expired/unavailable/zero-benefit offers are
+excluded. Connection/server failures display retry, rather than an empty list.
+Loading generations and selected-product/shipping context prevent stale lists.
+Local demo uses saved-wallet CartPricing rules, including product, membership,
+first-order and paid-shipping requirements. No backend source/data changes.
+
+Changed promotion_offer.dart, checkout_viewmodel.dart, checkout_screen.dart,
+added checkout_coupon_sheet.dart and test/checkout_promotions_test.dart; added
+CartViewModel.removeCoupon and documented the behavior in README. Fixed checkout
+shipping trailing-text overflow exposed at 360px with 150% text scaling.
+Checks: flutter analyze --no-pub clean; all 175 Flutter tests passed, including
+8 promotion tests (eligibility, selected subset, actual savings, stale loads,
+apply/remove, error/retry/empty, quota race, 100%/150% text). Debug APK built at
+build/app/outputs/flutter-apk/app-debug.apk. Test log is ignored at
+.dart_tool/checkout-promotions-tests.log. No live order/account mutation used;
+no commit/PR. Existing cart, catalog and stock-import dirty changes preserved.
+No blockers. Next: install/restart new build and test Checkout → Mã ưu đãi.
+Repository and Codex-home clean-code-context skill files remain absent; followed
+the supplied continuity workflow directly.
+
+## Previous cart selection and layout
+
+Reworked Cart for long lists and selective checkout. Cart now contains only a
+fixed select-all header, lazy scrolling product list with per-variant checkboxes,
+and a fixed bottom subtotal/selected quantity/checkout panel. Removed outfit,
+coupon and full bill blocks from the list; shipping/promotions are confirmed at
+Checkout. Initially available lines are selected; explicit selection is session
+state keyed by product/size/color and survives server ID and quantity updates.
+Unavailable unselected lines do not block buying other products. Empty selection
+disables checkout and displays zero. Unavailable explicitly selected lines block
+submission until deselected. Buy Now selects only the matching product variant.
+
+Checkout UI, local quote, remote quote/order payloads and mock order creation
+use only selected lines. Local success subtracts only purchased quantities;
+remote success retains existing ID/revision-based purchased-line reconciliation.
+Unselected items remain in the cart. API quote/create now send cartItemIds.
+Backend Order service supports this optional subset while preserving old clients
+that omit it; it rejects empty/duplicate/missing selections, binds selected rows
+to quote/revision/idempotency checks, and persists only selected order lines.
+Separate backend context and docs/flutter-api-contract.md record those changes.
+
+Changed cart entity/state/view, checkout state/view/repository, Buy Now, README,
+backend contract regression tests; added test/cart_selection_test.dart. Backend
+changed four ordering source files and added OrderSelectionTest. Checks: all 167
+Flutter tests passed; analyze clean; 53 Order tests passed with no skips, including
+isolated PostgreSQL tests. Debug APK built. Exported and visually inspected new
+build/editorial-previews/cart.png. Long-cart tests cover 12 products at 360x640,
+100%/150% text, fixed panel, selection totals, checkout subset and retained items.
+Replaced only local Order listener 8084 with tested JAR; its health is UP.
+Gateway/Catalog remain running. No real account/order purchase mutation was used
+for verification. No commit/PR. Prior unrelated dirty stock-import changes remain.
+Next: install/restart the new Flutter build and exercise cart selection on device.
+
+## Previous stock lookup fix
+
+Fixed newly added products incorrectly reported out of stock. Root cause was my
+initial SQL import assigning UUID variant IDs while InventoryService looked up
+only its derived canonical ID. The 90 imported rows already had stock 20 each.
+Did not replenish/reset/rekey them or rewrite the append-only stock ledger.
+
+Backend fix is in the separate ecommerce_be checkout: resolve stored variant IDs
+by unique product/size/color before availability, reserve/release/finalize, legacy
+batch matching, and inventory management. Existing IDs/history remain intact.
+37 Catalog tests passed (including PostgreSQL integration tests in isolated
+disposable databases), and catalog bootJar built. Restarted only the Java Catalog
+listener on port 8082 with the tested JAR; Gateway 8080 remained running. Live
+Gateway verification checked all 90 new variants: each available=20, stock sum
+still 1800. Runtime PID/logs are in ignored .dart_tool/stock-fix. No real order
+was created/cancelled in the app database for verification.
+
+Frontend changes in this follow-up are only tools/catalog/build-catalog.mjs,
+import-products.sql and its README: future imports use the backend's canonical
+variant ID bytes. Verified the real SQL against a disposable database copied
+from the catalog schema: 90/90 canonical IDs, stock 1800, second import retained
+an intentionally changed stock of 17. Dropped only that verified disposable DB.
+node --check and both repo diff whitespace checks passed. No Flutter source
+change/APK rebuild needed; previous 161 passing Flutter tests remain the last
+frontend suite. Preserve the existing dirty Flutter work. Next: user reopens
+product/cart to refresh stock; backend context records source paths and checks.
+
+## Previous original-product galleries
 
 Completed alternate galleries for all 8 original products: each now has its
 original cover plus 2 distinct reference-matched AI illustrations (3 images per

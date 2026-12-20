@@ -153,6 +153,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
       );
       return;
     }
+    final cart = ref.read(cartViewModelProvider);
+    final addedItem = cart.items
+        .where(
+          (item) =>
+              item.product.id == widget.product.id &&
+              item.selectedSize == _selectedSize &&
+              item.selectedColor == _selectedColorName,
+        )
+        .firstOrNull;
+    if (addedItem == null) return;
+    final notifier = ref.read(cartViewModelProvider.notifier);
+    notifier.selectAll(false);
+    notifier.selectItem(addedItem, true);
     Navigator.push(
       context,
       AppRouter.page(builder: (_) => const CheckoutScreen()),

@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'dart:convert';
 import '../../../home/domain/entities/product_entity.dart';
 
 class CartItemEntity {
@@ -21,6 +22,8 @@ class CartItemEntity {
   });
 
   double get totalPrice => product.price * quantity;
+  String get selectionKey =>
+      jsonEncode([product.id, selectedSize, selectedColor]);
 
   String get formattedTotalPrice {
     final formatter = NumberFormat('#,###', 'vi_VN');

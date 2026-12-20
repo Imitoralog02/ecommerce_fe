@@ -19,6 +19,9 @@ class CartState {
   final List<VoucherEntity> vouchers;
   final bool firstOrder;
 
+  /// Session-only variant selection; null initially selects available lines.
+  final Set<String>? selectedKeys;
+
   const CartState({
     this.errorMessage,
     required this.items,
@@ -27,25 +30,35 @@ class CartState {
     this.memberTier = '',
     this.vouchers = const [],
     this.firstOrder = false,
+    this.selectedKeys,
   });
 
   bool get hasUnavailableItems => items.any((item) => !item.available);
-  bool get canCheckout => items.isNotEmpty && !hasUnavailableItems;
-  double get subtotal => items.fold(
+  bool isSelected(CartItemEntity item) =>
+      selectedKeys?.contains(item.selectionKey) ?? item.available;
+  List<CartItemEntity> get selectedItems => items.where(isSelected).toList();
+  int get selectedItemCount =>
+      selectedItems.fold(0, (sum, item) => sum + item.quantity);
+  bool get hasSelectedUnavailableItems =>
+      selectedItems.any((item) => !item.available);
+  bool get canCheckout =>
+      selectedItems.isNotEmpty && !hasSelectedUnavailableItems;
+  double get subtotal => selectedItems.fold(
     0.0,
     (acc, item) => acc + (item.available ? item.totalPrice : 0),
   );
   PromotionResult get promotion => CartPricing.evaluate(
     appliedCoupon,
     subtotal: subtotal,
-    items: items,
+    items: selectedItems,
     voucher: vouchers.where((v) => v.code == appliedCoupon).firstOrNull,
     memberTier: memberTier,
     firstOrder: firstOrder,
   );
   double get discount => promotion.itemDiscount;
-  double get total =>
-      (subtotal - discount + shippingFee).clamp(0.0, double.infinity);
+  double get total => selectedItems.isEmpty
+      ? 0
+      : (subtotal - discount + shippingFee).clamp(0.0, double.infinity);
   int get totalItemCount => items.fold<int>(
     0,
     (acc, item) => acc + (item.available ? item.quantity : 0),
@@ -75,6 +88,7 @@ class CartState {
     List<VoucherEntity>? vouchers,
     bool? firstOrder,
     bool clearCoupon = false,
+    Set<String>? selectedKeys,
   }) {
     return CartState(
       errorMessage: errorMessage,
@@ -84,12 +98,50 @@ class CartState {
       memberTier: memberTier ?? this.memberTier,
       vouchers: vouchers ?? this.vouchers,
       firstOrder: firstOrder ?? this.firstOrder,
+      selectedKeys: (selectedKeys ?? this.selectedKeys)?.intersection(
+        (items ?? this.items).map((item) => item.selectionKey).toSet(),
+      ),
     );
   }
 }
 
 class CartViewModel extends Notifier<CartState> {
   int _syncGeneration = 0;
+
+  void selectItem(CartItemEntity item, bool selected) {
+    if (selected && !item.available) return;
+    final keys = state.selectedItems.map((item) => item.selectionKey).toSet();
+    selected ? keys.add(item.selectionKey) : keys.remove(item.selectionKey);
+    state = state.copyWith(selectedKeys: keys);
+  }
+
+  void selectAll(bool selected) {
+    state = state.copyWith(
+      selectedKeys: selected
+          ? state.items
+                .where((item) => item.available)
+                .map((item) => item.selectionKey)
+                .toSet()
+          : <String>{},
+    );
+  }
+
+  void removePurchasedItems(List<CartItemEntity> purchased) {
+    final quantities = {
+      for (final item in purchased) item.selectionKey: item.quantity,
+    };
+    _emit(
+      state.copyWith(
+        items: [
+          for (final item in state.items)
+            if (item.quantity > (quantities[item.selectionKey] ?? 0))
+              item.copyWith(
+                quantity: item.quantity - (quantities[item.selectionKey] ?? 0),
+              ),
+        ],
+      ),
+    );
+  }
 
   void acceptServerSnapshot(CartSnapshot snapshot) {
     _syncGeneration++;
@@ -427,6 +479,8 @@ class CartViewModel extends Notifier<CartState> {
     _emit(refreshed.copyWith(appliedCoupon: normalized));
     return true;
   }
+
+  void removeCoupon() => _emit(state.copyWith(clearCoupon: true));
 
   String? couponRejection(String code) {
     if (ref.read(cartRepositoryProvider) is RemoteCartRepository) {

@@ -17,6 +17,7 @@ import '../../../wallet/presentation/viewmodels/wallet_viewmodel.dart';
 import '../../domain/entities/checkout_quote.dart';
 import '../../domain/entities/checkout_selection.dart';
 import '../viewmodels/checkout_viewmodel.dart';
+import '../widgets/checkout_coupon_sheet.dart';
 import 'order_confirmed_screen.dart';
 import '../../../../core/network/remote_repositories.dart';
 
@@ -29,22 +30,41 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _noteController = TextEditingController();
-  final _couponController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
       ref.read(checkoutViewModelProvider.notifier).refreshQuote();
-      ref.read(checkoutViewModelProvider.notifier).loadOffers();
     });
   }
 
   @override
   void dispose() {
     _noteController.dispose();
-    _couponController.dispose();
     super.dispose();
+  }
+
+  Future<void> _showCouponSheet() async {
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.background,
+      builder: (_) => const FractionallySizedBox(
+        heightFactor: .84,
+        child: SafeArea(top: false, child: CheckoutCouponSheet()),
+      ),
+    );
+    if (!mounted || result == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.isEmpty ? 'Đã bỏ mã ưu đãi' : 'Đã áp dụng mã $result',
+        ),
+      ),
+    );
   }
 
   void _processPayment() async {
@@ -121,7 +141,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final selectedAddress = addressState.selectedAddress;
     final localQuote = CheckoutQuote.calculate(
       CartSnapshot(
-        items: cartState.items,
+        items: cartState.selectedItems,
         appliedCoupon: remoteMode ? null : cartState.appliedCoupon,
       ),
       CheckoutSelection(
@@ -179,7 +199,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 20),
             ),
 
-            if (cartState.hasUnavailableItems) ...[
+            if (cartState.hasSelectedUnavailableItems) ...[
               Text(
                 strings.removeUnavailableItemsMessage,
                 style: const TextStyle(color: AppColors.saleRed),
@@ -454,7 +474,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${cartState.totalItemCount} sản phẩm',
+                  '${cartState.selectedItemCount} sản phẩm',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -473,7 +493,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               child: Column(
                 children: [
-                  ...cartState.items.map(
+                  ...cartState.selectedItems.map(
                     (item) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
@@ -522,72 +542,71 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
             const SizedBox(height: 18),
 
-            if (remoteMode) ...[
-              if (checkoutState.offers.isNotEmpty) ...[
-                const Text(
-                  'Mã ưu đãi đang có',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: checkoutState.offers
-                      .map(
-                        (offer) => ActionChip(
-                          label: Text('${offer.code} · ${offer.title}'),
-                          onPressed: offer.available
-                              ? () {
-                                  _couponController.text = offer.code;
-                                  checkoutNotifier.applyCoupon(offer.code);
-                                }
-                              : null,
-                        ),
-                      )
-                      .toList(),
-                ),
-                const SizedBox(height: 12),
-              ],
-              TextField(
-                controller: _couponController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  labelText: 'Mã ưu đãi',
-                  hintText: 'NEORA10, NEORA30K, FREESHIP',
-                  suffixIcon: TextButton(
-                    onPressed: () async {
-                      final applied = await checkoutNotifier.applyCoupon(
-                        _couponController.text,
-                      );
-                      if (!context.mounted) return;
-                      if (applied) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              _couponController.text.trim().isEmpty
-                                  ? 'Đã bỏ mã ưu đãi'
-                                  : 'Đã áp dụng mã ưu đãi',
+            Material(
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: const BorderSide(color: AppColors.cardBorder),
+              ),
+              child: InkWell(
+                key: const ValueKey('checkout-coupon-picker'),
+                borderRadius: BorderRadius.circular(8),
+                onTap:
+                    checkoutState.isProcessing ||
+                        checkoutState.isQuoting ||
+                        cartState.selectedItems.isEmpty
+                    ? null
+                    : _showCouponSheet,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.confirmation_number_outlined,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Mã ưu đãi',
+                              style: TextStyle(fontWeight: FontWeight.w700),
                             ),
-                          ),
-                        );
-                      }
-                    },
-                    child: const Text('Áp dụng'),
+                            const SizedBox(height: 4),
+                            Text(
+                              (remoteMode
+                                      ? checkoutState.couponCode
+                                      : cartState.appliedCoupon) ??
+                                  'Chọn ưu đãi cho sản phẩm đã chọn',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppColors.textMuted,
+                      ),
+                    ],
                   ),
                 ),
               ),
-              if (checkoutState.errorMessage != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  checkoutState.errorMessage!,
-                  style: const TextStyle(
-                    color: AppColors.saleRed,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 18),
+            ),
+            if (checkoutState.errorMessage case final error?) ...[
+              const SizedBox(height: 8),
+              Text(
+                error,
+                style: const TextStyle(color: AppColors.saleRed, fontSize: 12),
+              ),
             ],
+            const SizedBox(height: 18),
 
             // 5. Order Total Breakdown
             Container(
@@ -833,14 +852,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               if (trailing != null) ...[
                 const SizedBox(width: 8),
-                Text(
-                  trailing,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: isPositiveTrailing
-                        ? AppColors.liveGreen
-                        : AppColors.textPrimary,
+                Flexible(
+                  child: Text(
+                    trailing,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: isPositiveTrailing
+                          ? AppColors.liveGreen
+                          : AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
