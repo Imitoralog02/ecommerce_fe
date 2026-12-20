@@ -601,4 +601,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get managePaymentMethodsAction => 'Quản lý phương thức thanh toán';
+
+  @override
+  String get productUnavailableLabel => 'Sản phẩm không còn bán';
+
+  @override
+  String get removeUnavailableItemsMessage =>
+      'Vui lòng xóa sản phẩm không còn bán để tiếp tục thanh toán.';
 }

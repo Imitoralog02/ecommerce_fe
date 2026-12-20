@@ -298,13 +298,21 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             // 4-Step Mini Timeline
             Row(
               children: [
-                _buildTimelineStep(1, 'Đặt hàng', currentStep >= 1),
+                Expanded(
+                  child: _buildTimelineStep(1, 'Đặt hàng', currentStep >= 1),
+                ),
                 _buildTimelineLine(currentStep >= 2),
-                _buildTimelineStep(2, 'Chuẩn bị', currentStep >= 2),
+                Expanded(
+                  child: _buildTimelineStep(2, 'Chuẩn bị', currentStep >= 2),
+                ),
                 _buildTimelineLine(currentStep >= 3),
-                _buildTimelineStep(3, 'Đang giao', currentStep >= 3),
+                Expanded(
+                  child: _buildTimelineStep(3, 'Đang giao', currentStep >= 3),
+                ),
                 _buildTimelineLine(currentStep >= 4),
-                _buildTimelineStep(4, 'Đã giao', currentStep >= 4),
+                Expanded(
+                  child: _buildTimelineStep(4, 'Đã giao', currentStep >= 4),
+                ),
               ],
             ),
           ],
@@ -342,6 +350,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         const SizedBox(height: 4),
         Text(
           title,
+          textAlign: TextAlign.center,
+          maxLines: 2,
           style: TextStyle(
             fontSize: 9.5,
             fontWeight: isCompleted ? FontWeight.w800 : FontWeight.w500,
@@ -353,12 +363,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   }
 
   Widget _buildTimelineLine(bool isCompleted) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        height: 2,
-        color: isCompleted ? AppColors.brandBlack : const Color(0xFFE5DDD3),
-      ),
+    return Container(
+      width: 4,
+      margin: const EdgeInsets.only(bottom: 16),
+      height: 2,
+      color: isCompleted ? AppColors.brandBlack : const Color(0xFFE5DDD3),
     );
   }
 
@@ -389,12 +398,14 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Địa Chỉ Nhận Hàng',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+              const Expanded(
+                child: Text(
+                  'Địa Chỉ Nhận Hàng',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -470,14 +481,17 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Sản Phẩm Đã Mua',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
+              const Expanded(
+                child: Text(
+                  'Sản Phẩm Đã Mua',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '${_currentOrder.totalItemCount} sản phẩm',
                 style: const TextStyle(
@@ -641,8 +655,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
               isGreen: true,
             ),
           const Divider(height: 20, color: Color(0xFFF0EBE3)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
                 'Tổng thanh toán:',
@@ -705,8 +722,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Mã đơn hàng:',
@@ -715,14 +732,17 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+              const SizedBox(height: 4),
               Row(
                 children: [
-                  Text(
-                    '#${_currentOrder.id}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.brandBlack,
+                  Expanded(
+                    child: Text(
+                      '#${_currentOrder.id}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.brandBlack,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -740,8 +760,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
                 'Thời gian đặt hàng:',
@@ -768,8 +791,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Widget _buildReceiptRow(String title, String value, {bool isGreen = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
           Text(
             title,

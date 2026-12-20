@@ -83,20 +83,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ? authState.email.trim()
                     : 'Chưa cập nhật số điện thoại'));
 
-    // Dynamic 4-stage order counts matching Figma layout
-    final pendingCount = orderState
-        .getOrdersByStatus(OrderStatus.pendingConfirmation)
-        .length;
-    final processingCount = orderState
-        .getOrdersByStatus(OrderStatus.processing)
-        .length;
-    final shippingCount = orderState
-        .getOrdersByStatus(OrderStatus.shipping)
-        .length;
-    final deliveredCount = orderState
-        .getOrdersByStatus(OrderStatus.delivered)
-        .length;
-
     final selectedAddress = addressState.selectedAddress;
     final addressHeaderLine = selectedAddress != null
         ? '${selectedAddress.label} • ${selectedAddress.isDefault ? 'Mặc định' : 'Đã lưu'}'
@@ -142,13 +128,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 20),
 
-              // 4. Đơn hàng của tôi (4 clean open-canvas status icons + badges)
+              // 4. Order shortcuts in the original single-row layout.
               _buildOrdersSection(
                 context,
-                pendingCount: pendingCount,
-                processingCount: processingCount,
-                shippingCount: shippingCount,
-                deliveredCount: deliveredCount,
+                pendingCount: orderState
+                    .getOrdersByStatus(OrderStatus.pendingConfirmation)
+                    .length,
+                processingCount: orderState
+                    .getOrdersByStatus(OrderStatus.processing)
+                    .length,
+                deliveredCount: orderState
+                    .getOrdersByStatus(OrderStatus.delivered)
+                    .length,
               ),
               const SizedBox(height: 16),
 
@@ -661,7 +652,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     BuildContext context, {
     required int pendingCount,
     required int processingCount,
-    required int shippingCount,
     required int deliveredCount,
   }) {
     return Column(
@@ -686,7 +676,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Navigator.push(
                   context,
                   AppRouter.page(
-                    builder: (_) => const OrderHistoryScreen(initialTabIndex: 0),
+                    builder: (_) =>
+                        const OrderHistoryScreen(initialTabIndex: 0),
                   ),
                 );
               },
@@ -730,7 +721,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Expanded(
               child: _buildOrderStatusItem(
                 context,
-                title: 'Chờ giao',
+                title: 'Chờ lấy hàng',
                 icon: Icons.inventory_2_outlined,
                 count: processingCount,
                 tabIndex: 2,
@@ -739,10 +730,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Expanded(
               child: _buildOrderStatusItem(
                 context,
-                title: 'Đang giao',
-                icon: Icons.local_shipping_outlined,
-                count: shippingCount,
-                tabIndex: 3,
+                title: 'Đã giao hàng',
+                icon: Icons.task_alt_outlined,
+                count: deliveredCount,
+                tabIndex: 4,
               ),
             ),
             Expanded(
@@ -785,11 +776,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Icon(
-                  icon,
-                  size: 24,
-                  color: const Color(0xFF474E3E),
-                ),
+                child: Icon(icon, size: 24, color: const Color(0xFF474E3E)),
               ),
               if (count > 0)
                 Positioned(
@@ -834,9 +821,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
               title,
-              maxLines: 2,
               textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontFamily: AppTypography.sansFont,
                 fontSize: 11.5,
@@ -1495,18 +1480,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    children: [
-                      'Ôm gọn tôn dáng',
-                      'Tôn dáng vừa vặn',
-                      'Rộng thoải mái (Relaxed)',
-                    ].map((fit) {
-                      final selected = tempFit == fit;
-                      return ChoiceChip(
-                        label: Text(fit),
-                        selected: selected,
-                        onSelected: (_) => setModalState(() => tempFit = fit),
-                      );
-                    }).toList(),
+                    children:
+                        [
+                          'Ôm gọn tôn dáng',
+                          'Tôn dáng vừa vặn',
+                          'Rộng thoải mái (Relaxed)',
+                        ].map((fit) {
+                          final selected = tempFit == fit;
+                          return ChoiceChip(
+                            label: Text(fit),
+                            selected: selected,
+                            onSelected: (_) =>
+                                setModalState(() => tempFit = fit),
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(

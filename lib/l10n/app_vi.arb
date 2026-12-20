@@ -200,5 +200,7 @@
   "mockCardEnding": "Thẻ mô phỏng •••• {lastFour}",
   "@mockCardEnding": {"placeholders": {"lastFour": {"type": "String"}}},
   "deviceWalletPaymentTitle": "Apple Pay / Google Pay",
-  "managePaymentMethodsAction": "Quản lý phương thức thanh toán"
+  "managePaymentMethodsAction": "Quản lý phương thức thanh toán",
+  "productUnavailableLabel": "Sản phẩm không còn bán",
+  "removeUnavailableItemsMessage": "Vui lòng xóa sản phẩm không còn bán để tiếp tục thanh toán."
 }

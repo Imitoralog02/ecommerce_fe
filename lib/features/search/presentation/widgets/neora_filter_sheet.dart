@@ -46,6 +46,7 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
     'Hoodie',
     'Áo len',
     'Sơ mi',
+    'Áo thun',
     'Túi',
     'Giày',
   ];

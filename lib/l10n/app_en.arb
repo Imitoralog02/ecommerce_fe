@@ -200,5 +200,7 @@
   "mockCardEnding": "Simulated card •••• {lastFour}",
   "@mockCardEnding": {"placeholders": {"lastFour": {"type": "String"}}},
   "deviceWalletPaymentTitle": "Apple Pay / Google Pay",
-  "managePaymentMethodsAction": "Manage payment methods"
+  "managePaymentMethodsAction": "Manage payment methods",
+  "productUnavailableLabel": "Product no longer available",
+  "removeUnavailableItemsMessage": "Remove unavailable products to continue to checkout."
 }

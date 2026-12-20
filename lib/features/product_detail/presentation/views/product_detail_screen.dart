@@ -37,6 +37,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
     with TickerProviderStateMixin {
   int _selectedColorIndex = 0;
   int _selectedThumbIndex = 0;
+  final _imagePageController = PageController();
   String _selectedSize = 'M';
 
   String get _selectedColorName =>
@@ -86,6 +87,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
 
   @override
   void dispose() {
+    _imagePageController.dispose();
     _cartBadgeController.dispose();
     super.dispose();
   }
@@ -182,6 +184,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final product = widget.product;
+    final gallery = product.galleryImagePaths;
+    final imageCount = gallery.isEmpty ? 1 : gallery.length;
     final reviewState = ref.watch(reviewViewModelProvider(product.id));
 
     return Scaffold(
@@ -285,7 +289,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Main Image + 1/4 Counter + 4 Thumbnail Strip
+            // 1. Actual product photographs and synchronized thumbnails.
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
               child: Column(
@@ -301,7 +305,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
                             key: _stageImageKey,
                             child: Hero(
                               tag: 'product_image_${product.id}',
-                              child: _buildProductImage(product, size: 240),
+                              child: PageView.builder(
+                                key: const ValueKey('product-gallery'),
+                                controller: _imagePageController,
+                                itemCount: imageCount,
+                                onPageChanged: (index) =>
+                                    setState(() => _selectedThumbIndex = index),
+                                itemBuilder: (_, index) => _buildProductImage(
+                                  product,
+                                  size: 240,
+                                  imagePath: gallery.isEmpty
+                                      ? null
+                                      : gallery[index],
+                                ),
+                              ),
                             ),
                           ),
                           Positioned(
@@ -319,7 +336,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
-                                '${_selectedThumbIndex + 1} / 4',
+                                '${_selectedThumbIndex + 1} / $imageCount',
                                 style: const TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
@@ -333,36 +350,47 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: List.generate(4, (idx) {
-                      final active = _selectedThumbIndex == idx;
-                      return Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(right: idx == 3 ? 0 : 8),
-                          child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _selectedThumbIndex = idx),
-                            child: Container(
-                              height: 64,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: active
-                                      ? AppColors.primary
-                                      : AppColors.cardBorder,
-                                  width: active ? 1.8 : 1.0,
-                                ),
+                  if (gallery.length > 1)
+                    Row(
+                      children: List.generate(gallery.length, (idx) {
+                        final active = _selectedThumbIndex == idx;
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              right: idx == gallery.length - 1 ? 0 : 8,
+                            ),
+                            child: GestureDetector(
+                              key: ValueKey('product-thumbnail-$idx'),
+                              onTap: () => _imagePageController.animateToPage(
+                                idx,
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOut,
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(3),
-                                child: _buildProductImage(product, size: 48),
+                              child: Container(
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: active
+                                        ? AppColors.primary
+                                        : AppColors.cardBorder,
+                                    width: active ? 1.8 : 1.0,
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(3),
+                                  child: _buildProductImage(
+                                    product,
+                                    size: 48,
+                                    imagePath: gallery[idx],
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
-                  ),
+                        );
+                      }),
+                    ),
                 ],
               ),
             ),
@@ -891,14 +919,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
     );
   }
 
-  Widget _buildProductImage(ProductEntity product, {required double size}) {
-    if (product.imagePath != null) {
-      return Image.asset(
-        product.imagePath!,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) =>
-            ProductVisualWidget(imageType: product.imageType, size: size),
-      );
+  Widget _buildProductImage(
+    ProductEntity product, {
+    required double size,
+    String? imagePath,
+  }) {
+    final path = imagePath ?? product.imagePath;
+    if (path != null) {
+      Widget error(BuildContext context, Object error, StackTrace? stack) =>
+          const Center(child: Icon(Icons.broken_image_outlined, size: 32));
+      if (Uri.tryParse(path)?.scheme == 'https') {
+        return Image.network(path, fit: BoxFit.contain, errorBuilder: error);
+      }
+      return Image.asset(path, fit: BoxFit.contain, errorBuilder: error);
     }
     return ProductVisualWidget(imageType: product.imageType, size: size);
   }

@@ -315,7 +315,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          item.product.title,
+                                          item.available
+                                              ? item.product.title
+                                              : strings.productUnavailableLabel,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
@@ -380,7 +382,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          item.formattedTotalPrice,
+                                          item.available
+                                              ? item.formattedTotalPrice
+                                              : '—',
                                           style: const TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w700,
@@ -402,8 +406,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                         child: Row(
                                           children: [
                                             InkWell(
-                                              onTap: () => cartNotifier
-                                                  .decrementQuantity(index),
+                                              onTap: item.available
+                                                  ? () => cartNotifier
+                                                        .decrementQuantity(
+                                                          index,
+                                                        )
+                                                  : null,
                                               child: const Padding(
                                                 padding: EdgeInsets.symmetric(
                                                   horizontal: 8,
@@ -424,8 +432,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                               ),
                                             ),
                                             InkWell(
-                                              onTap: () => cartNotifier
-                                                  .incrementQuantity(index),
+                                              onTap: item.available
+                                                  ? () => cartNotifier
+                                                        .incrementQuantity(
+                                                          index,
+                                                        )
+                                                  : null,
                                               child: const Padding(
                                                 padding: EdgeInsets.symmetric(
                                                   horizontal: 8,
@@ -610,19 +622,28 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   ),
                   const SizedBox(height: 20),
 
+                  if (cartState.hasUnavailableItems) ...[
+                    Text(
+                      strings.removeUnavailableItemsMessage,
+                      style: const TextStyle(color: AppColors.saleRed),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   // 5. Checkout CTA Button
                   SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          AppRouter.page(
-                            builder: (_) => const CheckoutScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: !cartState.canCheckout
+                          ? null
+                          : () {
+                              Navigator.push(
+                                context,
+                                AppRouter.page(
+                                  builder: (_) => const CheckoutScreen(),
+                                ),
+                              );
+                            },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,

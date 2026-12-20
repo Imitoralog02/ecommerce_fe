@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../media/data/product_gallery_resolver.dart';
 
 import '../../features/address/domain/entities/address_entity.dart';
 import '../../features/cart/domain/entities/cart_item_entity.dart';
@@ -44,6 +45,10 @@ ProductEntity productFromApi(dynamic value) {
     colorNames: List<String>.from(data['colorNames'] as List? ?? const []),
     imageType: data['imageType'] as String? ?? '',
     imagePath: data['imagePath'] as String?,
+    imagePaths: resolveProductGallery(
+      data['imagePath'] as String?,
+      data['imagePaths'] as List?,
+    ),
     tag: data['tag'] as String? ?? '',
     isHeroPiece: data['isHeroPiece'] as bool? ?? false,
     rating: (data['rating'] as num?)?.toDouble() ?? 0,
@@ -89,6 +94,8 @@ CartSnapshot cartFromApi(dynamic value) {
         selectedSize: item['selectedSize'] as String,
         selectedColor: item['selectedColor'] as String,
         quantity: item['quantity'] as int,
+        revision: (item['revision'] as num?)?.toInt() ?? 0,
+        available: item['available'] as bool? ?? true,
       );
     }).toList(),
     discount: asAmount(data['discount']),
@@ -139,6 +146,7 @@ OrderEntity orderFromApi(dynamic value, {AddressEntity? address}) {
           colorNames: [item['selectedColor'] as String],
           imageType: '',
           imagePath: item['imagePath'] as String?,
+          imagePaths: resolveProductGallery(item['imagePath'] as String?, null),
         ),
         selectedSize: item['selectedSize'] as String,
         selectedColor: item['selectedColor'] as String,

@@ -1159,6 +1159,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quản lý phương thức thanh toán'**
   String get managePaymentMethodsAction;
+
+  /// No description provided for @productUnavailableLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm không còn bán'**
+  String get productUnavailableLabel;
+
+  /// No description provided for @removeUnavailableItemsMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng xóa sản phẩm không còn bán để tiếp tục thanh toán.'**
+  String get removeUnavailableItemsMessage;
 }
 
 class _AppLocalizationsDelegate

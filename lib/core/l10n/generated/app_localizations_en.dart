@@ -604,4 +604,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get managePaymentMethodsAction => 'Manage payment methods';
+
+  @override
+  String get productUnavailableLabel => 'Product no longer available';
+
+  @override
+  String get removeUnavailableItemsMessage =>
+      'Remove unavailable products to continue to checkout.';
 }

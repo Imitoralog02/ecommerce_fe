@@ -7,6 +7,8 @@ class CartItemEntity {
   final String selectedSize;
   final String selectedColor;
   final int quantity;
+  final int revision;
+  final bool available;
 
   const CartItemEntity({
     this.serverId,
@@ -14,6 +16,8 @@ class CartItemEntity {
     required this.selectedSize,
     this.selectedColor = 'Trắng kem',
     this.quantity = 1,
+    this.revision = 0,
+    this.available = true,
   });
 
   double get totalPrice => product.price * quantity;
@@ -29,6 +33,8 @@ class CartItemEntity {
     String? selectedSize,
     String? selectedColor,
     int? quantity,
+    int? revision,
+    bool? available,
   }) {
     return CartItemEntity(
       serverId: serverId ?? this.serverId,
@@ -36,6 +42,8 @@ class CartItemEntity {
       selectedSize: selectedSize ?? this.selectedSize,
       selectedColor: selectedColor ?? this.selectedColor,
       quantity: quantity ?? this.quantity,
+      revision: revision ?? this.revision,
+      available: available ?? this.available,
     );
   }
 }

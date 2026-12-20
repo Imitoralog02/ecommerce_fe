@@ -9,6 +9,7 @@ class CheckoutQuote {
     required this.shippingFee,
     required this.discount,
     required this.total,
+    this.fingerprint,
     this.coinReward = 0,
     this.giftDescription,
     this.promotionReason,
@@ -18,6 +19,7 @@ class CheckoutQuote {
   final double shippingFee;
   final double discount;
   final double total;
+  final String? fingerprint;
   final int coinReward;
   final String? giftDescription;
   final String? promotionReason;
@@ -30,7 +32,7 @@ class CheckoutQuote {
   }) {
     final subtotal = cart.items.fold<double>(
       0,
-      (sum, item) => sum + item.totalPrice,
+      (sum, item) => sum + (item.available ? item.totalPrice : 0),
     );
     final baseShippingFee = selection.shippingFee;
     final promotion = CartPricing.evaluate(

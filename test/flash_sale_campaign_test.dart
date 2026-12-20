@@ -37,9 +37,11 @@ void main() {
   test('offer stock is deterministic, bounded and shared by product id', () {
     final products = MockProductRepository.mockCatalog;
     expect(
-      FlashSaleCampaign.offers.keys.toSet(),
       products.map((product) => product.id).toSet(),
+      containsAll(FlashSaleCampaign.offers.keys),
     );
+    // New catalog items are not enrolled into a promotion implicitly.
+    expect(FlashSaleCampaign.offers.containsKey('prod_catalog_83'), isFalse);
     final offer = FlashSaleCampaign.offers[products.first.id]!;
     final slot = FlashSaleCampaign.slots.first;
     final early = DateTime(2026, 10, 19, 9);

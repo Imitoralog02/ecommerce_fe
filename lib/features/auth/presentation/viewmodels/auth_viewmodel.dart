@@ -125,6 +125,22 @@ class AuthViewModel extends Notifier<AuthState> {
     );
   }
 
+  Future<void> restoreSession() async {
+    final repository = ref.read(authRepositoryProvider);
+    if (repository is! RemoteAuthRepository) return;
+    await repository.api.restoreSession();
+    if (!ref.mounted ||
+        state.isLoading ||
+        state.isAuthenticated == repository.api.isAuthenticated) {
+      return;
+    }
+    state = state.copyWith(isAuthenticated: repository.api.isAuthenticated);
+    _invalidateSessionData();
+    if (repository.api.isAuthenticated) {
+      unawaited(_loadProfile(repository));
+    }
+  }
+
   void switchTab(AuthTab tab) {
     state = state.copyWith(
       currentTab: tab,

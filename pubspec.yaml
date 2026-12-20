@@ -67,6 +67,8 @@ flutter:
   assets:
     - assets/images/
     - assets/images/real/
+    - assets/images/catalog/
+    - assets/images/legacy_gallery/
     - assets/fonts/
 
   fonts:

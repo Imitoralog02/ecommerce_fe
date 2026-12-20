@@ -462,8 +462,11 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
             // Total payment row
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Text(
                     '${order.totalItemCount} sản phẩm',
@@ -473,24 +476,26 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  Row(
-                    children: [
-                      const Text(
-                        'Thành tiền: ',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.textSecondary,
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: 'Thành tiền: ',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        order.formattedTotal,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.primaryBurgundy,
+                        TextSpan(
+                          text: order.formattedTotal,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.primaryBurgundy,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -501,8 +506,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
             // Action Buttons Footer
             Padding(
               padding: const EdgeInsets.all(12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: 8,
                 children: [
                   // Tracking button (for shipping / processing)
                   if (order.status == OrderStatus.shipping ||

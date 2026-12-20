@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/media/data/legacy_product_images.dart';
+import 'expanded_product_catalog.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/repositories/product_repository.dart';
 
@@ -22,6 +24,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'BÁN CHẠY',
       imageType: 'dress',
       imagePath: 'assets/images/real/p_dress.jpg',
+      imagePaths: legacyDressWrapImages,
       isHeroPiece: true,
       rating: 4.9,
       reviewCount: 348,
@@ -46,6 +49,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'DỄ PHỐI',
       imageType: 'knit_sweater',
       imagePath: 'assets/images/real/p_knit.jpg',
+      imagePaths: legacyKnitImages,
       rating: 4.8,
       reviewCount: 178,
       soldCount: 860,
@@ -69,6 +73,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'MỚI',
       imageType: 'hoodie',
       imagePath: 'assets/images/real/p_hoodie.jpg',
+      imagePaths: legacyHoodieImages,
       rating: 4.9,
       reviewCount: 245,
       soldCount: 2100,
@@ -96,6 +101,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'DỄ PHỐI',
       imageType: 'shirt',
       imagePath: 'assets/images/real/p_shirt.jpg',
+      imagePaths: legacyShirtImages,
       rating: 4.8,
       reviewCount: 126,
       soldCount: 640,
@@ -119,6 +125,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'BÁN CHẠY',
       imageType: 'jeans',
       imagePath: 'assets/images/real/p_jeans.jpg',
+      imagePaths: legacyJeansImages,
       rating: 4.8,
       reviewCount: 310,
       soldCount: 1500,
@@ -142,6 +149,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'DỄ PHỐI',
       imageType: 'sneaker',
       imagePath: 'assets/images/real/p_sneaker.jpg',
+      imagePaths: legacySneakerImages,
       rating: 4.9,
       reviewCount: 520,
       soldCount: 3200,
@@ -165,6 +173,7 @@ class MockProductRepository implements ProductRepository {
       tag: 'ĐIỂM NHẤN',
       imageType: 'bag',
       imagePath: 'assets/images/real/p_bag.jpg',
+      imagePaths: legacyBagImages,
       rating: 4.9,
       reviewCount: 188,
       soldCount: 930,
@@ -188,11 +197,13 @@ class MockProductRepository implements ProductRepository {
       tag: 'MỚI',
       imageType: 'dress',
       imagePath: 'assets/images/real/p_dress_side.jpg',
+      imagePaths: legacyDressSideImages,
       rating: 4.8,
       reviewCount: 119,
       soldCount: 720,
       isFavorite: true,
     ),
+    ...expandedProductCatalog,
   ];
 
   @override

@@ -29,7 +29,12 @@ class CartState {
     this.firstOrder = false,
   });
 
-  double get subtotal => items.fold(0.0, (acc, item) => acc + item.totalPrice);
+  bool get hasUnavailableItems => items.any((item) => !item.available);
+  bool get canCheckout => items.isNotEmpty && !hasUnavailableItems;
+  double get subtotal => items.fold(
+    0.0,
+    (acc, item) => acc + (item.available ? item.totalPrice : 0),
+  );
   PromotionResult get promotion => CartPricing.evaluate(
     appliedCoupon,
     subtotal: subtotal,
@@ -41,8 +46,10 @@ class CartState {
   double get discount => promotion.itemDiscount;
   double get total =>
       (subtotal - discount + shippingFee).clamp(0.0, double.infinity);
-  int get totalItemCount =>
-      items.fold<int>(0, (acc, item) => acc + item.quantity);
+  int get totalItemCount => items.fold<int>(
+    0,
+    (acc, item) => acc + (item.available ? item.quantity : 0),
+  );
 
   String get formattedSubtotal {
     final formatter = NumberFormat('#,###', 'vi_VN');
@@ -83,6 +90,16 @@ class CartState {
 
 class CartViewModel extends Notifier<CartState> {
   int _syncGeneration = 0;
+
+  void acceptServerSnapshot(CartSnapshot snapshot) {
+    _syncGeneration++;
+    state = state.copyWith(
+      items: snapshot.items,
+      shippingFee: snapshot.shippingFee,
+      errorMessage: '',
+    );
+  }
+
   @override
   CartState build() {
     final repository = ref.read(cartRepositoryProvider);
@@ -210,6 +227,10 @@ class CartViewModel extends Notifier<CartState> {
   }
 
   bool addToCart(ProductEntity product, [String? size, String? color]) {
+    if (!product.isAvailable) {
+      state = state.copyWith(errorMessage: 'Sản phẩm không còn bán.');
+      return false;
+    }
     final selectedSize =
         size ??
         (product.availableSizes.isNotEmpty
@@ -261,6 +282,10 @@ class CartViewModel extends Notifier<CartState> {
     String? size,
     String? color,
   ]) async {
+    if (!product.isAvailable) {
+      state = state.copyWith(errorMessage: 'Sản phẩm không còn bán.');
+      return false;
+    }
     final repository = ref.read(cartRepositoryProvider);
     if (repository is RemoteCartRepository && !repository.api.isAuthenticated) {
       state = state.copyWith(
@@ -336,7 +361,7 @@ class CartViewModel extends Notifier<CartState> {
           (size == null || i.selectedSize == size) &&
           (color == null || i.selectedColor == color),
     );
-    if (index >= 0) {
+    if (index >= 0 && state.items[index].available) {
       final updatedList = List<CartItemEntity>.from(state.items);
       updatedList[index] = updatedList[index].copyWith(quantity: quantity);
       _emit(state.copyWith(items: updatedList));
@@ -356,7 +381,9 @@ class CartViewModel extends Notifier<CartState> {
   }
 
   void incrementQuantity(int index) {
-    if (index >= 0 && index < state.items.length) {
+    if (index >= 0 &&
+        index < state.items.length &&
+        state.items[index].available) {
       final updatedList = List<CartItemEntity>.from(state.items);
       updatedList[index] = updatedList[index].copyWith(
         quantity: updatedList[index].quantity + 1,
@@ -366,7 +393,9 @@ class CartViewModel extends Notifier<CartState> {
   }
 
   void decrementQuantity(int index) {
-    if (index >= 0 && index < state.items.length) {
+    if (index >= 0 &&
+        index < state.items.length &&
+        state.items[index].available) {
       final updatedList = List<CartItemEntity>.from(state.items);
       if (updatedList[index].quantity > 1) {
         updatedList[index] = updatedList[index].copyWith(

@@ -14,6 +14,8 @@ enum PlaceOrderFailure {
   missingAddress,
   invalidCoupon,
   paymentUnavailable,
+  unavailableItems,
+  quoteRequired,
 }
 
 class PlaceOrderException implements Exception {
@@ -36,9 +38,16 @@ class PlaceOrderUseCase {
     bool firstOrder = false,
     bool serverPricing = false,
     String? serverCouponCode,
+    CheckoutQuote? serverQuote,
   }) {
     if (cart.items.isEmpty) {
       throw const PlaceOrderException(PlaceOrderFailure.emptyCart);
+    }
+    if (cart.items.any((item) => !item.available)) {
+      throw const PlaceOrderException(PlaceOrderFailure.unavailableItems);
+    }
+    if (serverPricing && serverQuote?.fingerprint?.isNotEmpty != true) {
+      throw const PlaceOrderException(PlaceOrderFailure.quoteRequired);
     }
 
     final address =
@@ -94,12 +103,14 @@ class PlaceOrderUseCase {
         items: List.unmodifiable(cart.items),
         address: address,
         selection: selection,
-        quote: CheckoutQuote.calculate(
-          cart,
-          selection,
-          wallet: wallet,
-          firstOrder: firstOrder,
-        ),
+        quote:
+            serverQuote ??
+            CheckoutQuote.calculate(
+              cart,
+              selection,
+              wallet: wallet,
+              firstOrder: firstOrder,
+            ),
         couponCode: serverPricing ? serverCouponCode : cart.appliedCoupon,
       ),
     );

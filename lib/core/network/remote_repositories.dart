@@ -35,12 +35,11 @@ class RemoteAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    await api.authenticate('/auth/register', {
+    await api.registerAccount({
       'fullName': fullName,
       'email': email,
       'password': password,
     });
-    await api.logout();
   }
 
   @override
@@ -163,13 +162,15 @@ class RemoteCartRepository implements CartRepository {
   Future<CartSnapshot> refresh() async {
     _ensureOwner();
     final owner = _owner;
-    await _pending;
+    final settledChanges = _pending;
+    await settledChanges;
     final response = await api.get('/cart');
     if (owner != api.userId) {
       throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
     }
     _cache = cartFromApi(response);
     _loaded = true;
+    if (identical(settledChanges, _pending)) _lastError = null;
     return _cache;
   }
 
@@ -480,13 +481,36 @@ class RemoteWishlistRepository implements WishlistRepository {
   }
 
   List<ProductEntity> _fromResponse(dynamic response) =>
-      asList(asMap(response)['items'])
-          .map(
-            (item) => productFromApi(
-              asMap(item)['product'],
-            ).copyWith(isFavorite: true),
-          )
-          .toList();
+      asList(asMap(response)['items']).map((entry) {
+        final item = asMap(entry);
+        final id = item['productId'] as String;
+        if (item['available'] != false && item['product'] != null) {
+          return productFromApi(item['product']).copyWith(isFavorite: true);
+        }
+        final previous = _items
+            .where((product) => product.id == id)
+            .firstOrNull;
+        return (previous ??
+                ProductEntity(
+                  id: id,
+                  pieceNumber: '',
+                  title: id,
+                  subCategory: '',
+                  category: '',
+                  price: 0,
+                  composition: '',
+                  description: '',
+                  availableSizes: const [],
+                  availableColors: const [],
+                  colorNames: const [],
+                  imageType: '',
+                  tag: '',
+                  rating: 0,
+                  reviewCount: 0,
+                  soldCount: 0,
+                ))
+            .copyWith(isFavorite: true, isAvailable: false);
+      }).toList();
 }
 
 class RemoteOrderRepository implements OrderRepository {
@@ -701,12 +725,27 @@ class RemoteCheckoutRepository implements CheckoutRepository {
         'Vui lòng tải lại giỏ hàng trước khi đặt hàng',
       );
     }
+    if (request.items.any((item) => !item.available)) {
+      throw const ApiException(
+        409,
+        'Vui lòng xóa sản phẩm không còn bán trước khi đặt hàng.',
+      );
+    }
+    final quoteFingerprint = request.quote.fingerprint;
+    if (quoteFingerprint == null || quoteFingerprint.isEmpty) {
+      throw const ApiException(
+        409,
+        'Vui lòng tải báo giá và xác nhận lại trước khi đặt hàng.',
+      );
+    }
+    await cart.settle();
     final expectedCartItems =
         request.items
             .map(
               (item) => <String, Object>{
                 'id': item.serverId!,
                 'quantity': item.quantity,
+                'revision': item.revision,
               },
             )
             .toList()
@@ -718,10 +757,10 @@ class RemoteCheckoutRepository implements CheckoutRepository {
       'phone': request.address.phoneNumber,
       'addressLine': request.address.fullAddress,
       'expectedCartItems': expectedCartItems,
+      'quoteFingerprint': quoteFingerprint,
       if (request.couponCode != null) 'couponCode': request.couponCode,
     };
     final fingerprint = '$body';
-    await quote(request.selection.shippingType, couponCode: request.couponCode);
     final pending = PendingCheckout(
       key:
           '${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 32)}',

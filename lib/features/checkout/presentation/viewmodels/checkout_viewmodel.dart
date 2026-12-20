@@ -27,6 +27,7 @@ class CheckoutState {
   final PaymentType paymentType;
   final double shippingFee;
   final bool isProcessing;
+  final bool isQuoting;
   final String? errorMessage;
 
   const CheckoutState({
@@ -37,6 +38,7 @@ class CheckoutState {
     this.paymentType = PaymentType.cashOnDelivery,
     this.shippingFee = 30000,
     this.isProcessing = false,
+    this.isQuoting = false,
     this.errorMessage,
   });
 
@@ -50,6 +52,7 @@ class CheckoutState {
     PaymentType? paymentType,
     double? shippingFee,
     bool? isProcessing,
+    bool? isQuoting,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -61,6 +64,7 @@ class CheckoutState {
       paymentType: paymentType ?? this.paymentType,
       shippingFee: shippingFee ?? this.shippingFee,
       isProcessing: isProcessing ?? this.isProcessing,
+      isQuoting: isQuoting ?? this.isQuoting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -74,6 +78,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
   }
 
   void setShipping(ShippingType type) {
+    if (state.isProcessing) return;
     final fee = CheckoutSelection(
       shippingType: type,
       paymentType: state.paymentType,
@@ -87,6 +92,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
   }
 
   void setPayment(PaymentType type) {
+    if (state.isProcessing) return;
     if (ref.read(checkoutRepositoryProvider) is RemoteCheckoutRepository &&
         type != PaymentType.cashOnDelivery) {
       return;
@@ -106,34 +112,49 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
   }
 
   Future<bool> applyCoupon(String input) async {
+    if (state.isProcessing) return false;
     final repository = ref.read(checkoutRepositoryProvider);
     if (repository is! RemoteCheckoutRepository) return false;
     final code = input.trim().toUpperCase();
     if (code.isEmpty) {
-      state = state.copyWith(clearCouponCode: true, clearServerQuote: true, clearError: true);
+      state = state.copyWith(
+        clearCouponCode: true,
+        clearServerQuote: true,
+        clearError: true,
+      );
       await refreshQuote();
       return true;
     }
     final generation = ++_quoteGeneration;
+    state = state.copyWith(isQuoting: true, clearServerQuote: true);
     try {
       final data = await repository.quote(state.shippingType, couponCode: code);
       if (!ref.mounted || generation != _quoteGeneration) return false;
       state = state.copyWith(
         couponCode: code,
+        isQuoting: false,
         clearError: true,
         serverQuote: CheckoutQuote(
           subtotal: (data['subtotal'] as num).toDouble(),
           shippingFee: (data['shippingFee'] as num).toDouble(),
           discount: (data['discount'] as num).toDouble(),
           total: (data['total'] as num).toDouble(),
+          fingerprint: data['quoteFingerprint'] as String?,
         ),
       );
       return true;
     } on ApiException catch (error) {
-      if (ref.mounted) state = state.copyWith(errorMessage: error.message);
+      if (ref.mounted && generation == _quoteGeneration) {
+        state = state.copyWith(isQuoting: false, errorMessage: error.message);
+      }
       return false;
     } catch (_) {
-      if (ref.mounted) state = state.copyWith(errorMessage: 'Không tải được báo giá. Vui lòng thử lại.');
+      if (ref.mounted && generation == _quoteGeneration) {
+        state = state.copyWith(
+          isQuoting: false,
+          errorMessage: 'Không tải được báo giá. Vui lòng thử lại.',
+        );
+      }
       return false;
     }
   }
@@ -142,18 +163,24 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     final repository = ref.read(checkoutRepositoryProvider);
     if (repository is! RemoteCheckoutRepository) return;
     final generation = ++_quoteGeneration;
+    state = state.copyWith(isQuoting: true, clearServerQuote: true);
     final shipping = state.shippingType;
     try {
-      final data = await repository.quote(shipping, couponCode: state.couponCode);
+      final data = await repository.quote(
+        shipping,
+        couponCode: state.couponCode,
+      );
       if (ref.mounted &&
           generation == _quoteGeneration &&
           shipping == state.shippingType) {
         state = state.copyWith(
+          isQuoting: false,
           serverQuote: CheckoutQuote(
             subtotal: (data['subtotal'] as num).toDouble(),
             shippingFee: (data['shippingFee'] as num).toDouble(),
             discount: (data['discount'] as num).toDouble(),
             total: (data['total'] as num).toDouble(),
+            fingerprint: data['quoteFingerprint'] as String?,
           ),
         );
       }
@@ -161,9 +188,12 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       if (ref.mounted && generation == _quoteGeneration) {
         final hadCoupon = state.couponCode != null;
         state = state.copyWith(
+          isQuoting: false,
           clearServerQuote: true,
           clearCouponCode: hadCoupon,
-          errorMessage: error is ApiException ? error.message : 'Không tải được báo giá. Vui lòng thử lại.',
+          errorMessage: error is ApiException
+              ? error.message
+              : 'Không tải được báo giá. Vui lòng thử lại.',
         );
         if (hadCoupon) unawaited(refreshQuote());
       }
@@ -172,6 +202,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
 
   Future<OrderEntity?> placeOrder() async {
     if (state.isProcessing) return null;
+    final confirmedQuote = state.serverQuote;
     state = state.copyWith(isProcessing: true, clearError: true);
     try {
       final checkoutRepository = ref.read(checkoutRepositoryProvider);
@@ -199,11 +230,20 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
           return recovered;
         }
       }
+      if (remote &&
+          (state.isQuoting ||
+              confirmedQuote?.fingerprint?.isNotEmpty != true)) {
+        throw const PlaceOrderException(PlaceOrderFailure.quoteRequired);
+      }
       final cartRepository = ref.read(cartRepositoryProvider);
       final addressRepository = ref.read(addressRepositoryProvider);
       final cart = remote && cartRepository is RemoteCartRepository
           ? await cartRepository.refresh()
           : cartRepository.load();
+      if (!ref.mounted) return null;
+      if (remote) {
+        ref.read(cartViewModelProvider.notifier).acceptServerSnapshot(cart);
+      }
       final addresses = remote && addressRepository is RemoteAddressRepository
           ? await addressRepository.refresh()
           : addressRepository.load();
@@ -228,6 +268,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
         wallet: ref.read(walletRepositoryProvider).load(),
         serverPricing: remote,
         serverCouponCode: state.couponCode,
+        serverQuote: remote ? confirmedQuote : null,
         firstOrder: !ref
             .read(orderViewModelProvider)
             .orders
@@ -263,6 +304,10 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       state = state.copyWith(
         errorMessage: switch (error.failure) {
           PlaceOrderFailure.emptyCart => 'Giỏ hàng đang trống.',
+          PlaceOrderFailure.unavailableItems =>
+            'Vui lòng xóa sản phẩm không còn bán trước khi đặt hàng.',
+          PlaceOrderFailure.quoteRequired =>
+            'Vui lòng tải báo giá và xác nhận lại trước khi đặt hàng.',
           PlaceOrderFailure.missingAddress =>
             'Vui lòng chọn địa chỉ giao hàng.',
           PlaceOrderFailure.invalidCoupon =>
@@ -274,7 +319,18 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       return null;
     } on ApiException catch (error) {
       if (!ref.mounted) return null;
-      state = state.copyWith(errorMessage: error.message);
+      if (error.status == 409) {
+        await ref.read(cartViewModelProvider.notifier).refreshFromServer();
+        if (!ref.mounted) return null;
+        await refreshQuote();
+        if (!ref.mounted) return null;
+        state = state.copyWith(
+          errorMessage:
+              'Giỏ hàng hoặc báo giá đã thay đổi. Vui lòng kiểm tra và nhấn đặt hàng lại để xác nhận.',
+        );
+      } else {
+        state = state.copyWith(errorMessage: error.message);
+      }
       return null;
     } catch (_) {
       if (!ref.mounted) return null;

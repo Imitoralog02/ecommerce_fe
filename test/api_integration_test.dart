@@ -235,7 +235,8 @@ void main() {
       }),
     );
     final offers = await RemoteCheckoutRepository(
-      client, RemoteCartRepository(client),
+      client,
+      RemoteCartRepository(client),
     ).loadPromotions();
     expect(offers.single.code, 'NEORA10');
     expect(offers.single.available, isFalse);
@@ -255,13 +256,20 @@ void main() {
             'startsAt': '2026-11-08T00:00:00Z',
             'endsAt': '2026-11-15T00:00:00Z',
             'products': [
-              {'id': 'p1', 'title': 'Đầm', 'price': 399000, 'originalPrice': 459000},
+              {
+                'id': 'p1',
+                'title': 'Đầm',
+                'price': 399000,
+                'originalPrice': 459000,
+              },
             ],
           },
         ]);
       }),
     );
-    final campaigns = await RemoteProductRepository(client).getActiveFlashSales();
+    final campaigns = await RemoteProductRepository(
+      client,
+    ).getActiveFlashSales();
     expect(campaigns.single.products.single.price, 399000);
     expect(campaigns.single.products.single.originalPrice, 459000);
   });
@@ -370,7 +378,7 @@ void main() {
           expect(body['paymentType'], 'CASH_ON_DELIVERY');
           expect(body['addressLine'], '1 Đường A, Hà Nội');
           expect(body['expectedCartItems'], [
-            {'id': 'server-item-1', 'quantity': 2},
+            {'id': 'server-item-1', 'quantity': 2, 'revision': 0},
           ]);
           return jsonResponse({
             'id': 'order-1',
@@ -434,6 +442,7 @@ void main() {
           paymentType: PaymentType.cashOnDelivery,
         ),
         quote: CheckoutQuote(
+          fingerprint: 'confirmed-quote',
           subtotal: 100000,
           shippingFee: 0,
           discount: 0,
@@ -516,6 +525,7 @@ void main() {
         paymentType: PaymentType.cashOnDelivery,
       ),
       quote: CheckoutQuote(
+        fingerprint: 'confirmed-quote',
         subtotal: 100000,
         shippingFee: 0,
         discount: 0,
@@ -645,6 +655,7 @@ void main() {
         paymentType: PaymentType.cashOnDelivery,
       ),
       quote: CheckoutQuote(
+        fingerprint: 'confirmed-quote',
         subtotal: 100000,
         shippingFee: 0,
         discount: 0,

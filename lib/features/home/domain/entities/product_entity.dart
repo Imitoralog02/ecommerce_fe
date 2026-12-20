@@ -19,12 +19,14 @@ class ProductEntity {
   final List<String> colorNames;
   final String imageType;
   final String? imagePath;
+  final List<String> imagePaths;
   final String tag;
   final bool isHeroPiece;
   final double rating;
   final int reviewCount;
   final int soldCount;
   final bool isFavorite;
+  final bool isAvailable;
 
   const ProductEntity({
     required this.id,
@@ -48,12 +50,14 @@ class ProductEntity {
     this.colorNames = const ['Black', 'Off-White', 'Navy'],
     required this.imageType,
     this.imagePath,
+    this.imagePaths = const [],
     this.tag = 'NEW',
     this.isHeroPiece = false,
     this.rating = 4.9,
     this.reviewCount = 136,
     this.soldCount = 250,
     this.isFavorite = false,
+    this.isAvailable = true,
   });
 
   String get formattedPrice {
@@ -80,6 +84,14 @@ class ProductEntity {
   bool get isNew =>
       tag.toUpperCase().contains('MỚI') || tag.toUpperCase().contains('NEW');
 
+  /// Cover first, followed by distinct alternate views. Older snapshots may
+  /// contain only a cover; never fabricate additional gallery entries.
+  List<String> get galleryImagePaths => List.unmodifiable({
+    if (imagePath?.trim().isNotEmpty ?? false) imagePath!.trim(),
+    for (final path in imagePaths)
+      if (path.trim().isNotEmpty) path.trim(),
+  });
+
   ProductEntity copyWith({
     String? id,
     String? pieceNumber,
@@ -98,12 +110,14 @@ class ProductEntity {
     List<String>? colorNames,
     String? imageType,
     String? imagePath,
+    List<String>? imagePaths,
     String? tag,
     bool? isHeroPiece,
     double? rating,
     int? reviewCount,
     int? soldCount,
     bool? isFavorite,
+    bool? isAvailable,
   }) {
     return ProductEntity(
       id: id ?? this.id,
@@ -123,12 +137,14 @@ class ProductEntity {
       colorNames: colorNames ?? this.colorNames,
       imageType: imageType ?? this.imageType,
       imagePath: imagePath ?? this.imagePath,
+      imagePaths: imagePaths ?? this.imagePaths,
       tag: tag ?? this.tag,
       isHeroPiece: isHeroPiece ?? this.isHeroPiece,
       rating: rating ?? this.rating,
       reviewCount: reviewCount ?? this.reviewCount,
       soldCount: soldCount ?? this.soldCount,
       isFavorite: isFavorite ?? this.isFavorite,
+      isAvailable: isAvailable ?? this.isAvailable,
     );
   }
 }

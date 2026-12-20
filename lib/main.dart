@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,8 @@ import 'features/cart/di/cart_providers.dart';
 import 'features/home/data/repositories/mock_product_repository.dart';
 import 'features/home/di/home_providers.dart';
 import 'features/auth/di/auth_providers.dart';
+import 'features/auth/presentation/viewmodels/auth_viewmodel.dart'
+    show authViewModelProvider;
 import 'features/checkout/di/checkout_providers.dart';
 import 'features/orders/di/order_providers.dart';
 import 'features/wishlist/di/wishlist_providers.dart';
@@ -44,7 +48,6 @@ Future<void> main() async {
   final preferences = await SharedPreferences.getInstance();
   final demoStore = DemoPreferencesStore(preferences);
   final api = ApiClient();
-  await api.restoreSession();
   final remoteProducts = RemoteProductRepository(api);
   final remoteCart = RemoteCartRepository(api);
   SystemChrome.setSystemUIOverlayStyle(
@@ -112,11 +115,26 @@ Future<void> main() async {
   );
 }
 
-class NeoraApp extends ConsumerWidget {
+class NeoraApp extends ConsumerStatefulWidget {
   const NeoraApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<NeoraApp> createState() => _NeoraAppState();
+}
+
+class _NeoraAppState extends ConsumerState<NeoraApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(authViewModelProvider.notifier).restoreSession());
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final languageCode = ref.watch(
       settingsViewModelProvider.select((settings) => settings.languageCode),
     );

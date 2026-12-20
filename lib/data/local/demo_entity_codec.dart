@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../../core/media/data/product_gallery_resolver.dart';
 
 import '../../features/address/domain/entities/address_entity.dart';
 import '../../features/cart/domain/entities/cart_item_entity.dart';
@@ -35,6 +36,7 @@ abstract final class DemoEntityCodec {
     'colorNames': product.colorNames,
     'imageType': product.imageType,
     'imagePath': product.imagePath,
+    'imagePaths': product.imagePaths,
     'tag': product.tag,
     'isHeroPiece': product.isHeroPiece,
     'rating': product.rating,
@@ -63,6 +65,10 @@ abstract final class DemoEntityCodec {
       colorNames: List<String>.from(map['colorNames'] as List),
       imageType: _string(map, 'imageType'),
       imagePath: map['imagePath'] as String?,
+      imagePaths: resolveProductGallery(
+        map['imagePath'] as String?,
+        map['imagePaths'] as List?,
+      ),
       tag: _string(map, 'tag'),
       isHeroPiece: map['isHeroPiece'] as bool,
       rating: _double(map, 'rating'),

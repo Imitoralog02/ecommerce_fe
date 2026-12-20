@@ -56,47 +56,111 @@ class ApiClient {
   String? _accessToken;
   String? _refreshToken;
   Future<void>? _refreshing;
+  Future<void>? _restoring;
+  Future<void> _storageWrites = Future<void>.value();
+  int _sessionVersion = 0;
   String? userId;
   bool get isAuthenticated => _accessToken != null;
 
-  Future<void> restoreSession() async {
-    _refreshToken = await _storage.readRefresh();
-    if (_refreshToken == null) return;
+  Future<void> restoreSession() {
+    if (isAuthenticated) return Future<void>.value();
+    final inFlight = _restoring;
+    if (inFlight != null) return inFlight;
+    final future = _restoreSession(_sessionVersion);
+    _restoring = future;
+    return future.whenComplete(() {
+      if (identical(_restoring, future)) _restoring = null;
+    });
+  }
+
+  Future<void> _restoreSession(int version) async {
     try {
-      await _refresh();
+      final saved = await _storage.readRefresh();
+      if (version != _sessionVersion || isAuthenticated) return;
+      _refreshToken = saved;
+      if (saved == null) return;
+      await _refreshOnce();
     } on ApiException catch (error) {
-      if (error.status == 400 || error.status == 401) await clearSession();
+      if (version == _sessionVersion &&
+          (error.status == 400 || error.status == 401)) {
+        try {
+          await clearSession();
+        } catch (_) {
+          // Local memory is cleared even if secure storage is unavailable.
+        }
+      }
     } catch (_) {
       // Keep the refresh token when the gateway is temporarily unreachable.
     }
   }
 
   Future<void> authenticate(String route, Map<String, Object?> body) async {
+    final version = _beginSessionChange();
     final result = await _send('POST', route, body: body, auth: false);
+    if (version != _sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
     await _acceptTokens(result as Map<String, dynamic>);
+    if (version != _sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
   }
 
-  Future<void> logout() async {
-    final token = _refreshToken;
-    try {
-      if (token != null) {
-        await _send(
+  Future<void> registerAccount(Map<String, Object?> body) async {
+    _beginSessionChange();
+    final result = await _send(
+      'POST',
+      '/auth/register',
+      body: body,
+      auth: false,
+    );
+    final token = result is Map ? result['refreshToken'] : null;
+    if (token is String && token.isNotEmpty) {
+      // Account creation is complete. Revoke its unused session independently.
+      unawaited(
+        _send(
           'POST',
           '/auth/logout',
           body: {'refreshToken': token},
           auth: false,
-        );
-      }
-    } finally {
-      await clearSession();
+        ).then<void>((_) {}).catchError((Object _) {}),
+      );
+    }
+  }
+
+  Future<void> logout() async {
+    final token = _refreshToken;
+    await clearSession();
+    if (token != null) {
+      await _send(
+        'POST',
+        '/auth/logout',
+        body: {'refreshToken': token},
+        auth: false,
+      );
     }
   }
 
   Future<void> clearSession() async {
+    _beginSessionChange();
     _accessToken = null;
     _refreshToken = null;
     userId = null;
-    await _storage.writeRefresh(null);
+    await _writeRefresh(null);
+  }
+
+  int _beginSessionChange() {
+    _refreshing = null;
+    _restoring = null;
+    return ++_sessionVersion;
+  }
+
+  Future<void> _writeRefresh(String? token) {
+    final write = _storageWrites
+        .catchError((Object _) {})
+        .then((_) => _storage.writeRefresh(token));
+    _storageWrites = write;
+    return write;
   }
 
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
@@ -116,10 +180,11 @@ class ApiClient {
     _accessToken = result['accessToken'] as String;
     _refreshToken = result['refreshToken'] as String;
     userId = (result['user'] as Map<String, dynamic>)['id'] as String;
-    await _storage.writeRefresh(_refreshToken);
+    await _writeRefresh(_refreshToken);
   }
 
   Future<void> _refresh() async {
+    final version = _sessionVersion;
     final token = _refreshToken;
     if (token == null) {
       throw const ApiException(401, 'Phiên đăng nhập đã hết hạn');
@@ -130,7 +195,9 @@ class ApiClient {
       body: {'refreshToken': token},
       auth: false,
     );
-    await _acceptTokens(result as Map<String, dynamic>);
+    if (version == _sessionVersion) {
+      await _acceptTokens(result as Map<String, dynamic>);
+    }
   }
 
   Future<void> _refreshOnce() {
@@ -138,7 +205,9 @@ class ApiClient {
     if (inFlight != null) return inFlight;
     final future = _refresh();
     _refreshing = future;
-    return future.whenComplete(() => _refreshing = null);
+    return future.whenComplete(() {
+      if (identical(_refreshing, future)) _refreshing = null;
+    });
   }
 
   Future<dynamic> _send(
@@ -150,6 +219,7 @@ class ApiClient {
     bool auth = true,
     bool retry = true,
   }) async {
+    final requestSessionVersion = _sessionVersion;
     final uri = Uri.parse(
       '${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$path',
     ).replace(queryParameters: query);
@@ -177,9 +247,16 @@ class ApiClient {
     } on TimeoutException {
       throw const ApiException(503, 'Kết nối quá lâu. Vui lòng thử lại.');
     }
+    if (auth && requestSessionVersion != _sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
     if (response.statusCode == 401 && auth && retry && _refreshToken != null) {
+      final version = _sessionVersion;
       try {
         await _refreshOnce();
+        if (version != _sessionVersion) {
+          throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+        }
         return _send(
           method,
           path,
@@ -190,7 +267,10 @@ class ApiClient {
           retry: false,
         );
       } on ApiException catch (error) {
-        if (error.status == 400 || error.status == 401) await clearSession();
+        if (version == _sessionVersion &&
+            (error.status == 400 || error.status == 401)) {
+          await clearSession();
+        }
         rethrow;
       }
     }

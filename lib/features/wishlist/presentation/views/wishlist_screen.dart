@@ -301,6 +301,38 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
 
   Widget _buildProductCard(BuildContext context, ProductEntity product) {
     final strings = AppLocalizations.of(context);
+    if (!product.isAvailable) {
+      return Card(
+        key: ValueKey('unavailable-wishlist-${product.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.inventory_2_outlined,
+                size: 36,
+                color: AppColors.textMuted,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                strings.productUnavailableLabel,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(product.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+              TextButton.icon(
+                onPressed: () => ref
+                    .read(wishlistViewModelProvider.notifier)
+                    .removeFromWishlist(product.id),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(strings.deleteAction),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final int? discountPercent =
         product.originalPrice != null && product.originalPrice! > product.price
         ? (((product.originalPrice! - product.price) / product.originalPrice!) *

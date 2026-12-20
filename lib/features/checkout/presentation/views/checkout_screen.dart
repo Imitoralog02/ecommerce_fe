@@ -34,12 +34,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-            () {
-        ref.read(checkoutViewModelProvider.notifier).refreshQuote();
-        ref.read(checkoutViewModelProvider.notifier).loadOffers();
-      },
-    );
+    Future.microtask(() {
+      ref.read(checkoutViewModelProvider.notifier).refreshQuote();
+      ref.read(checkoutViewModelProvider.notifier).loadOffers();
+    });
   }
 
   @override
@@ -181,6 +179,35 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 20),
             ),
 
+            if (cartState.hasUnavailableItems) ...[
+              Text(
+                strings.removeUnavailableItemsMessage,
+                style: const TextStyle(color: AppColors.saleRed),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (remoteMode)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed:
+                      checkoutState.isProcessing || checkoutState.isQuoting
+                      ? null
+                      : checkoutNotifier.refreshQuote,
+                  icon: checkoutState.isQuoting
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh),
+                  label: Text(
+                    checkoutState.isQuoting
+                        ? strings.loadingLabel
+                        : strings.retryAction,
+                  ),
+                ),
+              ),
             // 1. Địa chỉ nhận hàng
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -497,19 +524,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
             if (remoteMode) ...[
               if (checkoutState.offers.isNotEmpty) ...[
-                const Text('Mã ưu đãi đang có',
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Mã ưu đãi đang có',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: checkoutState.offers.map((offer) => ActionChip(
-                    label: Text('${offer.code} · ${offer.title}'),
-                    onPressed: offer.available ? () {
-                      _couponController.text = offer.code;
-                      checkoutNotifier.applyCoupon(offer.code);
-                    } : null,
-                  )).toList(),
+                  children: checkoutState.offers
+                      .map(
+                        (offer) => ActionChip(
+                          label: Text('${offer.code} · ${offer.title}'),
+                          onPressed: offer.available
+                              ? () {
+                                  _couponController.text = offer.code;
+                                  checkoutNotifier.applyCoupon(offer.code);
+                                }
+                              : null,
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -521,12 +556,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   hintText: 'NEORA10, NEORA30K, FREESHIP',
                   suffixIcon: TextButton(
                     onPressed: () async {
-                      final applied = await checkoutNotifier.applyCoupon(_couponController.text);
+                      final applied = await checkoutNotifier.applyCoupon(
+                        _couponController.text,
+                      );
                       if (!context.mounted) return;
                       if (applied) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(_couponController.text.trim().isEmpty
-                              ? 'Đã bỏ mã ưu đãi' : 'Đã áp dụng mã ưu đãi')),
+                          SnackBar(
+                            content: Text(
+                              _couponController.text.trim().isEmpty
+                                  ? 'Đã bỏ mã ưu đãi'
+                                  : 'Đã áp dụng mã ưu đãi',
+                            ),
+                          ),
                         );
                       }
                     },
@@ -536,8 +578,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               if (checkoutState.errorMessage != null) ...[
                 const SizedBox(height: 6),
-                Text(checkoutState.errorMessage!,
-                    style: const TextStyle(color: AppColors.saleRed, fontSize: 12)),
+                Text(
+                  checkoutState.errorMessage!,
+                  style: const TextStyle(
+                    color: AppColors.saleRed,
+                    fontSize: 12,
+                  ),
+                ),
               ],
               const SizedBox(height: 18),
             ],
@@ -638,9 +685,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               child: ElevatedButton(
                 onPressed:
                     checkoutState.isProcessing ||
-                        cartState.items.isEmpty ||
+                        !cartState.canCheckout ||
+                        checkoutState.isQuoting ||
                         quote.promotionReason != null ||
-                        (remoteMode && checkoutState.serverQuote == null)
+                        (remoteMode &&
+                            checkoutState
+                                    .serverQuote
+                                    ?.fingerprint
+                                    ?.isNotEmpty !=
+                                true)
                     ? null
                     : _processPayment,
                 style: ElevatedButton.styleFrom(
