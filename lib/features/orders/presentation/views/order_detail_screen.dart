@@ -1,3 +1,5 @@
+import '../../../../core/widgets/public_product_image.dart';
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,12 +10,18 @@ import '../../../../core/widgets/product_visual_widget.dart';
 import '../../../product_detail/presentation/views/product_detail_screen.dart';
 import '../../../checkout/domain/entities/checkout_selection.dart';
 import '../../../returns/presentation/views/return_request_screen.dart';
+import '../../../returns/presentation/views/return_history_screen.dart';
+import '../../../returns/di/return_api_providers.dart';
 import '../../../reviews/presentation/views/write_review_screen.dart';
+import '../../../reviews/presentation/views/order_review_navigation.dart';
+import '../../../reviews/di/review_providers.dart';
 import '../../../support/presentation/views/live_chat_screen.dart';
 import '../../../tracking/presentation/views/order_tracking_screen.dart';
 import '../../domain/entities/order_entity.dart';
 import '../../di/order_providers.dart';
+import '../../di/order_activity_providers.dart';
 import '../viewmodels/order_viewmodel.dart';
+import '../widgets/order_activity_cards.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final OrderEntity order;
@@ -31,6 +39,11 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   void initState() {
     super.initState();
     _currentOrder = widget.order;
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(orderViewModelProvider.notifier).refreshOrder(widget.order.id);
+      }
+    });
   }
 
   void _copyToClipboard(String text, String label) {
@@ -121,6 +134,14 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final current = ref.watch(
+      orderViewModelProvider.select((state) => state.findById(widget.order.id)),
+    );
+    if (ref.read(orderRepositoryProvider) is RemoteOrderRepository &&
+        current != null) {
+      _currentOrder = current;
+    }
+    final hasActivity = ref.watch(orderActivityRepositoryProvider) != null;
     final status = _currentOrder.status;
 
     return Scaffold(
@@ -140,6 +161,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         centerTitle: true,
         title: const Text(
           'Chi Tiết Đơn Hàng',
+          maxLines: 2,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 16.5,
             fontWeight: FontWeight.w900,
@@ -195,6 +218,13 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             _buildInvoiceCard(),
 
             const SizedBox(height: 18),
+
+            if (hasActivity) ...[
+              CodReceiptCard(orderId: _currentOrder.id),
+              const SizedBox(height: 18),
+              OrderEventsCard(orderId: _currentOrder.id),
+              const SizedBox(height: 18),
+            ],
 
             // 5. Order Metadata (ID, Timestamps, Tracking)
             _buildOrderMetadataCard(),
@@ -528,7 +558,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                             width: 64,
                             height: 64,
                             child: item.product.imagePath != null
-                                ? Image.asset(
+                                ? PublicProductImage(
                                     item.product.imagePath!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, _, _) =>
@@ -565,9 +595,10 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                spacing: 8,
+                                runSpacing: 4,
                                 children: [
                                   Text(
                                     item.formattedTotalPrice,
@@ -820,18 +851,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Widget _buildBottomActionBar(BuildContext context) {
     final status = _currentOrder.status;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
+    return BottomActionPanel(
       child: Row(
         children: [
           // If Pending Confirmation: Cancel button
@@ -888,68 +908,87 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
           ],
 
           // If Delivered: 30-Day Returns + Review buttons
-          if (status == OrderStatus.delivered &&
-              ref.read(orderRepositoryProvider) is! RemoteOrderRepository) ...[
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    AppRouter.page(
-                      builder: (_) => ReturnRequestScreen(order: _currentOrder),
-                    ),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(color: AppColors.cardBorder),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: const Text(
-                  'Đổi / Trả 30 ngày',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  if (_currentOrder.items.isNotEmpty) {
+          if (status == OrderStatus.delivered) ...[
+            if (ref.read(orderRepositoryProvider) is! RemoteOrderRepository ||
+                ref.watch(returnApiRepositoryProvider) != null) ...[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () {
                     Navigator.push(
                       context,
                       AppRouter.page(
-                        builder: (_) => WriteReviewScreen(
-                          order: _currentOrder,
-                          item: _currentOrder.items.first,
-                        ),
+                        builder: (_) =>
+                            ref.read(returnApiRepositoryProvider) == null
+                            ? ReturnRequestScreen(order: _currentOrder)
+                            : ReturnHistoryScreen(order: _currentOrder),
                       ),
                     );
-                  }
-                },
-                icon: const Icon(
-                  Icons.star_rounded,
-                  size: 18,
-                  color: Color(0xFFC8A97E),
-                ),
-                label: const Text(
-                  'Đánh giá (+50 xu)',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandBlack,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.textPrimary,
+                    side: const BorderSide(color: AppColors.cardBorder),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  elevation: 0,
+                  child: const Text(
+                    'Đổi / Trả',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                    ),
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 10),
+            ],
+            if (ref.read(orderRepositoryProvider) is! RemoteOrderRepository ||
+                ref.watch(reviewApiRepositoryProvider) != null)
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    if (ref.read(reviewApiRepositoryProvider) != null) {
+                      openOrderReview(context, _currentOrder, chooseItem: true);
+                      return;
+                    }
+                    if (_currentOrder.items.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        AppRouter.page(
+                          builder: (_) => WriteReviewScreen(
+                            order: _currentOrder,
+                            item: _currentOrder.items.first,
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: Color(0xFFC8A97E),
+                  ),
+                  label: Text(
+                    ref.read(reviewApiRepositoryProvider) != null
+                        ? 'Đánh giá'
+                        : 'Đánh giá (+50 xu)',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.brandBlack,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    elevation: 0,
+                  ),
+                ),
+              ),
           ],
 
           // If Cancelled: Buy Again button

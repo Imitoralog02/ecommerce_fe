@@ -1,3 +1,6 @@
+import '../../../home/di/storefront_providers.dart';
+import '../../../../core/widgets/public_product_image.dart';
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +24,7 @@ import '../../../history/presentation/viewmodels/recently_viewed_viewmodel.dart'
 import '../widgets/size_guide_sheet.dart';
 import '../../../reviews/presentation/views/product_reviews_screen.dart';
 import '../../../reviews/presentation/viewmodels/review_viewmodel.dart';
+import '../../../reviews/di/review_providers.dart';
 import '../../../shop/presentation/views/lookbook_screen.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -116,7 +120,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
       startKey: _stageImageKey,
       targetKey: _cartIconKey,
       thumbnail: widget.product.imagePath != null
-          ? Image.asset(widget.product.imagePath!, fit: BoxFit.cover)
+          ? PublicProductImage(widget.product.imagePath!, fit: BoxFit.cover)
           : ProductVisualWidget(imageType: widget.product.imageType, size: 50),
       onComplete: () {
         _cartBadgeController.forward(from: 0.0);
@@ -197,7 +201,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final product = widget.product;
-    final gallery = product.galleryImagePaths;
+    final galleryState = ref.watch(catalogGalleryProvider(product.id));
+    final managedGallery = galleryState.asData?.value;
+    final gallery = managedGallery == null || managedGallery.isEmpty
+        ? product.galleryImagePaths
+        : managedGallery;
     final imageCount = gallery.isEmpty ? 1 : gallery.length;
     final reviewState = ref.watch(reviewViewModelProvider(product.id));
 
@@ -298,10 +306,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
       ),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 130),
+        padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (galleryState.hasError)
+              TextButton.icon(
+                onPressed: () =>
+                    ref.invalidate(catalogGalleryProvider(product.id)),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Tải lại ảnh sản phẩm'),
+              ),
             // 1. Actual product photographs and synchronized thumbnails.
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
@@ -489,7 +504,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
                         ],
                       ),
                       if (ref.read(productRepositoryProvider)
-                          is! RemoteProductRepository)
+                              is! RemoteProductRepository ||
+                          ref.watch(reviewApiRepositoryProvider) != null)
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
@@ -500,36 +516,48 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
                               ),
                             );
                           },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 16,
-                                color: AppColors.starYellow,
-                              ),
-                              const SizedBox(width: 3),
-                              Text(
-                                reviewState
-                                    .averageRating(product)
-                                    .toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                          child:
+                              reviewState.isRemote &&
+                                  reviewState.summary == null
+                              ? Text(
+                                  reviewState.isLoading
+                                      ? 'Đánh giá…'
+                                      : 'Xem đánh giá',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.star_rounded,
+                                      size: 16,
+                                      color: AppColors.starYellow,
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text(
+                                      reviewState
+                                          .averageRating(product)
+                                          .toStringAsFixed(1),
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '(${reviewState.totalCount(product)} đánh giá)',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.textSecondary,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '(${reviewState.totalCount(product)} đánh giá)',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ],
-                          ),
                         ),
                     ],
                   ),
@@ -829,12 +857,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
           ],
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.divider)),
-        ),
+      bottomNavigationBar: BottomActionPanel(
         child: SafeArea(
           top: false,
           child: Row(
@@ -944,7 +967,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen>
       if (Uri.tryParse(path)?.scheme == 'https') {
         return Image.network(path, fit: BoxFit.contain, errorBuilder: error);
       }
-      return Image.asset(path, fit: BoxFit.contain, errorBuilder: error);
+      return PublicProductImage(path, fit: BoxFit.contain, errorBuilder: error);
     }
     return ProductVisualWidget(imageType: product.imageType, size: size);
   }

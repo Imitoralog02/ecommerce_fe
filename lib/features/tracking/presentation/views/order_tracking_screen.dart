@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,9 @@ import '../../../cart/domain/entities/cart_item_entity.dart';
 import '../../../checkout/domain/entities/checkout_selection.dart';
 import '../../../orders/domain/entities/order_entity.dart';
 import '../../../orders/di/order_providers.dart';
+import '../../../orders/di/order_activity_providers.dart';
 import '../../../orders/presentation/viewmodels/order_viewmodel.dart';
+import '../../../orders/presentation/widgets/order_activity_cards.dart';
 import '../../domain/entities/tracking_snapshot.dart';
 import '../viewmodels/tracking_viewmodel.dart';
 
@@ -31,6 +34,16 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   bool _showAllOrders = false;
   String? _activeOrderId;
   Timer? _cartNavigationTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(orderViewModelProvider.notifier).refreshOrder(widget.orderId);
+      }
+    });
+  }
 
   OrderEntity get _trackedOrder {
     final orderState = ref.read(orderViewModelProvider);
@@ -111,8 +124,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
             children: [
               const Text('Chưa tìm thấy đơn hàng này.'),
               TextButton(
-                onPressed: () =>
-                    ref.read(orderViewModelProvider.notifier).refresh(),
+                onPressed: () => ref
+                    .read(orderViewModelProvider.notifier)
+                    .refreshOrder(_activeOrderId ?? widget.orderId),
                 child: const Text('Tải lại'),
               ),
             ],
@@ -149,7 +163,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
         ),
         centerTitle: true,
         title: Text(
-          _showAllOrders ? 'Đơn hàng của tôi' : widget.orderId,
+          _showAllOrders
+              ? 'Đơn hàng của tôi'
+              : (_activeOrderId ?? widget.orderId),
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -364,9 +380,17 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
           ),
           const SizedBox(height: 24),
 
+          if (ref.watch(orderActivityRepositoryProvider) != null) ...[
+            OrderEventsCard(orderId: _trackedOrder.id),
+            const SizedBox(height: 20),
+          ],
+
           // Items List Section
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               const Text(
                 'Sản phẩm',
@@ -409,7 +433,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     ),
                     child: Center(
                       child: item.product.imagePath != null
-                          ? Image.asset(
+                          ? PublicProductImage(
                               item.product.imagePath!,
                               width: 54,
                               height: 54,
@@ -492,12 +516,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       color: AppColors.textMuted,
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      tracking.deliveryMethod,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        tracking.deliveryMethod,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],
@@ -552,12 +578,14 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                       color: AppColors.textMuted,
                     ),
                     SizedBox(width: 10),
-                    Text(
-                      _trackedOrder.paymentMethod,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        _trackedOrder.paymentMethod,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                   ],

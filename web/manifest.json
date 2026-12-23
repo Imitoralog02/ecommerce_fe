@@ -1,11 +1,11 @@
 {
-    "name": "ecommerce_fe",
-    "short_name": "ecommerce_fe",
+    "name": "NÉORA",
+    "short_name": "NÉORA",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAF9F6",
+    "theme_color": "#566349",
+    "description": "NÉORA — Thời trang theo nhịp riêng của bạn.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

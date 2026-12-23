@@ -15,6 +15,8 @@ import '../../../home/presentation/viewmodels/home_viewmodel.dart';
 import '../../../home/presentation/widgets/product_card_widget.dart';
 import '../../../product_detail/presentation/views/product_detail_screen.dart';
 import '../../../search/presentation/viewmodels/search_filter_viewmodel.dart';
+import '../../../search/di/catalog_search_providers.dart';
+import '../../../search/presentation/widgets/catalog_category_status.dart';
 import '../../../search/presentation/widgets/neora_filter_sheet.dart';
 import '../../../search/presentation/widgets/ai_visual_search_dialog.dart';
 
@@ -32,17 +34,6 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
   Timer? _searchDebounce;
   String _debouncedQuery = '';
 
-  final List<String> _categories = [
-    'Tất cả',
-    'Đầm',
-    'Sơ mi',
-    'Áo thun',
-    'Áo len',
-    'Hoodie',
-    'Túi',
-    'Giày',
-  ];
-
   String _categoryLabel(AppLocalizations strings, String category) =>
       switch (category) {
         'Đầm' => 'Nữ · ${strings.categoryDress}',
@@ -52,7 +43,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
         'Áo thun' => strings.localeName == 'en' ? 'T-shirts' : 'Áo thun',
         'Túi' => 'Phụ kiện · ${strings.categoryBag}',
         'Giày' => strings.categoryShoes,
-        _ => strings.categoryAll,
+        'Tất cả' => strings.categoryAll,
+        _ => category,
       };
 
   @override
@@ -107,7 +99,22 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
     final filterNotifier = ref.read(searchFilterViewModelProvider.notifier);
     final cartCount = ref.watch(cartViewModelProvider).totalItemCount;
 
-    final filtered = filterState.filterProducts(allProducts, _debouncedQuery);
+    final useApi = ref.watch(catalogQueryRepositoryProvider) != null;
+    final categories = ref.watch(catalogCategoryNamesProvider);
+    final query = (
+      keyword: _debouncedQuery.trim(),
+      category: filterState.selectedCategory,
+    );
+    final search = useApi ? ref.watch(catalogSearchProvider(query)) : null;
+    final searching =
+        useApi &&
+        (search!.isLoading || _searchController.text.trim() != query.keyword);
+    final searchFailed = search?.hasError == true;
+    final filtered = filterState.filterProducts(
+      useApi ? (search?.asData?.value ?? []) : allProducts,
+      _debouncedQuery,
+      serverFiltered: useApi,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -306,7 +313,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 ),
               ),
             ),
-            if (homeState.usingSampleCatalog)
+            if (!useApi && homeState.usingSampleCatalog)
               SampleCatalogNotice(
                 onRetry: () =>
                     ref.read(homeViewModelProvider.notifier).loadHomeData(),
@@ -318,16 +325,17 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                 child: _buildSearchSuggestions(filterState, filterNotifier),
               )
             else ...[
+              const CatalogCategoryStatus(),
               // 4. Horizontal Category Filter Chips
               SizedBox(
                 height: 36,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: _categories.length,
+                  itemCount: categories.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
-                    final cat = _categories[index];
+                    final cat = categories[index];
                     final isSelected = cat == filterState.selectedCategory;
 
                     return GestureDetector(
@@ -377,6 +385,7 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                       onTap: () => NeoraFilterSheet.show(
                         context,
                         totalMatching: filtered.length,
+                        keyword: query.keyword,
                       ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -424,7 +433,11 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        _debouncedQuery.isNotEmpty
+                        searching
+                            ? 'Đang tìm sản phẩm…'
+                            : searchFailed
+                            ? 'Chưa tải được kết quả'
+                            : _debouncedQuery.isNotEmpty
                             ? strings.searchResultsLabel(
                                 _debouncedQuery,
                                 filtered.length,
@@ -467,7 +480,31 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
 
               // 6. 2-Column Product Grid or Empty State
               Expanded(
-                child: filtered.isEmpty
+                child: searching
+                    ? const Center(child: CircularProgressIndicator())
+                    : searchFailed
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Không tải được sản phẩm. Vui lòng thử lại.',
+                                textAlign: TextAlign.center,
+                              ),
+                              TextButton.icon(
+                                onPressed: () => ref.invalidate(
+                                  catalogSearchProvider(query),
+                                ),
+                                icon: const Icon(Icons.refresh),
+                                label: const Text('Thử lại tìm kiếm'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : filtered.isEmpty
                     ? _buildEmptyResults(filterNotifier)
                     : GridView.builder(
                         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

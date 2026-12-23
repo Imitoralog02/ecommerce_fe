@@ -140,7 +140,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   return LayoutBuilder(
                     builder: (context, constraints) {
                       final visualHeight = (constraints.maxHeight * 0.58).clamp(
-                        180.0,
+                        index == 2
+                            ? 240 + MediaQuery.textScalerOf(context).scale(60)
+                            : 180.0,
                         390.0,
                       );
                       return SingleChildScrollView(
@@ -352,8 +354,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    const Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
                         Text(
                           'Ngân sách cả bộ',
@@ -378,8 +382,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       padding: EdgeInsets.symmetric(vertical: 6),
                       child: Divider(height: 1, color: AppColors.divider),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 4,
                       children: [
                         const Text(
                           '3 món · NÉORA chọn cho bạn',

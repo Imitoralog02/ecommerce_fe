@@ -1,3 +1,4 @@
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -344,12 +345,14 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                         onChanged: (v) =>
                             setSheetState(() => makeDefault = v ?? false),
                       ),
-                      const Text(
-                        'Đặt làm thẻ thanh toán mặc định',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                      const Expanded(
+                        child: Text(
+                          'Đặt làm thẻ thanh toán mặc định',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -474,18 +477,7 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomActionPanel(
         child: SizedBox(
           height: 50,
           child: ElevatedButton.icon(
@@ -696,7 +688,9 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
                       children: [
                         Text(
                           '${card.cardType} •••• ${card.lastFour}',
@@ -707,7 +701,6 @@ class _PaymentMethodsScreenState extends ConsumerState<PaymentMethodsScreen> {
                           ),
                         ),
                         if (card.isDefault) ...[
-                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 7,

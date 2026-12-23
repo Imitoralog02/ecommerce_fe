@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
@@ -7,6 +8,10 @@ import '../../../../core/widgets/product_visual_widget.dart';
 import '../../../cart/domain/entities/cart_item_entity.dart';
 import '../../../navigation/presentation/views/main_nav_screen.dart';
 import '../../../reviews/presentation/views/write_review_screen.dart';
+import '../../../reviews/presentation/views/order_review_navigation.dart';
+import '../../../reviews/di/review_providers.dart';
+import '../../../returns/di/return_api_providers.dart';
+import '../../../returns/presentation/views/return_history_screen.dart';
 import '../../../tracking/presentation/views/order_tracking_screen.dart';
 import '../../domain/entities/order_entity.dart';
 import '../../di/order_providers.dart';
@@ -192,6 +197,10 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
   }
 
   void _handleReview(OrderEntity order) {
+    if (ref.read(reviewApiRepositoryProvider) != null) {
+      openOrderReview(context, order, chooseItem: true);
+      return;
+    }
     if (order.items.isNotEmpty) {
       Navigator.push(
         context,
@@ -569,10 +578,39 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
                     const SizedBox(width: 8),
                   ],
 
+                  if (order.status == OrderStatus.delivered &&
+                      ref.watch(returnApiRepositoryProvider) != null) ...[
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        AppRouter.page(
+                          builder: (_) => ReturnHistoryScreen(order: order),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.assignment_return_outlined,
+                        size: 16,
+                      ),
+                      label: const Text('Đổi / Trả'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: const BorderSide(color: AppColors.cardBorder),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   // Review button (for delivered)
                   if (order.status == OrderStatus.delivered &&
-                      ref.read(orderRepositoryProvider)
-                          is! RemoteOrderRepository) ...[
+                      (ref.read(orderRepositoryProvider)
+                              is! RemoteOrderRepository ||
+                          ref.watch(reviewApiRepositoryProvider) != null)) ...[
                     OutlinedButton.icon(
                       onPressed: () => _handleReview(order),
                       icon: const Icon(Icons.star_outline_rounded, size: 16),
@@ -643,7 +681,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen>
               height: 58,
               color: AppColors.softPeach,
               child: product.imagePath != null
-                  ? Image.asset(
+                  ? PublicProductImage(
                       product.imagePath!,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>

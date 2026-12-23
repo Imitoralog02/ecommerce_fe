@@ -84,7 +84,7 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
         slivers: [
           // 1. Luxury Dark Sliver AppBar with Countdown
           SliverAppBar(
-            expandedHeight: 180,
+            expandedHeight: 100 + MediaQuery.textScalerOf(context).scale(80),
             pinned: true,
             backgroundColor: const Color(0xFF141211),
             leading: IconButton(
@@ -109,7 +109,9 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -141,11 +143,10 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
                         const Text(
                           'GIỜ VÀNG NÉORA',
                           style: TextStyle(
-                            color: AppColors.camelGold,
+                            color: AppColors.softPeach,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
@@ -154,8 +155,10 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 8,
                       children: [
                         const Text(
                           'Ưu đãi trong ngày',
@@ -230,6 +233,7 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
           SliverPersistentHeader(
             pinned: true,
             delegate: _SliverSlotHeaderDelegate(
+              extent: 56 + MediaQuery.textScalerOf(context).scale(40),
               child: Container(
                 color: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -295,7 +299,7 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: isSelected
                                       ? (slot.isActiveAt(_now)
-                                            ? AppColors.camelGold
+                                            ? AppColors.softPeach
                                             : Colors.white70)
                                       : AppColors.textMuted,
                                 ),
@@ -458,9 +462,9 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         Text(
                           _formatVnd(product.price),
@@ -470,7 +474,6 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
                             color: AppColors.primaryBurgundy,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         if (originalPrice != null &&
                             originalPrice > product.price)
                           Text(
@@ -636,14 +639,15 @@ class _FlashSaleScreenState extends ConsumerState<FlashSaleScreen> {
 
 class _SliverSlotHeaderDelegate extends SliverPersistentHeaderDelegate {
   final Widget child;
+  final double extent;
 
-  _SliverSlotHeaderDelegate({required this.child});
-
-  @override
-  double get minExtent => 76;
+  _SliverSlotHeaderDelegate({required this.child, required this.extent});
 
   @override
-  double get maxExtent => 76;
+  double get minExtent => extent;
+
+  @override
+  double get maxExtent => extent;
 
   @override
   Widget build(
@@ -651,7 +655,7 @@ class _SliverSlotHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return child;
+    return SizedBox.expand(child: child);
   }
 
   @override

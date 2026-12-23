@@ -11,6 +11,8 @@ import '../../../orders/presentation/viewmodels/order_viewmodel.dart';
 import '../../../notifications/presentation/viewmodels/notification_viewmodel.dart';
 import '../../../settings/presentation/viewmodels/settings_viewmodel.dart';
 import '../../../home/presentation/viewmodels/home_viewmodel.dart';
+import '../../../reviews/presentation/viewmodels/review_viewmodel.dart';
+import '../../../returns/di/return_api_providers.dart';
 export '../../di/auth_providers.dart';
 
 enum AuthTab { login, register, forgot, reset }
@@ -212,6 +214,11 @@ class AuthViewModel extends Notifier<AuthState> {
     ref.invalidate(notificationViewModelProvider);
     ref.invalidate(settingsViewModelProvider);
     ref.invalidate(homeViewModelProvider);
+    ref.invalidate(reviewViewModelProvider);
+    ref.invalidate(returnEligibilityProvider);
+    ref.invalidate(returnHistoryProvider);
+    ref.invalidate(returnDetailProvider);
+    ref.invalidate(returnEvidenceProvider);
   }
 
   Future<void> _loadProfile(RemoteAuthRepository repository) async {

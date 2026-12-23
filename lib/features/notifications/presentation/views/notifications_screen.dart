@@ -290,7 +290,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               ref
                   .read(notificationViewModelProvider.notifier)
                   .markAsRead(item.id);
-              if (item.category == NotificationCategory.order) {
+              if (item.isAnnouncement) {
+                showDialog<void>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text(item.title),
+                    content: SingleChildScrollView(
+                      child: Text(item.description),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Đóng'),
+                      ),
+                    ],
+                  ),
+                );
+              } else if (item.category == NotificationCategory.order) {
                 Navigator.pushNamed(
                   context,
                   AppRoutes.tracking,

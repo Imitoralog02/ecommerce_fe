@@ -61,11 +61,15 @@ class SearchFilterState {
     );
   }
 
-  List<ProductEntity> filterProducts(List<ProductEntity> source, String query) {
+  List<ProductEntity> filterProducts(
+    List<ProductEntity> source,
+    String query, {
+    bool serverFiltered = false,
+  }) {
     var result = source.where((p) {
       // 1. Text Query
       final cleanQuery = query.toLowerCase().trim();
-      if (cleanQuery.isNotEmpty) {
+      if (!serverFiltered && cleanQuery.isNotEmpty) {
         final matches =
             p.title.toLowerCase().contains(cleanQuery) ||
             p.description.toLowerCase().contains(cleanQuery) ||
@@ -76,7 +80,7 @@ class SearchFilterState {
       }
 
       // 2. Category
-      if (selectedCategory != 'Tất cả') {
+      if (!serverFiltered && selectedCategory != 'Tất cả') {
         final matchesCat =
             p.category.toLowerCase() == selectedCategory.toLowerCase() ||
             p.subCategory.toLowerCase().contains(

@@ -48,21 +48,32 @@ class ReturnRequestViewModel extends Notifier<ReturnRequestDraft> {
   void addEvidencePhoto(String path) =>
       _save(state.copyWith(evidencePhotos: [...state.evidencePhotos, path]));
 
-  Future<void> pickEvidencePhoto() async {
+  Future<void> pickEvidencePhoto({
+    MediaPickerSource source = MediaPickerSource.gallery,
+  }) async {
+    if (state.evidencePhotos.length >= 5) return;
+    final picker = ref.read(mediaPickerRepositoryProvider);
     final productId = state.selectedItemIds.firstOrNull;
-    final product = productId == null
+    final product = productId == null || !picker.isSimulated
         ? null
         : await ref.read(productRepositoryProvider).getProductById(productId);
     if (!ref.mounted) return;
-    final path = await ref
-        .read(mediaPickerRepositoryProvider)
-        .pickImage(
-          MediaPickerPurpose.returnEvidence,
-          suggestedAsset: product?.imagePath,
-        );
+    final path = await picker.pickImage(
+      MediaPickerPurpose.returnEvidence,
+      suggestedAsset: product?.imagePath,
+      source: source,
+    );
     if (path == null || !ref.mounted) return;
     addEvidencePhoto(path);
   }
+
+  void removeEvidencePhoto(String path) => _save(
+    state.copyWith(
+      evidencePhotos: state.evidencePhotos
+          .where((photo) => photo != path)
+          .toList(),
+    ),
+  );
 
   String? validate(String note) {
     if (state.selectedItemIds.isEmpty) {

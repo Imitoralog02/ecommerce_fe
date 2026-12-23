@@ -14,6 +14,7 @@ class ReviewEntity {
   final int helpfulCount;
   final bool isHelpful;
   final String? sellerReply;
+  final bool isOwn, verifiedPurchase;
 
   const ReviewEntity({
     required this.id,
@@ -31,6 +32,8 @@ class ReviewEntity {
     this.helpfulCount = 0,
     this.isHelpful = false,
     this.sellerReply,
+    this.isOwn = false,
+    this.verifiedPurchase = false,
   });
 
   ReviewEntity copyWith({
@@ -49,6 +52,8 @@ class ReviewEntity {
     int? helpfulCount,
     bool? isHelpful,
     String? sellerReply,
+    bool? isOwn,
+    bool? verifiedPurchase,
   }) {
     return ReviewEntity(
       id: id ?? this.id,
@@ -66,6 +71,8 @@ class ReviewEntity {
       helpfulCount: helpfulCount ?? this.helpfulCount,
       isHelpful: isHelpful ?? this.isHelpful,
       sellerReply: sellerReply ?? this.sellerReply,
+      isOwn: isOwn ?? this.isOwn,
+      verifiedPurchase: verifiedPurchase ?? this.verifiedPurchase,
     );
   }
 }

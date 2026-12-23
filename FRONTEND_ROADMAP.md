@@ -1,6 +1,10 @@
 # Lộ trình hoàn thiện frontend NÉORA
 
-Cập nhật tích hợp: 28/10/2026. Frontend đã nối API Gateway cho đăng nhập, catalog, giỏ, địa chỉ, wishlist, COD, lịch sử đơn, hồ sơ cơ bản và thông báo. COD lưu mã yêu cầu để tra cứu sau mất mạng; đơn chưa hoàn tất được làm mới định kỳ. Các mục hoàn thành bên dưới mô tả đợt phát triển demo trước đó; thanh toán điện tử, voucher/xu, đánh giá, đổi trả và hỗ trợ vẫn là demo, đã ẩn các lối vào chính khi dùng API thật. Kiến trúc dùng `domain` / `data` / `presentation`, ViewModel với Riverpod và repository qua provider.
+Rà soát bố cục, nhận diện và tích hợp API: 22/12/2026. Đợt quản trị mới bổ sung banner, ảnh catalog/gallery, ticket có ảnh và thông báo trong app; kiểm thử và bản build cuối ghi ở PROJECT_CONTEXT.md. Backend có 205 kiểm thử đạt và React admin có 55 kiểm thử đạt. Các ca ghi dùng fixture/PostgreSQL tạm; không thay đổi đơn thật hay thực hiện hoàn tiền để kiểm thử. Chưa kiểm tra bản tích hợp mới trên thiết bị Android/iOS thật.
+
+Đã nối GET /orders/{id}/events vào chi tiết/theo dõi đơn và GET /orders/{id}/payment vào chi tiết đơn. Có tải/lỗi/thử lại độc lập; phân biệt trạng thái xác nhận/chuẩn bị và dữ liệu COD cũ chưa xác minh. Tìm kiếm keyword/category phía server, danh mục động, sản phẩm nổi bật trang chủ và xóa toàn bộ giỏ/yêu thích cũng đã nối API. Những tính năng còn thiếu được phân biệt với API quản trị/internal trong FRONTEND_API_STATUS.md.
+
+Cập nhật tích hợp: 22/12/2026. Frontend đã nối API Gateway cho đăng nhập, catalog, giỏ, địa chỉ, wishlist, COD, lịch sử đơn, hồ sơ cơ bản, thông báo, mã ưu đãi, media, đánh giá và yêu cầu đổi trả. COD lưu mã yêu cầu để tra cứu sau mất mạng; đơn chưa hoàn tất được làm mới định kỳ. Các mục hoàn thành bên dưới mô tả cả đợt demo trước đó; thanh toán điện tử, xu/hội viên và hỗ trợ vẫn chờ API. Hoàn tiền/đổi hàng hiện có ghi nhận xử lý thủ công, chưa tự chuyển tiền/giao hàng/tồn kho. Kiến trúc dùng `domain` / `data` / `presentation`, ViewModel với Riverpod và repository qua provider.
 
 ## Đã hoàn thành trong đợt này
 
@@ -36,7 +40,7 @@ Cập nhật tích hợp: 28/10/2026. Frontend đã nối API Gateway cho đăng
 
 - [ ] Rà tiếp toàn bộ nội dung tĩnh và dữ liệu mẫu, kể cả các màn chưa đối chiếu trực quan, để chúng không bị hiểu là giao dịch, nhân viên hay vận chuyển thật.
 - [x] Làm rõ chế độ giả lập offline: bật/tắt trong Cài đặt để thử màn mất kết nối; repository trả theo trạng thái mô phỏng. Chưa kiểm tra mạng thật.
-- [ ] Bộ chọn ảnh hiện chỉ trả ảnh asset mẫu; đã gắn nhãn ảnh minh họa và khớp với sản phẩm, nhưng chưa thể chọn ảnh từ thiết bị.
+- [x] Thư viện/camera thật, kho ảnh riêng tư theo tài khoản và API upload/đọc/xóa; giới hạn ảnh, xử lý lỗi/quyền/khôi phục Android. Đánh giá và yêu cầu đổi trả đã có API gửi riêng.
 - [ ] Quyết định phạm vi dữ liệu cá nhân được lưu cục bộ và cách bảo vệ/xoá dữ liệu demo trước khi dùng thông tin thật. Các repository cục bộ hiện chỉ phục vụ bản demo.
 - [ ] Thiết kế giao dịch nguyên tử cho luồng đặt đơn–ví–giỏ khi chuyển sang backend; `shared_preferences` hiện lưu từng phần riêng.
 
@@ -47,7 +51,8 @@ Cập nhật tích hợp: 28/10/2026. Frontend đã nối API Gateway cho đăng
 - [ ] Chuẩn hoá trạng thái loading, rỗng, lỗi và retry cho từng feature; bổ sung trạng thái offline dựa trên kết nối thật khi có tích hợp mạng.
 - [ ] Giảm nghiệp vụ còn nằm trong widget, đưa validation và chuyển trạng thái vào use case/ViewModel; giữ `domain` độc lập với Flutter.
 - [ ] Rà lại route, tham số điều hướng và hành vi back/deep link cho các luồng mua hàng và tài khoản.
-- [ ] Kiểm tra bố cục ở cỡ chữ lớn, màn hình nhỏ, bàn phím và trình đọc màn hình trên toàn bộ màn hình, không chỉ các trường hợp test hiện có.
+- [x] Rà soát bố cục các màn và cửa sổ chính bằng ma trận 152 trường hợp: 320/360/390 px, chữ 150%, vùng bàn phím mô phỏng; cuộn giữa/cuối trang và kiểm tra thanh thao tác cố định. Đã sửa lỗi tràn, khoảng đệm dư, thẻ ưu đãi, hướng dẫn size và thanh nút dưới. Ảnh kiểm tra có thể xuất qua `test/ui_layout_audit_test.dart`.
+- [ ] Kiểm tra bổ sung trên thiết bị Android/iOS thật với bàn phím hệ thống, trình đọc màn hình và mức phóng chữ theo cài đặt của thiết bị.
 
 ### 3. Kiểm thử và phát hành
 
@@ -60,7 +65,17 @@ Cập nhật tích hợp: 28/10/2026. Frontend đã nối API Gateway cho đăng
 ## Chờ hợp đồng backend
 
 - [x] Dùng API cho tài khoản, catalog, giỏ, địa chỉ, wishlist, COD, lịch sử đơn và thông báo.
-- [ ] Bổ sung API cho voucher/xu, thanh toán điện tử, đánh giá, đổi trả, media và hỗ trợ trước khi bật các màn này ở chế độ API thật.
+- [x] Đọc nhật ký sự kiện và chứng từ COD từ hai API backend đã có; không suy ra đã thu tiền từ trạng thái giao hàng.
+- [x] Dùng keyword/category, /categories, /products/featured và DELETE /cart, /wishlist trong các luồng khách hàng hiện có.
+- [x] API media riêng tư trên Customer service và route Gateway; metadata/byte ảnh lưu PostgreSQL, owner-only, quota và chuẩn hóa JPEG.
+- [x] API đánh giá đơn đã giao, ảnh công khai có đồng ý, thống kê/phân trang/lọc, bình chọn hữu ích và xóa bài/ảnh công khai của mình. Giữ ảnh gốc riêng tư; không cộng xu demo trong luồng thật.
+- [x] API yêu cầu đổi trả theo chủ đơn/phân loại/số lượng, thời hạn 30 ngày, ảnh minh chứng riêng tư, lịch sử trạng thái, hủy chờ duyệt và ADMIN xử lý có nhật ký.
+- [x] Nối giao diện ecommerce_admin với danh sách/chi tiết/ảnh riêng tư/lịch sử và các bước xử lý đổi trả, ghi nhận vận đơn hoặc khoản đã hoàn bên ngoài hệ thống. 24 test React/API/workflow, lint và build đạt.
+- [ ] Tự động thu hồi hàng, gửi hàng đổi, đối soát/chuyển tiền qua cổng thanh toán/hãng vận chuyển/tồn kho; hiện admin ghi nhận nghiệp vụ thủ công.
+- [x] Ticket hỗ trợ thật: gửi/xem/nhắn thêm, ảnh minh chứng riêng tư và nhân viên xử lý trong admin.
+- [x] Admin xuất bản ảnh catalog, gallery có thứ tự; app hiển thị ảnh công khai, banner/cấu hình cửa hàng.
+- [x] Kiểm duyệt và trả lời đánh giá, danh bạ khách hàng, nhân viên/phạm vi quyền, báo cáo COD/hoàn tiền và thông báo trong app.
+- [ ] Bổ sung API xu/hội viên, thanh toán điện tử, báo cáo vi phạm đánh giá và chat thời gian thực theo phạm vi phát hành. Mã ưu đãi COD và ticket đã có API.
 - [ ] Xác định OpenAPI/base URL, xác thực, cấu trúc lỗi, phân trang, retry, đồng bộ dữ liệu và môi trường dev/staging/prod.
 - [ ] Chỉ bật thanh toán điện tử, xác thực sinh trắc học/2FA, xoá tài khoản và thông báo đẩy khi có dịch vụ tương ứng và kiểm thử đầu cuối.
 

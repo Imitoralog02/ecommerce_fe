@@ -2,18 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../viewmodels/search_filter_viewmodel.dart';
+import '../../di/catalog_search_providers.dart';
+import '../../../home/presentation/viewmodels/home_viewmodel.dart';
+import 'catalog_category_status.dart';
 
 class NeoraFilterSheet extends ConsumerStatefulWidget {
   final int totalMatching;
+  final String keyword;
 
-  const NeoraFilterSheet({super.key, required this.totalMatching});
+  const NeoraFilterSheet({
+    super.key,
+    required this.totalMatching,
+    this.keyword = '',
+  });
 
-  static Future<void> show(BuildContext context, {required int totalMatching}) {
+  static Future<void> show(
+    BuildContext context, {
+    required int totalMatching,
+    String keyword = '',
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => NeoraFilterSheet(totalMatching: totalMatching),
+      builder: (_) =>
+          NeoraFilterSheet(totalMatching: totalMatching, keyword: keyword),
     );
   }
 
@@ -40,17 +53,6 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
     {'id': 'priceDesc', 'label': 'Giá giảm dần'},
   ];
 
-  static const List<String> _categories = [
-    'Tất cả',
-    'Đầm',
-    'Hoodie',
-    'Áo len',
-    'Sơ mi',
-    'Áo thun',
-    'Túi',
-    'Giày',
-  ];
-
   String _formatCurrency(double val) {
     return '${val.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}₫';
   }
@@ -59,6 +61,22 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
   Widget build(BuildContext context) {
     final filterState = ref.watch(searchFilterViewModelProvider);
     final filterNotifier = ref.read(searchFilterViewModelProvider.notifier);
+    final categories = ref.watch(catalogCategoryNamesProvider);
+    final useApi = ref.watch(catalogQueryRepositoryProvider) != null;
+    final query = (
+      keyword: widget.keyword,
+      category: filterState.selectedCategory,
+    );
+    final search = useApi ? ref.watch(catalogSearchProvider(query)) : null;
+    final count = filterState
+        .filterProducts(
+          useApi
+              ? (search?.asData?.value ?? [])
+              : ref.watch(homeViewModelProvider).allProducts,
+          widget.keyword,
+          serverFiltered: useApi,
+        )
+        .length;
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
@@ -90,13 +108,15 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Bộ Lọc Tìm Kiếm',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textPrimary,
-                    letterSpacing: -0.3,
+                const Expanded(
+                  child: Text(
+                    'Bộ Lọc Tìm Kiếm',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -170,11 +190,12 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
 
                 // 2. Danh mục
                 _buildSectionTitle('PHÂN LOẠI'),
+                const CatalogCategoryStatus(),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _categories.map((cat) {
+                  children: categories.map((cat) {
                     final isSelected = filterState.selectedCategory == cat;
                     return GestureDetector(
                       onTap: () => filterNotifier.setCategory(cat),
@@ -214,8 +235,10 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
                 const SizedBox(height: 24),
 
                 // 3. Khoảng giá (Price Slider)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     _buildSectionTitle('KHOẢNG GIÁ'),
                     Text(
@@ -384,7 +407,11 @@ class _NeoraFilterSheetState extends ConsumerState<NeoraFilterSheet> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Áp dụng bộ lọc (${widget.totalMatching} sản phẩm)',
+                  search?.isLoading == true
+                      ? 'Đang tải kết quả…'
+                      : search?.hasError == true
+                      ? 'Đóng bộ lọc'
+                      : 'Áp dụng bộ lọc ($count sản phẩm)',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,

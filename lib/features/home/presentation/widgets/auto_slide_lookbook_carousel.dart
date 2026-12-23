@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -298,7 +299,7 @@ class _AutoSlideLookbookCarouselState extends State<AutoSlideLookbookCarousel> {
                       children: [
                         // Background Model Photography
                         Positioned.fill(
-                          child: Image.asset(
+                          child: PublicProductImage(
                             banner.imagePath,
                             fit: BoxFit.cover,
                             alignment: Alignment.topCenter,

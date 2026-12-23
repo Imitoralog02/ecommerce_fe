@@ -100,20 +100,18 @@ class _SizeGuideSheetState extends State<SizeGuideSheet>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
-                  children: [
-                    Text('📏', style: TextStyle(fontSize: 20)),
-                    SizedBox(width: 8),
-                    Text(
-                      'Bảng Quy Chuẩn Kích Thước',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
+                const Icon(Icons.straighten_rounded, color: AppColors.primary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Bảng Quy Chuẩn Kích Thước',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
-                  ],
+                  ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
@@ -138,256 +136,275 @@ class _SizeGuideSheetState extends State<SizeGuideSheet>
             ),
           ),
 
-          // Interactive Smart Calculator Card
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cardBorder),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF502814).withValues(alpha: 0.06),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Row(
-                        children: [
-                          Text('✨', style: TextStyle(fontSize: 14)),
-                          SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'TÍNH SIZE THÔNG MINH',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.6,
-                                color: AppColors.textSecondary,
+          Expanded(
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                SliverToBoxAdapter(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.cardBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFF502814,
+                          ).withValues(alpha: 0.06),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Expanded(
+                              child: Row(
+                                children: [
+                                  Text('✨', style: TextStyle(fontSize: 14)),
+                                  SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      'TÍNH SIZE THÔNG MINH',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.6,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.coralOrange,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Gợi ý: Size $suggestedSize',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+
+                        // Height Slider
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Chiều cao:',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${_userHeight.toInt()} cm',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.coralOrange,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            activeTrackColor: AppColors.coralOrange,
+                            inactiveTrackColor: const Color(0xFFEFE8DF),
+                            thumbColor: AppColors.coralOrange,
+                            overlayColor: AppColors.coralOrange.withValues(
+                              alpha: 0.15,
+                            ),
+                            trackHeight: 3.5,
+                          ),
+                          child: Slider(
+                            value: _userHeight,
+                            min: 145,
+                            max: 180,
+                            divisions: 35,
+                            onChanged: (val) =>
+                                setState(() => _userHeight = val),
+                          ),
+                        ),
+
+                        // Weight Slider
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Cân nặng:',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              '${_userWeight.toInt()} kg',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.coralOrange,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            activeTrackColor: AppColors.coralOrange,
+                            inactiveTrackColor: const Color(0xFFEFE8DF),
+                            thumbColor: AppColors.coralOrange,
+                            overlayColor: AppColors.coralOrange.withValues(
+                              alpha: 0.15,
+                            ),
+                            trackHeight: 3.5,
+                          ),
+                          child: Slider(
+                            value: _userWeight,
+                            min: 38,
+                            max: 75,
+                            divisions: 37,
+                            onChanged: (val) =>
+                                setState(() => _userWeight = val),
+                          ),
+                        ),
+
+                        // Result Box
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.softPeach,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppColors.brandBlack,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    suggestedSize,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _getFitAdvice(suggestedSize),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                              if (widget.onSelectSize != null)
+                                TextButton(
+                                  onPressed: () {
+                                    widget.onSelectSize?.call(suggestedSize);
+                                    Navigator.pop(context);
+                                  },
+                                  child: const Text(
+                                    'Chọn size này',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                      color: AppColors.coralOrange,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEBE5DC),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: TabBar(
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      controller: _tabController,
+                      indicator: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.coralOrange,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        'Gợi ý: Size $suggestedSize',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                // Height Slider
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Chiều cao:',
-                      style: TextStyle(
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      dividerColor: Colors.transparent,
+                      labelColor: AppColors.textPrimary,
+                      unselectedLabelColor: AppColors.textMuted,
+                      labelStyle: const TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
+                      tabs: const [
+                        Tab(text: '👗 Đầm & Áo'),
+                        Tab(text: '👖 Quần & Váy'),
+                        Tab(text: '📏 Cách Đo'),
+                      ],
                     ),
-                    Text(
-                      '${_userHeight.toInt()} cm',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.coralOrange,
-                      ),
-                    ),
-                  ],
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AppColors.coralOrange,
-                    inactiveTrackColor: const Color(0xFFEFE8DF),
-                    thumbColor: AppColors.coralOrange,
-                    overlayColor: AppColors.coralOrange.withValues(alpha: 0.15),
-                    trackHeight: 3.5,
-                  ),
-                  child: Slider(
-                    value: _userHeight,
-                    min: 145,
-                    max: 180,
-                    divisions: 35,
-                    onChanged: (val) => setState(() => _userHeight = val),
-                  ),
-                ),
-
-                // Weight Slider
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Cân nặng:',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${_userWeight.toInt()} kg',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.coralOrange,
-                      ),
-                    ),
-                  ],
-                ),
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: AppColors.coralOrange,
-                    inactiveTrackColor: const Color(0xFFEFE8DF),
-                    thumbColor: AppColors.coralOrange,
-                    overlayColor: AppColors.coralOrange.withValues(alpha: 0.15),
-                    trackHeight: 3.5,
-                  ),
-                  child: Slider(
-                    value: _userWeight,
-                    min: 38,
-                    max: 75,
-                    divisions: 37,
-                    onChanged: (val) => setState(() => _userWeight = val),
-                  ),
-                ),
-
-                // Result Box
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.softPeach,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.brandBlack,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: Text(
-                            suggestedSize,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          _getFitAdvice(suggestedSize),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                      if (widget.onSelectSize != null)
-                        TextButton(
-                          onPressed: () {
-                            widget.onSelectSize?.call(suggestedSize);
-                            Navigator.pop(context);
-                          },
-                          child: const Text(
-                            'Chọn size này',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 12,
-                              color: AppColors.coralOrange,
-                            ),
-                          ),
-                        ),
-                    ],
                   ),
                 ),
               ],
-            ),
-          ),
-
-          // TabBar
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEBE5DC),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              indicator: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
+              body: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildDressSizeTable(),
+                  _buildPantsSizeTable(),
+                  _buildHowToMeasureGuide(),
                 ],
               ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              labelColor: AppColors.textPrimary,
-              unselectedLabelColor: AppColors.textMuted,
-              labelStyle: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-              ),
-              tabs: const [
-                Tab(text: '👗 Đầm & Áo'),
-                Tab(text: '👖 Quần & Váy'),
-                Tab(text: '📏 Cách Đo'),
-              ],
-            ),
-          ),
-
-          // TabBarView Content
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildDressSizeTable(),
-                _buildPantsSizeTable(),
-                _buildHowToMeasureGuide(),
-              ],
             ),
           ),
 
@@ -414,12 +431,14 @@ class _SizeGuideSheetState extends State<SizeGuideSheet>
                   color: AppColors.mintGreen,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Bản demo: thử gửi yêu cầu đổi size trong 30 ngày',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.mintGreen.withValues(alpha: 0.95),
+                Expanded(
+                  child: Text(
+                    'Bản demo: thử gửi yêu cầu đổi size trong 30 ngày',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.mintGreen.withValues(alpha: 0.95),
+                    ),
                   ),
                 ),
               ],

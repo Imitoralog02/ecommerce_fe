@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -124,7 +125,7 @@ class _RemoteFlashSaleScreenState extends ConsumerState<RemoteFlashSaleScreen> {
                               ? ProductVisualWidget(
                                   imageType: product.imageType,
                                 )
-                              : Image.asset(
+                              : PublicProductImage(
                                   product.imagePath!,
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) =>

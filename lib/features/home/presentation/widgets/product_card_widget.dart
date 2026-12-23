@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -42,7 +43,7 @@ class ProductCardWidget extends ConsumerWidget {
                     child: Hero(
                       tag: 'product_image_${product.id}',
                       child: product.imagePath != null
-                          ? Image.asset(
+                          ? PublicProductImage(
                               product.imagePath!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => _fallback(),

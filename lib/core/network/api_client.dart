@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -61,6 +62,7 @@ class ApiClient {
   int _sessionVersion = 0;
   String? userId;
   bool get isAuthenticated => _accessToken != null;
+  int get sessionVersion => _sessionVersion;
 
   Future<void> restoreSession() {
     if (isAuthenticated) return Future<void>.value();
@@ -163,8 +165,11 @@ class ApiClient {
     return write;
   }
 
-  Future<dynamic> get(String path, {Map<String, String>? query}) =>
-      _send('GET', path, query: query);
+  Future<dynamic> get(
+    String path, {
+    Map<String, String>? query,
+    bool auth = true,
+  }) => _send('GET', path, query: query, auth: auth);
   Future<dynamic> post(
     String path,
     Map<String, Object?> body, {
@@ -175,6 +180,12 @@ class ApiClient {
       _send('PUT', path, body: body);
   Future<dynamic> patch(String path) => _send('PATCH', path);
   Future<dynamic> delete(String path) => _send('DELETE', path);
+
+  Future<dynamic> uploadImage(String path, Uint8List bytes, String purpose) =>
+      _send('POST', path, imageUpload: (bytes: bytes, purpose: purpose));
+
+  Future<Uint8List> getImageBytes(String path) async =>
+      await _send('GET', path, imageResponse: true) as Uint8List;
 
   Future<void> _acceptTokens(Map<String, dynamic> result) async {
     _accessToken = result['accessToken'] as String;
@@ -218,17 +229,33 @@ class ApiClient {
     Map<String, String>? headers,
     bool auth = true,
     bool retry = true,
+    ({Uint8List bytes, String purpose})? imageUpload,
+    bool imageResponse = false,
   }) async {
     final requestSessionVersion = _sessionVersion;
     final uri = Uri.parse(
       '${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$path',
     ).replace(queryParameters: query);
-    final request = http.Request(method, uri);
-    request.headers['Accept'] = 'application/json';
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json';
-      request.body = jsonEncode(body);
+    final http.BaseRequest request;
+    if (imageUpload != null) {
+      request = http.MultipartRequest(method, uri)
+        ..fields['purpose'] = imageUpload.purpose
+        ..files.add(
+          http.MultipartFile.fromBytes(
+            'file',
+            imageUpload.bytes,
+            filename: 'photo.jpg',
+          ),
+        );
+    } else {
+      final jsonRequest = http.Request(method, uri);
+      if (body != null) {
+        jsonRequest.headers['Content-Type'] = 'application/json';
+        jsonRequest.body = jsonEncode(body);
+      }
+      request = jsonRequest;
     }
+    request.headers['Accept'] = 'application/json';
     if (auth && _accessToken != null) {
       request.headers['Authorization'] = 'Bearer $_accessToken';
     }
@@ -265,6 +292,8 @@ class ApiClient {
           headers: headers,
           auth: auth,
           retry: false,
+          imageUpload: imageUpload,
+          imageResponse: imageResponse,
         );
       } on ApiException catch (error) {
         if (version == _sessionVersion &&
@@ -273,6 +302,11 @@ class ApiClient {
         }
         rethrow;
       }
+    }
+    if (imageResponse &&
+        response.statusCode >= 200 &&
+        response.statusCode < 300) {
+      return response.bodyBytes;
     }
     final dynamic decoded;
     try {

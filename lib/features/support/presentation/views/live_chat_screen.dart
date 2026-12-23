@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
@@ -135,7 +136,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen>
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
+                    child: PublicProductImage(
                       'assets/images/real/onb_shopping.jpg',
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const Icon(
@@ -291,7 +292,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen>
               width: 44,
               height: 44,
               child: product.imagePath != null
-                  ? Image.asset(product.imagePath!, fit: BoxFit.cover)
+                  ? PublicProductImage(product.imagePath!, fit: BoxFit.cover)
                   : ProductVisualWidget(imageType: product.imageType, size: 30),
             ),
           ),
@@ -367,7 +368,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen>
               child: SizedBox(
                 width: 28,
                 height: 28,
-                child: Image.asset(
+                child: PublicProductImage(
                   'assets/images/real/onb_shopping.jpg',
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const Icon(Icons.person, size: 16),
@@ -418,7 +419,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen>
                               width: 36,
                               height: 36,
                               child: msg.attachedProduct!.imagePath != null
-                                  ? Image.asset(
+                                  ? PublicProductImage(
                                       msg.attachedProduct!.imagePath!,
                                       fit: BoxFit.cover,
                                     )
@@ -498,7 +499,7 @@ class _LiveChatScreenState extends ConsumerState<LiveChatScreen>
             child: SizedBox(
               width: 28,
               height: 28,
-              child: Image.asset(
+              child: PublicProductImage(
                 'assets/images/real/onb_shopping.jpg',
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => const Icon(Icons.person, size: 16),

@@ -675,12 +675,12 @@ class _AddEditAddressScreenState extends ConsumerState<AddEditAddressScreen> {
               // Loại địa chỉ
               _buildSectionTitle('LOẠI ĐỊA CHỈ'),
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   _buildLabelChip('Nhà riêng', Icons.home_rounded),
-                  const SizedBox(width: 10),
                   _buildLabelChip('Văn phòng', Icons.business_rounded),
-                  const SizedBox(width: 10),
                   _buildLabelChip('Khác', Icons.location_on_rounded),
                 ],
               ),

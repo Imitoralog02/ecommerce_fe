@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
@@ -161,7 +162,7 @@ class _AIVisualSearchDialogState extends ConsumerState<AIVisualSearchDialog>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(sourceImagePath, fit: BoxFit.cover),
+                    PublicProductImage(sourceImagePath, fit: BoxFit.cover),
 
                     // Laser scan animation (while not finished)
                     if (!isScanned && searchState.isScanning)
@@ -349,7 +350,7 @@ class _AIVisualSearchDialogState extends ConsumerState<AIVisualSearchDialog>
                               width: 50,
                               height: 50,
                               child: p.imagePath != null
-                                  ? Image.asset(p.imagePath!, fit: BoxFit.cover)
+                                  ? PublicProductImage(p.imagePath!, fit: BoxFit.cover)
                                   : Container(color: AppColors.softPeach),
                             ),
                           ),

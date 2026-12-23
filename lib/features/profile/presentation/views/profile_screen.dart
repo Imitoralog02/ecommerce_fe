@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/network/remote_repositories.dart';
+import '../../../../core/media/di/media_providers.dart';
+import '../../../../core/media/presentation/media_library_screen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../address/presentation/viewmodels/address_viewmodel.dart';
@@ -96,7 +98,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         bottom: false,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 6, 20, 100),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -200,6 +202,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 4),
+              if (ref.watch(mediaRepositoryProvider) != null) ...[
+                _buildEditorialMenuRow(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Ảnh của tôi',
+                  subtitleLine1: 'Chọn, chụp và quản lý ảnh riêng tư',
+                  onTap: () => Navigator.push(
+                    context,
+                    AppRouter.page(builder: (_) => const MediaLibraryScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: AppColors.divider),
+              ],
               _buildEditorialMenuRow(
                 icon: Icons.location_on_outlined,
                 title: 'Địa chỉ nhận hàng',
@@ -253,7 +267,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         bottom: false,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

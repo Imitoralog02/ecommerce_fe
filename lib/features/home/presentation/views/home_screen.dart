@@ -1,14 +1,17 @@
+import '../widgets/remote_storefront_banners.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/navigation/guest_access.dart';
+import '../../../../core/network/remote_repositories.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/sample_catalog_notice.dart';
 import '../../../cart/presentation/viewmodels/cart_viewmodel.dart';
 import '../../../product_detail/presentation/views/product_detail_screen.dart';
 import '../../domain/entities/product_entity.dart';
+import '../../di/featured_products_provider.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/editorial_home_story.dart';
 import '../widgets/home_closing_section.dart';
@@ -134,7 +137,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
     }
 
-    final products = homeState.featuredProducts;
+    final featured =
+        ref.watch(productRepositoryProvider) is RemoteProductRepository &&
+            !homeState.usingSampleCatalog
+        ? ref.watch(featuredProductsProvider)
+        : null;
+    final products = featured?.asData?.value ?? homeState.featuredProducts;
     final filteredProducts = _getFilteredProducts(products);
 
     return Scaffold(
@@ -272,6 +280,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
+            const SliverToBoxAdapter(child: RemoteStorefrontBanners()),
+
             // 3. Editorial Hero + Stylist Occasion Picker + Everyday Living
             SliverToBoxAdapter(
               child: EditorialHomeStory(
@@ -282,6 +292,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
 
             // 4. "Món cơ bản mỗi ngày" editorial essentials section
+            if (featured?.hasError == true)
+              SliverToBoxAdapter(
+                child: TextButton.icon(
+                  onPressed: () => ref.invalidate(featuredProductsProvider),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: const Text(
+                    'Không tải được sản phẩm nổi bật. Thử lại',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
             SliverToBoxAdapter(
               child: NeoraEssentialsSection(
                 products: filteredProducts,

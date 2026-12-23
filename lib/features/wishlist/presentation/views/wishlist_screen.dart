@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -376,7 +377,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                     child: Hero(
                       tag: 'wishlist_img_${product.id}',
                       child: product.imagePath != null
-                          ? Image.asset(
+                          ? PublicProductImage(
                               product.imagePath!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(

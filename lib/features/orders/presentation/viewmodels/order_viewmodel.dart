@@ -72,6 +72,20 @@ class OrderViewModel extends Notifier<OrderState> {
     }
   }
 
+  Future<void> refreshOrder(String orderId) async {
+    final repository = ref.read(orderRepositoryProvider);
+    if (repository is! RemoteOrderRepository) return;
+    try {
+      await repository.getRemote(orderId);
+      if (ref.mounted) {
+        state = state.copyWith(orders: repository.getOrders());
+        _scheduleStatusRefresh();
+      }
+    } catch (error) {
+      if (ref.mounted) state = state.copyWith(errorMessage: '$error');
+    }
+  }
+
   void addOrder(OrderEntity order) {
     final repository = ref.read(orderRepositoryProvider)..saveOrder(order);
     state = state.copyWith(orders: repository.getOrders());

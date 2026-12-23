@@ -1,3 +1,5 @@
+import '../../../../core/widgets/public_product_image.dart';
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -368,8 +370,10 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
               ),
               child: Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 12,
+                    runSpacing: 8,
                     children: [
                       const Text(
                         'Ngân sách cả bộ',
@@ -431,7 +435,9 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
             const SizedBox(height: 16),
 
             // 3. Dành cho (Gender chips)
-            Row(
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 const Text(
                   'Dành cho:',
@@ -441,7 +447,6 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(width: 10),
                 ..._genders.map((g) {
                   final active = _selectedGender == g;
                   return Padding(
@@ -523,7 +528,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.asset(
+                          PublicProductImage(
                             primaryOutfit.imagePath,
                             fit: BoxFit.cover,
                             alignment: _imageAlignment(primaryOutfit.imagePath),
@@ -691,7 +696,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                         child: SizedBox(
                           width: 82,
                           height: 96,
-                          child: Image.asset(
+                          child: PublicProductImage(
                             secondaryOutfit.imagePath,
                             fit: BoxFit.cover,
                             alignment: _imageAlignment(
@@ -733,8 +738,10 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: 12,
+                              runSpacing: 8,
                               children: [
                                 Text(
                                   _formatVnd(secondaryOutfit.totalPrice),
@@ -830,7 +837,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -842,7 +849,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.asset(
+                    PublicProductImage(
                       outfit.imagePath,
                       fit: BoxFit.cover,
                       alignment: _imageAlignment(outfit.imagePath),
@@ -1019,7 +1026,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                         child: SizedBox(
                           width: 58,
                           height: 66,
-                          child: Image.asset(item.imagePath, fit: BoxFit.cover),
+                          child: PublicProductImage(item.imagePath, fit: BoxFit.cover),
                         ),
                       ),
                     ),
@@ -1106,59 +1113,54 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
           ],
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        decoration: const BoxDecoration(
-          color: AppColors.background,
-          border: Border(top: BorderSide(color: AppColors.divider)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tổng $selectedCount món đã chọn',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: AppColors.textSecondary,
-                      ),
+      bottomNavigationBar: BottomActionPanel(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Tổng $selectedCount món đã chọn',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
                     ),
-                    Text(
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
                       _formatVnd(selectedTotal),
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 18,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
+                        color: AppColors.primary,
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              ElevatedButton(
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
                 onPressed: selectedCount == 0
                     ? null
                     : () => _addSelectedToCart(outfit),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
+                    horizontal: 16,
                     vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
                   ),
                 ),
                 child: Text('Thêm $selectedCount món vào giỏ'),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1189,7 +1191,7 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
             borderRadius: BorderRadius.circular(4),
             child: AspectRatio(
               aspectRatio: 1.15,
-              child: Image.asset(image, fit: BoxFit.cover),
+              child: PublicProductImage(image, fit: BoxFit.cover),
             ),
           ),
           const SizedBox(height: 8),

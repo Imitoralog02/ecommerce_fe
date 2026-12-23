@@ -188,6 +188,8 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
         ),
         title: const Text(
           'Ví Voucher & Điểm Thưởng',
+          maxLines: 2,
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w900,
@@ -225,26 +227,35 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
             // 2. 3 Wallet Summary Boxes
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildStatBox(
-                      '🪙',
-                      walletState.formattedCoinBalance,
-                      'Xu NÉORA',
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _buildStatBox(
+                        Icons.toll_outlined,
+                        walletState.formattedCoinBalance,
+                        'Xu NÉORA',
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _buildStatBox(
-                      '🎟️',
-                      '${walletState.savedCount}',
-                      'Voucher đã lưu',
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildStatBox(
+                        Icons.confirmation_number_outlined,
+                        '${walletState.savedCount}',
+                        'Voucher đã lưu',
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(child: _buildStatBox('💳', '150K', 'Ví NÉORA')),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildStatBox(
+                        Icons.account_balance_wallet_outlined,
+                        '150K',
+                        'Ví NÉORA',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -423,21 +434,23 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFDFC59E), Color(0xFFC8A97E), Color(0xFFB89260)],
+          colors: [AppColors.softPeach, AppColors.studioGray],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF502814).withValues(alpha: 0.22),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 12,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,6 +501,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text('👑', style: TextStyle(fontSize: 13)),
                     const SizedBox(width: 4),
@@ -496,7 +510,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFDFC59E),
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -529,8 +543,10 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
 
           const SizedBox(height: 6),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
+            runSpacing: 4,
             children: [
               Text(
                 state.memberTier.contains('Kim Cương') ? 'Kim Cương' : 'Vàng',
@@ -614,7 +630,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
     );
   }
 
-  Widget _buildStatBox(String emoji, String value, String label) {
+  Widget _buildStatBox(IconData icon, String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
@@ -632,7 +648,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
+          Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(height: 4),
           Text(
             value,
@@ -645,7 +661,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
           const SizedBox(height: 1),
           Text(
             label,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 10.5,
@@ -659,328 +675,176 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
   }
 
   Widget _buildVoucherTicket(VoucherEntity voucher) {
-    final isMint = voucher.isMint;
-
+    final accent = voucher.isMint ? AppColors.liveGreen : AppColors.primary;
     return Container(
-      height: 106,
+      constraints: const BoxConstraints(minHeight: 106),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1.0),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF502814).withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.cardBorder),
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Row(
-            children: [
-              // 1. Left Ticket Stomp with Value
-              Container(
-                width: 90,
-                decoration: BoxDecoration(
-                  color: isMint ? AppColors.liveGreenSoft : AppColors.softPeach,
-                  borderRadius: const BorderRadius.horizontal(
-                    left: Radius.circular(20),
-                  ),
-                  border: const Border(
-                    right: BorderSide(
-                      color: Color(0xFFDCD6CE),
-                      width: 1.2,
-                      style: BorderStyle.solid,
-                    ),
-                  ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              width: 80,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              decoration: BoxDecoration(
+                color: voucher.isMint
+                    ? AppColors.liveGreenSoft
+                    : AppColors.softPeach,
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(12),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      voucher.discountLabel,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: isMint
-                            ? AppColors.liveGreen
-                            : AppColors.lyraWarmText,
-                      ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    voucher.discountLabel,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
                     ),
-                    Text(
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
                       voucher.discountValue,
                       style: TextStyle(
                         fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        height: 1.1,
-                        color: isMint
-                            ? AppColors.liveGreen
-                            : AppColors.lyraWarmText,
+                        fontWeight: FontWeight.w800,
+                        color: accent,
                       ),
                     ),
-                    if (voucher.minOrderValue > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          'Đơn từ ${(voucher.minOrderValue / 1000).toInt()}K',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: isMint
-                                ? AppColors.liveGreen
-                                : AppColors.lyraWarmText,
-                          ),
+                  ),
+                  if (voucher.minOrderValue > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Đơn từ ${(voucher.minOrderValue / 1000).toInt()}K',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 9.5, color: accent),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      voucher.title,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      voucher.description,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    if (voucher.tag.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        voucher.tag,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: accent,
                         ),
                       ),
+                    ],
+                    const SizedBox(height: 8),
+                    Text(
+                      voucher.expiryDate,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => _copyVoucherCode(voucher),
+                          icon: const Icon(Icons.copy_rounded, size: 14),
+                          label: const Text('Mã'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            textStyle: Theme.of(
+                              context,
+                            ).textTheme.labelLarge?.copyWith(fontSize: 11),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: voucher.isUsed
+                              ? null
+                              : () => _onVoucherAction(voucher),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
+                            textStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          child: Text(
+                            voucher.isUsed
+                                ? 'Đã dùng'
+                                : voucher.isSaved
+                                ? 'Dùng ngay'
+                                : 'Lưu',
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-
-              // 2. Right Ticket Info & Actions
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  voucher.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              if (voucher.tag.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: voucher.tag == 'ĐỘC QUYỀN VIP'
-                                        ? AppColors.primaryBurgundySoft
-                                        : AppColors.warmYellow,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    voucher.tag,
-                                    style: TextStyle(
-                                      fontSize: 8.5,
-                                      fontWeight: FontWeight.w900,
-                                      color: voucher.tag == 'ĐỘC QUYỀN VIP'
-                                          ? AppColors.lyraWarmText
-                                          : const Color(0xFF4A2E00),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            voucher.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Footer with Expiry & Actions
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.access_time_rounded,
-                                  size: 12,
-                                  color: AppColors.textMuted,
-                                ),
-                                const SizedBox(width: 3),
-                                Expanded(
-                                  child: Tooltip(
-                                    message: voucher.expiryDate,
-                                    child: Text(
-                                      voucher.expiryDate,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.textMuted,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-
-                          // Action Buttons
-                          Row(
-                            children: [
-                              // Copy Code Button
-                              GestureDetector(
-                                onTap: () => _copyVoucherCode(voucher),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.background,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AppColors.cardBorder,
-                                      width: 0.8,
-                                    ),
-                                  ),
-                                  child: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.copy_rounded,
-                                        size: 11,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        'Mã',
-                                        style: TextStyle(
-                                          fontSize: 10.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-
-                              const SizedBox(width: 6),
-
-                              // Apply / Save Button
-                              GestureDetector(
-                                onTap: voucher.isUsed
-                                    ? null
-                                    : () {
-                                        if (voucher.isSaved) {
-                                          _useVoucher(voucher);
-                                        } else {
-                                          ref
-                                              .read(
-                                                walletViewModelProvider
-                                                    .notifier,
-                                              )
-                                              .toggleSaveVoucher(voucher.id);
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).hideCurrentSnackBar();
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Đã lưu mã "${voucher.code}" vào ví! 🎟️',
-                                              ),
-                                              backgroundColor:
-                                                  AppColors.brandBlack,
-                                              behavior:
-                                                  SnackBarBehavior.floating,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                              duration: const Duration(
-                                                seconds: 2,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 11,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: voucher.isSaved
-                                        ? AppColors.brandBlack
-                                        : AppColors.coralOrange,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    voucher.isUsed
-                                        ? 'Đã dùng'
-                                        : voucher.isSaved
-                                        ? 'Dùng ngay'
-                                        : 'Lưu',
-                                    style: TextStyle(
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w900,
-                                      color: voucher.isSaved
-                                          ? Colors.white
-                                          : const Color(0xFF1A1815),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // Perforated notches at line separator (top & bottom circles)
-          Positioned(
-            left: 82,
-            top: -8,
-            child: Container(
-              width: 16,
-              height: 16,
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                shape: BoxShape.circle,
-              ),
             ),
-          ),
-          Positioned(
-            left: 82,
-            bottom: -8,
-            child: Container(
-              width: 16,
-              height: 16,
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  void _onVoucherAction(VoucherEntity voucher) {
+    if (voucher.isSaved) {
+      _useVoucher(voucher);
+      return;
+    }
+    ref.read(walletViewModelProvider.notifier).toggleSaveVoucher(voucher.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Đã lưu mã "${voucher.code}" vào ví! 🎟️'),
+          backgroundColor: AppColors.brandBlack,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   Widget _buildEmptyVoucherState() {
@@ -1036,76 +900,80 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              const Row(
-                children: [
-                  Text('🪙', style: TextStyle(fontSize: 22)),
-                  SizedBox(width: 8),
-                  Text(
-                    'Quy chế Điểm thưởng & Hạng VIP',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.textPrimary,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBorder,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              _buildRuleItem(
-                '1',
-                'Tích xu mua sắm',
-                'Mỗi 10.000₫ chi tiêu tại NÉORA tích luỹ 1 xu thưởng.',
-              ),
-              _buildRuleItem(
-                '2',
-                'Điểm danh hàng ngày',
-                'Chạm nhận ngay +50 xu mỗi ngày khi mở ứng dụng.',
-              ),
-              _buildRuleItem(
-                '3',
-                'Thăng hạng Hội viên',
-                'Vàng (2.000 xu) · Kim Cương (3.000 xu) hưởng chiết khấu tới 15% và freeship vô hạn.',
-              ),
-              _buildRuleItem(
-                '4',
-                'Sử dụng xu',
-                'Xu NÉORA dùng để giảm giá trực tiếp khi thanh toán hoặc đổi voucher độc quyền.',
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandBlack,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                ),
+                const SizedBox(height: 18),
+                const Row(
+                  children: [
+                    Text('🪙', style: TextStyle(fontSize: 22)),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Quy chế Điểm thưởng & Hạng VIP',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _buildRuleItem(
+                  '1',
+                  'Tích xu mua sắm',
+                  'Mỗi 10.000₫ chi tiêu tại NÉORA tích luỹ 1 xu thưởng.',
+                ),
+                _buildRuleItem(
+                  '2',
+                  'Điểm danh hàng ngày',
+                  'Chạm nhận ngay +50 xu mỗi ngày khi mở ứng dụng.',
+                ),
+                _buildRuleItem(
+                  '3',
+                  'Thăng hạng Hội viên',
+                  'Vàng (2.000 xu) · Kim Cương (3.000 xu) hưởng chiết khấu tới 15% và freeship vô hạn.',
+                ),
+                _buildRuleItem(
+                  '4',
+                  'Sử dụng xu',
+                  'Xu NÉORA dùng để giảm giá trực tiếp khi thanh toán hoặc đổi voucher độc quyền.',
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.brandBlack,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Đã hiểu',
+                      style: TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
-                  child: const Text(
-                    'Đã hiểu',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

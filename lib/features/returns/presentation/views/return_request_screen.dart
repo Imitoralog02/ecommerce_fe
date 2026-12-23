@@ -1,3 +1,10 @@
+import '../../../../core/widgets/public_product_image.dart';
+import '../../../../core/widgets/bottom_action_panel.dart';
+import '../../../../core/media/di/media_picker_providers.dart';
+import '../../../../core/media/domain/media_picker_repository.dart';
+import '../../../../core/media/presentation/media_source_sheet.dart';
+import '../../../../core/media/presentation/media_reference_image.dart';
+import '../../../../core/network/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +13,8 @@ import '../../../../core/widgets/product_visual_widget.dart';
 import '../../../orders/domain/entities/order_entity.dart';
 import '../../domain/entities/return_request.dart';
 import '../viewmodels/return_request_viewmodel.dart';
+import '../../di/return_api_providers.dart';
+import 'remote_return_request_screen.dart';
 
 class ReturnRequestScreen extends ConsumerStatefulWidget {
   final OrderEntity order;
@@ -19,6 +28,35 @@ class ReturnRequestScreen extends ConsumerStatefulWidget {
 
 class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
   final TextEditingController _noteController = TextEditingController();
+  bool _pickingPhoto = false;
+
+  Future<void> _pickPhoto() async {
+    if (_pickingPhoto) return;
+    final source = ref.read(mediaPickerRepositoryProvider).isSimulated
+        ? MediaPickerSource.gallery
+        : await showMediaSourceSheet(context);
+    if (!mounted || source == null) return;
+    setState(() => _pickingPhoto = true);
+    try {
+      await ref
+          .read(returnRequestViewModelProvider(_seed).notifier)
+          .pickEvidencePhoto(source: source);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error is ApiException
+                  ? error.message
+                  : 'Không tải được ảnh. Vui lòng thử lại.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _pickingPhoto = false);
+    }
+  }
 
   ReturnRequestSeed get _seed => (
     orderId: widget.order.id,
@@ -32,6 +70,7 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
   }
 
   void _submitRequest() {
+    if (_pickingPhoto) return;
     final viewModel = ref.read(returnRequestViewModelProvider(_seed).notifier);
     final note = _noteController.text.trim();
     final validationMessage = viewModel.validate(note);
@@ -149,6 +188,9 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(returnApiRepositoryProvider) != null) {
+      return RemoteReturnRequestScreen(order: widget.order);
+    }
     final draft = ref.watch(returnRequestViewModelProvider(_seed));
     final viewModel = ref.read(returnRequestViewModelProvider(_seed).notifier);
 
@@ -176,22 +218,11 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomActionPanel(
         child: SizedBox(
           height: 52,
           child: ElevatedButton(
-            onPressed: _submitRequest,
+            onPressed: _pickingPhoto ? null : _submitRequest,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.brandBlack,
               foregroundColor: Colors.white,
@@ -306,7 +337,7 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
                                   width: 54,
                                   height: 54,
                                   child: item.product.imagePath != null
-                                      ? Image.asset(
+                                      ? PublicProductImage(
                                           item.product.imagePath!,
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, _, _) =>
@@ -469,7 +500,9 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
                                   children: [
                                     Text(
                                       'Đổi size (demo)',
@@ -479,7 +512,6 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
                                         color: AppColors.textPrimary,
                                       ),
                                     ),
-                                    SizedBox(width: 6),
                                     Text(
                                       'KHUYÊN DÙNG',
                                       style: TextStyle(
@@ -519,7 +551,8 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
+                    Wrap(
+                      runSpacing: 8,
                       children: ReturnRequestOptions.sizes.map((s) {
                         final isSize = draft.targetSize == s;
                         return GestureDetector(
@@ -693,7 +726,7 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
             const SizedBox(height: 18),
 
             // 4. Evidence Photos
-            _buildSectionTitle('4. ẢNH SẢN PHẨM MẪU'),
+            _buildSectionTitle('4. ẢNH ĐÍNH KÈM (TỐI ĐA 5)'),
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -718,30 +751,49 @@ class _ReturnRequestScreenState extends ConsumerState<ReturnRequestScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(11),
-                          child: Image.asset(photo, fit: BoxFit.cover),
-                        ),
-                      ),
-                    ),
-                    Tooltip(
-                      message: 'Thêm ảnh minh họa từ bộ sưu tập mẫu',
-                      child: GestureDetector(
-                        onTap: viewModel.pickEvidencePhoto,
-                        child: Container(
-                          width: 74,
-                          height: 74,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF7F4EF),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.cardBorder),
-                          ),
-                          child: const Icon(
-                            Icons.add_a_photo_outlined,
-                            size: 22,
-                            color: AppColors.textMuted,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              MediaReferenceImage(photo),
+                              Positioned(
+                                top: 0,
+                                right: 0,
+                                child: IconButton(
+                                  tooltip: 'Bỏ ảnh đính kèm',
+                                  onPressed: _pickingPhoto
+                                      ? null
+                                      : () => viewModel.removeEvidencePhoto(
+                                          photo,
+                                        ),
+                                  icon: const Icon(Icons.close, size: 18),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
+                    if (draft.evidencePhotos.length < 5)
+                      Tooltip(
+                        message: _pickingPhoto ? 'Đang tải ảnh…' : 'Thêm ảnh',
+                        child: GestureDetector(
+                          onTap: _pickingPhoto ? null : _pickPhoto,
+                          child: Container(
+                            width: 74,
+                            height: 74,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF7F4EF),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.cardBorder),
+                            ),
+                            child: const Icon(
+                              Icons.add_a_photo_outlined,
+                              size: 22,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

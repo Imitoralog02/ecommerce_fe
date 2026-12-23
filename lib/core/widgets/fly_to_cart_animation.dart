@@ -118,62 +118,65 @@ class _FlyToCartWidgetState extends State<_FlyToCartWidget>
     final peakY = math.min(y0, y1) - 110.0;
 
     return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _curveAnimation,
-        builder: (context, _) {
-          final t = _curveAnimation.value;
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedBuilder(
+            animation: _curveAnimation,
+            builder: (context, _) {
+              final t = _curveAnimation.value;
 
-          // Parabolic Bezier Curve Calculation
-          final x = (1 - t) * x0 + t * x1;
-          final y =
-              (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * peakY + t * t * y1;
+              // Parabolic Bezier Curve Calculation
+              final x = (1 - t) * x0 + t * x1;
+              final y =
+                  (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * peakY + t * t * y1;
 
-          // Scaling: 1.3 -> 1.0 -> 0.22
-          final scale = t < 0.4
-              ? 1.3 - (t / 0.4) * 0.3
-              : 1.0 - ((t - 0.4) / 0.6) * 0.78;
+              // Scaling: 1.3 -> 1.0 -> 0.22
+              final scale = t < 0.4
+                  ? 1.3 - (t / 0.4) * 0.3
+                  : 1.0 - ((t - 0.4) / 0.6) * 0.78;
 
-          // Rotation: 0 -> -35 degrees
-          final rotation = -t * 0.65;
+              // Rotation: 0 -> -35 degrees
+              final rotation = -t * 0.65;
 
-          // Opacity: 1.0 until 80%, then fading into the bag
-          final opacity = (1.0 - (t > 0.85 ? (t - 0.85) / 0.15 : 0.0)).clamp(
-            0.0,
-            1.0,
-          );
+              // Opacity: 1.0 until 80%, then fading into the bag
+              final opacity = (1.0 - (t > 0.85 ? (t - 0.85) / 0.15 : 0.0))
+                  .clamp(0.0, 1.0);
 
-          return Positioned(
-            left: x - 32,
-            top: y - 32,
-            child: Opacity(
-              opacity: opacity,
-              child: Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..scaleByDouble(scale, scale, 1.0, 1.0)
-                  ..rotateZ(rotation),
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white, width: 2.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 16,
-                        offset: const Offset(0, 8),
+              return Positioned(
+                left: x - 32,
+                top: y - 32,
+                child: Opacity(
+                  opacity: opacity,
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..scaleByDouble(scale, scale, 1.0, 1.0)
+                      ..rotateZ(rotation),
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.white, width: 2.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
-                    ],
+                      clipBehavior: Clip.antiAlias,
+                      child: widget.thumbnail,
+                    ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: widget.thumbnail,
                 ),
-              ),
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
     );
   }

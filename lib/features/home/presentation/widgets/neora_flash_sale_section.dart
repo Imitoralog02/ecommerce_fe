@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -205,7 +206,7 @@ class _NeoraFlashSaleSectionState extends State<NeoraFlashSaleSection> {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(3),
                                 child: product.imagePath != null
-                                    ? Image.asset(
+                                    ? PublicProductImage(
                                         product.imagePath!,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, _, _) => const Icon(

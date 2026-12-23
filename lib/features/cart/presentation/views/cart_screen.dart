@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
@@ -320,7 +321,7 @@ class _CartProductTile extends StatelessWidget {
                       imageType: item.product.imageType,
                       size: 60,
                     )
-                  : Image.asset(
+                  : PublicProductImage(
                       item.product.imagePath!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => ProductVisualWidget(

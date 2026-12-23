@@ -1,3 +1,4 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -169,7 +170,7 @@ class _EditorialHomeStoryState extends State<EditorialHomeStory> {
                           builder: (context, scale, child) {
                             return Transform.scale(scale: scale, child: child);
                           },
-                          child: Image.asset(
+                          child: PublicProductImage(
                             slide.image,
                             fit: BoxFit.cover,
                             alignment: slide.alignment,
@@ -487,7 +488,7 @@ class _EditorialHomeStoryState extends State<EditorialHomeStory> {
                         child: SizedBox(
                           width: 92,
                           height: 78,
-                          child: Image.asset(
+                          child: PublicProductImage(
                             'assets/images/real/p_bag.jpg',
                             fit: BoxFit.cover,
                           ),
@@ -618,7 +619,7 @@ class _EditorialHomeStoryState extends State<EditorialHomeStory> {
             borderRadius: BorderRadius.circular(6),
             child: AspectRatio(
               aspectRatio: 0.76,
-              child: Image.asset(
+              child: PublicProductImage(
                 image,
                 fit: BoxFit.cover,
                 alignment: alignment,

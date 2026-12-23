@@ -1,42 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/navigation/guest_access.dart';
+import '../../data/remote_support_repository.dart';
+import '../../../home/di/storefront_providers.dart';
+import 'support_tickets_screen.dart';
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import 'live_chat_screen.dart';
 
-class HelpCenterScreen extends StatefulWidget {
+class HelpCenterScreen extends ConsumerStatefulWidget {
   const HelpCenterScreen({super.key});
 
   @override
-  State<HelpCenterScreen> createState() => _HelpCenterScreenState();
+  ConsumerState<HelpCenterScreen> createState() => _HelpCenterScreenState();
 }
 
-class _HelpCenterScreenState extends State<HelpCenterScreen> {
+class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
   int? _expandedIndex;
 
   final List<Map<String, dynamic>> _categories = [
     {
-      'icon': '📦',
+      'icon': Icons.inventory_2_outlined,
       'title': 'Đơn hàng & Giao vận',
       'sub': 'Trạng thái đơn mẫu',
-      'bg': Color(0xFFFBF4EB),
+      'bg': AppColors.softPeach,
     },
     {
-      'icon': '🔄',
+      'icon': Icons.swap_horiz_rounded,
       'title': 'Đổi trả & Hoàn tiền',
       'sub': 'Yêu cầu đổi trả mẫu',
-      'bg': Color(0xFFEDF4ED),
+      'bg': AppColors.liveGreenSoft,
     },
     {
-      'icon': '💎',
+      'icon': Icons.workspace_premium_outlined,
       'title': 'Hội viên & Điểm xu',
       'sub': 'Quyền lợi VIP, voucher',
-      'bg': Color(0xFFF7EFF5),
+      'bg': AppColors.studioGray,
     },
     {
-      'icon': '💳',
+      'icon': Icons.credit_card_outlined,
       'title': 'Thanh toán & Hoá đơn',
       'sub': 'Phương thức thanh toán mẫu',
-      'bg': Color(0xFFEFF5FB),
+      'bg': AppColors.warmSand,
     },
   ];
 
@@ -69,6 +75,14 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   ];
 
   void _openDemoChat() {
+    if (ref.read(supportApiRepositoryProvider) != null) {
+      if (!requireLogin(context, ref)) return;
+      Navigator.push(
+        context,
+        AppRouter.page(builder: (_) => const SupportTicketsScreen()),
+      );
+      return;
+    }
     Navigator.push(
       context,
       AppRouter.page(builder: (_) => const LiveChatScreen()),
@@ -77,6 +91,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isRemote = ref.watch(supportApiRepositoryProvider) != null;
+    final config = ref.watch(storefrontConfigProvider).asData?.value;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -122,10 +138,19 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
       ),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (config != null &&
+                ((config['support_email'] as String? ?? '').isNotEmpty ||
+                    (config['hotline'] as String? ?? '').isNotEmpty))
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  '${config['support_email'] ?? ''} • ${config['hotline'] ?? ''}',
+                ),
+              ),
             // 1. Concierge Banner Card
             Container(
               width: double.infinity,
@@ -162,14 +187,18 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('✨', style: TextStyle(fontSize: 11)),
+                            Icon(
+                              Icons.help_outline_rounded,
+                              size: 12,
+                              color: AppColors.softPeach,
+                            ),
                             SizedBox(width: 4),
                             Text(
                               'NÉORA · TRỢ GIÚP DEMO',
                               style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w900,
-                                color: AppColors.camelGold,
+                                color: AppColors.softPeach,
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -195,8 +224,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Khám phá câu hỏi thường gặp và thử trò chuyện với Stylist mẫu.',
+                  Text(
+                    isRemote
+                        ? 'Xem yêu cầu hỗ trợ, gửi tin nhắn và ảnh minh chứng cho NÉORA.'
+                        : 'Khám phá câu hỏi thường gặp và thử trò chuyện với Stylist mẫu.',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
@@ -223,11 +254,12 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.55,
+                mainAxisExtent:
+                    112 + MediaQuery.textScalerOf(context).scale(40),
               ),
               itemCount: _categories.length,
               itemBuilder: (context, index) {
@@ -258,29 +290,32 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
-                          child: Text(
-                            cat['icon'] as String,
-                            style: const TextStyle(fontSize: 16),
+                          child: Icon(
+                            cat['icon'] as IconData,
+                            size: 18,
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         cat['title'] as String,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12.5,
+                          height: 1.3,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         cat['sub'] as String,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 11,
+                          height: 1.3,
                           fontWeight: FontWeight.w500,
                           color: AppColors.textSecondary,
                         ),
@@ -333,33 +368,37 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                   ),
                   child: Column(
                     children: [
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 4,
-                        ),
-                        onTap: () {
-                          setState(() {
-                            _expandedIndex = isExpanded ? null : index;
-                          });
-                        },
-                        title: Text(
-                          faq['q']!,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: isExpanded
-                                ? AppColors.brandBlack
-                                : AppColors.textPrimary,
+                      Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
                           ),
-                        ),
-                        trailing: AnimatedRotation(
-                          turns: isExpanded ? 0.25 : 0.0,
-                          duration: const Duration(milliseconds: 200),
-                          child: const Icon(
-                            Icons.arrow_forward_ios_rounded,
-                            size: 15,
-                            color: AppColors.textSecondary,
+                          onTap: () {
+                            setState(() {
+                              _expandedIndex = isExpanded ? null : index;
+                            });
+                          },
+                          title: Text(
+                            faq['q']!,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: isExpanded
+                                  ? AppColors.brandBlack
+                                  : AppColors.textPrimary,
+                            ),
+                          ),
+                          trailing: AnimatedRotation(
+                            turns: isExpanded ? 0.25 : 0.0,
+                            duration: const Duration(milliseconds: 200),
+                            child: const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 15,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -367,7 +406,20 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           child: Text(
-                            faq['a']!,
+                            isRemote
+                                ? switch (index) {
+                                    0 =>
+                                      'Xem bảng size trong chi tiết sản phẩm. Nếu cần kiểm tra thêm, gửi ticket cho NÉORA kèm thông tin sản phẩm.',
+                                    1 =>
+                                      'Mở đơn đã giao và chọn đổi trả. Backend kiểm tra sản phẩm và thời hạn 30 ngày từ lần giao đã ghi nhận. Nhân viên xử lý yêu cầu và ảnh minh chứng.',
+                                    2 =>
+                                      'Theo dõi trạng thái và mã vận đơn trong chi tiết đơn. Thời gian dự kiến được cập nhật khi xử lý giao hàng.',
+                                    3 =>
+                                      'Điểm hội viên chưa có dịch vụ tích lũy thật. Các mã ưu đãi phù hợp được kiểm tra tại bước thanh toán.',
+                                    _ =>
+                                      'App hiện hỗ trợ COD. Biên nhận thu tiền xuất hiện khi nhân viên ghi nhận khoản thu; liên hệ NÉORA để xác nhận chính sách đồng kiểm.',
+                                  }
+                                : faq['a']!,
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w500,
@@ -431,6 +483,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           'Phản hồi tự động; chưa kết nối nhân viên thật',
                           style: TextStyle(
                             fontSize: 11,
+                            height: 1.3,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textSecondary,
                           ),
@@ -467,34 +520,15 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           ],
         ),
       ),
-      bottomSheet: Container(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          MediaQuery.of(context).padding.bottom + 12,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            top: BorderSide(color: AppColors.cardBorder, width: 0.8),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 14,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomActionPanel(
         child: SizedBox(
           width: double.infinity,
           height: 52,
           child: ElevatedButton.icon(
             onPressed: _openDemoChat,
             icon: const Text('💬', style: TextStyle(fontSize: 16)),
-            label: const Text(
-              'Thử chat với Stylist mẫu',
+            label: Text(
+              isRemote ? 'Liên hệ hỗ trợ NÉORA' : 'Thử chat với Stylist mẫu',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
             ),
             style: ElevatedButton.styleFrom(

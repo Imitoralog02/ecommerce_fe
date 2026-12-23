@@ -1,259 +1,203 @@
 # Frontend project context
 
-Updated: 2026-12-21
+Updated: 2026-12-23
+
+## Active follow-up: acceptance and missing management
+
+Updated:2026-12-23. User requested app↔admin acceptance and missing admin features;
+confirmed emulator first and keep existing inventory in Kho mặc định. Source work
+and functional checks are complete; deploying the new main runtime is BLOCKED on
+direct user approval, not on implementation. See frontend ACCEPTANCE_REPORT.md and
+backend docs/admin-order-warehouse-api.md for the reviewable result.
+
+Implemented: actor-scoped atomic UUID create/replay/recovery (Catalog V10/Order V7),
+server-priced manual COD using the existing checkout/promotion/reservation/worker
+pipeline, customer cart preservation, ADMIN/MANUAL_ORDER provenance. Catalog V11
+backfills existing available/held stock into default without changing aggregates or
+old history; warehouse balances/holds/append-only ledger/deferred conservation,
+confirmed transfer/adjust and active-warehouse guards. Auth policy covers warehouse
+routes and staff access to non-admin-prefixed order events/payment.
+
+React integrates manual COD quote/review/create, warehouse CRUD/stock/holds/ledger,
+role-aware menus/actions with session fences, and actor/form-scoped sessionStorage
+receipt keys (no body/PII/token). Reopening/reloading recovers committed results;
+changed body409, unknown result uses same key and offers lookup. Phone pattern
+tested with Chromium's Unicode-sets regex. Vite proxy target is optional/default8080.
+
+Observed checks:216 backend tests (0failed/errors/skips), including concurrency and
+V10→V11 data-preserving migration;417 Flutter unit/widget tests;63 React tests,
+TypeScript/lint/build pass. Flutter analyze clean.8 real HTTP E2E groups passed on
+7 isolated services/5 DBs, including private photos/refund/review/session revocation.
+CUA browser created a test COD through quote/confirmation, observed ADMIN event then
+inventory confirmation, and checked available/held stock in default/secondary test kho.
+
+Native full functional scenario PASSED in49sec on API35: real login/gallery,
+selected-cart checkout, admin delivery/COD, native review/shop reply, native return/
+recorded refund, support reply and inbox/read. Final log:
+.dart_tool/admin-e2e/android-functional.log.417 unit/widget tests remain green;
+latest Flutter analyze clean. Capture-mode repeats had AVD disconnects/termination;
+removed the unsupported screenshot/surface hooks from flutter-test functional mode,
+and the latest run passed with emulator still connected. No images exported; do
+not use the obsolete pull-screenshots.cjs. No physical phone/iOS/native-picker QA.
+Real FlyToCart ParentData error fixed with Stack and a regression test. Test code
+waits for enabled actions, scrolls lazy lists and creates a fresh campaign per order.
+
+IMPORTANT Windows: Dart uppercases env keys. Use ORG_GRADLE_PROJECT_NEORA_E2E=true
+for test .e2e package; old mixed-case property alone produced base-package APK.
+Uppercase alias is implemented and verified with aapt. Earlier emulator tests used
+base package; do not claim all emulator app data unchanged. Normal lib/main.dart
+APK has since been rebuilt, verified as com.ecommerce.app.ecommerce_fe / NÉORA, API
+10.0.2.2:8080, installed on the test AVD preserving app storage via -r. E2E package
+removed; AVD gracefully stopped. Deliver build/app/outputs/flutter-apk/app-debug.apk,
+never the credential-bearing ignored test APK. Matching checksum sidecar restored.
+
+Main DBs have NOT been upgraded: Auth7/Catalog9/Customer8/Order6/Notification5.
+New source expects Catalog11/Order7 (38 migrations/64 physical tables total).
+Automatic approval review rejected replacing7 main JARs/applying migrations because
+direct rollout approval was missing. DO NOT bypass or rerun upgrade-main.ps1 before
+explicit approval. All5 main backups were restored and matched every schema/table/
+row; located .dart_tool/admin-e2e/pre-upgrade-backup. Main JARs remain unchanged.
+Host reboot at14:24 stopped old main services and emulator; main8080–8086/5174 were
+not restored by this task. Before approved rollout, refresh backup/state as needed.
+
+E2E services8280–8286, Redis6391 and Vite5274 were restored after reboot, by exact
+manifest/OID/container/PID guards. Test DBs/topic/group unique to run. Secrets/fixtures
+live only in ignored .dart_tool/admin-e2e/runtime/*.private.json; NEVER print them.
+Read runtime/manifest.json for current identities. Test AVD Android_15_Test uses
+emulator-5572, software SwiftShader/Vulkan off; check actual process before actions.
+Latest emulator.json records Stopped/NormalApkInstalled/TestPackageRemoved. Test
+backend/Vite remain available for review until approved main rollout and cleanup.
+
+All external edits used explicit file lists and current-content/hash guards; no tree
+copies, agents, resets, seeds, commits or PRs. Preserve unrelated dirty work. Backend
+Git reads need escalation in this sandbox; disable optional locks. Admin has no Git.
+ERD preview generated from E2E at .dart_tool/admin-e2e/erd-preview; main ERDs unchanged.
+
+Current follow-up changed paths in this project: android/app/build.gradle.kts; lib/core/widgets/fly_to_cart_animation.dart; pubspec.yaml/lock; integration_test/app_admin_acceptance_test.dart; test/fly_to_cart_animation_test.dart; ACCEPTANCE_REPORT.md; README.md; PROJECT_CONTEXT.md.
+
+Next after approval: verify identities/artifact hashes/current DB versions, refresh
+verified backup, load7 tested JARs and3 additive migrations, health/integrity/schema
+checks, update canonical ERDs/main runtime metadata, then clean up only tracked E2E
+resources by identity/OID guards. No money transfer, real customer messaging, external
+push, bank/carrier integration or automatic restock was performed.
+
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
-Backend: D:\app\srcvscode\ecommerce_be (separate project context)
+Backend: D:\app\srcvscode\ecommerce_be (separate Git repo/handoff)
+Admin: D:\app\srcvscode\ecommerce_admin (separate, not a Git repo)
 
 ## Current objective and result
 
-Checkout now opens a scrollable offer picker when the user taps "Mã ưu đãi".
-It lists only promotions applicable to the selected checkout products and current
-shipping option, sorted by actual savings. Each row shows its code, title, actual
-discount/benefit, minimum spend and expiry when supplied. Apply and remove update
-the bill and close the picker; the applied code remains visible on Checkout.
-Loading, empty, retry and application-error states are implemented. A quota race
-keeps the picker open, reports the error and reloads the eligible list.
+User authorized missing backend admin APIs and connecting the existing React UI,
+preserving NÉORA and purchasing logic. No Firebase/FCM/APNs; user chose in-app
+notifications first. Implemented internal platform scope in backend/admin; see
+their handoffs, ecommerce_be/docs/admin-platform-api.md and admin/docs/api-coverage.md.
+No automatic payments/carriers/refund/restock, external push or fake analytics.
 
-Remote eligibility uses existing GET /promotions plus POST /orders/quote for the
-selected cartItemIds and shipping. Server subtotal and computed discount remain
-authoritative, including caps and quota; previews do not overwrite the current
-bill/coupon or consume uses. Invalid/expired/unavailable/zero-benefit offers are
-excluded. Connection/server failures display retry, rather than an empty list.
-Loading generations and selected-product/shipping context prevent stale lists.
-Local demo uses saved-wallet CartPricing rules, including product, membership,
-first-order and paid-shipping requirements. No backend source/data changes.
+Admin now supports independent categories/tree/order/visibility; public catalog
+upload/consent/gallery/archive; real registered customers/OWNER notes/profile/lock;
+staff scopes and session revocation; banners/config; review moderation/shop reply;
+private support tickets; draft/confirm/send/cancel in-app campaigns; constrained
+promotion/sale edit/archive; order notes; actual COD/refund reports and audits.
+Original full products/variants/stock, events/COD and manual returns remain.
 
-Changed promotion_offer.dart, checkout_viewmodel.dart, checkout_screen.dart,
-added checkout_coupon_sheet.dart and test/checkout_promotions_test.dart; added
-CartViewModel.removeCoupon and documented the behavior in README. Fixed checkout
-shipping trailing-text overflow exposed at 360px with 150% text scaling.
-Checks: flutter analyze --no-pub clean; all 175 Flutter tests passed, including
-8 promotion tests (eligibility, selected subset, actual savings, stale loads,
-apply/remove, error/retry/empty, quota race, 100%/150% text). Debug APK built at
-build/app/outputs/flutter-apk/app-debug.apk. Test log is ignored at
-.dart_tool/checkout-promotions-tests.log. No live order/account mutation used;
-no commit/PR. Existing cart, catalog and stock-import dirty changes preserved.
-No blockers. Next: install/restart new build and test Checkout → Mã ưu đãi.
-Repository and Codex-home clean-code-context skill files remain absent; followed
-the supplied continuity workflow directly.
+This app integrates new public content and owner support:
+- PublicProductImage handles assets, HTTP(S), relative catalog paths without
+  Bearer; used throughout product-bearing Home/shop/details/cart/order/wishlist
+  and related widgets. Main still uses the configured API origin.
+- storefront_providers.dart reads anonymous gallery/banners/config. Detail uses
+  server gallery order/dedup with legacy fallback and retry; Home shows active
+  banners and existing product/category/help/delivered-order navigation. No
+  banner click telemetry enabled and no invented CTR/impressions.
+- RemoteSupportRepository + supportApiRepositoryProvider are distinct from the
+  existing demo Stylist supportRepositoryProvider. New provider derives from
+  RemoteProductRepository.api, main's Stylist mock override remains separate.
+- Help Center API mode opens list/new/thread/reply ticket screens with optional
+  owned order, topic/message, up to5 real ATTACHMENT picker uploads and private
+  snapshots. UUID per payload, busy/PopScope, session fences/keyed content,
+  pages/refresh/retry; private photos use authenticated bytes. Fixed pagination
+  overflow at320px/150% text. Demo mode keeps Stylist.
+- Remote reviews map shopReply into existing sellerReply UI. Admin PROMOTION
+  inbox entries map to promotion tab without order reference; isAnnouncement
+  opens complete scrollable text/read dialog. Other order/demo actions unchanged.
 
-## Previous cart selection and layout
+## Verified checks and outputs
 
-Reworked Cart for long lists and selective checkout. Cart now contains only a
-fixed select-all header, lazy scrolling product list with per-variant checkboxes,
-and a fixed bottom subtotal/selected quantity/checkout panel. Removed outfit,
-coupon and full bill blocks from the list; shipping/promotions are confirmed at
-Checkout. Initially available lines are selected; explicit selection is session
-state keyed by product/size/color and survives server ID and quantity updates.
-Unavailable unselected lines do not block buying other products. Empty selection
-disables checkout and displays zero. Unavailable explicitly selected lines block
-submission until deselected. Buy Now selects only the matching product variant.
+App analyze clean; all416 Flutter tests pass (previous408 +8 content/support/
+announcement cases). Includes URL/gallery/UUID/Bearer/session fencing, real thread
+reply, promotion detail/read and320px/150% form tests, plus full prior regressions.
+Backend205 tests0 failures/errors/skips; React admin55tests/typecheck/lint/build
+pass. PostgreSQL test DBs disposable; HTTP boundaries loopback/fixtures.
+No real business order/price/stock/refund/customer inbox writes for acceptance.
 
-Checkout UI, local quote, remote quote/order payloads and mock order creation
-use only selected lines. Local success subtracts only purchased quantities;
-remote success retains existing ID/revision-based purchased-line reconciliation.
-Unselected items remain in the cart. API quote/create now send cartItemIds.
-Backend Order service supports this optional subset while preserving old clients
-that omit it; it rejects empty/duplicate/missing selections, binds selected rows
-to quote/revision/idempotency checks, and persists only selected order lines.
-Separate backend context and docs/flutter-api-contract.md record those changes.
+Outputs: build/app/outputs/flutter-apk/app-debug.apk and build/web (JS), web
+API_BASE_URL=http://localhost:8080/api/v1; APK default10.0.2.2:8080/api/v1 for
+Android emulator. Debug APK only; no install/physical-device/iOS verification this
+turn. SDK XML and optional WASM-dry-run dependency warnings do not prevent these
+builds. Do not claim WASM support.
 
-Changed cart entity/state/view, checkout state/view/repository, Buy Now, README,
-backend contract regression tests; added test/cart_selection_test.dart. Backend
-changed four ordering source files and added OrderSelectionTest. Checks: all 167
-Flutter tests passed; analyze clean; 53 Order tests passed with no skips, including
-isolated PostgreSQL tests. Debug APK built. Exported and visually inspected new
-build/editorial-previews/cart.png. Long-cart tests cover 12 products at 360x640,
-100%/150% text, fixed panel, selection totals, checkout subset and retained items.
-Replaced only local Order listener 8084 with tested JAR; its health is UP.
-Gateway/Catalog remain running. No real account/order purchase mutation was used
-for verification. No commit/PR. Prior unrelated dirty stock-import changes remain.
-Next: install/restart the new Flutter build and exercise cart selection on device.
+Normal7 backend services on8080–8086 reloaded with additive migrations, seed flags
+false/inventory0; final Auth post-lock permission check also reloaded. Health UP.
+Private new Gateway routes401/403 anonymously; public banners/config/categories
+200/no-store. Vite http://localhost:5174; NÉORA title/live nav. Browser checked
+new Storefront/sign-in and no warn/error logs. No real ADMIN write acceptance.
 
-## Previous stock lookup fix
+Ignored .dart_tool/admin-platform* has staging/backups/logs, runtime pids/artifact
+hashes, proxy smoke/test/schema metadata. Actual backend/admin directories are
+authoritative; never blindly recopy stale staging. Prior returns/media/admin logs
+retained. No agents/commit/PR/external publication. Approval-quota interruption
+resolved on user continuation; no current blocker. Required clean-code-context
+skill absent at repository/Codex-home paths; supplied workflow followed directly.
 
-Fixed newly added products incorrectly reported out of stock. Root cause was my
-initial SQL import assigning UUID variant IDs while InventoryService looked up
-only its derived canonical ID. The 90 imported rows already had stock 20 each.
-Did not replenish/reset/rekey them or rewrite the append-only stock ledger.
+## Stable behavior and user preferences
 
-Backend fix is in the separate ecommerce_be checkout: resolve stored variant IDs
-by unique product/size/color before availability, reserve/release/finalize, legacy
-batch matching, and inventory management. Existing IDs/history remain intact.
-37 Catalog tests passed (including PostgreSQL integration tests in isolated
-disposable databases), and catalog bootJar built. Restarted only the Java Catalog
-listener on port 8082 with the tested JAR; Gateway 8080 remained running. Live
-Gateway verification checked all 90 new variants: each available=20, stock sum
-still 1800. Runtime PID/logs are in ignored .dart_tool/stock-fix. No real order
-was created/cancelled in the app database for verification.
+main.dart overrides real Auth/Product/Cart/Address/Wishlist/Checkout/Order/
+Notification/Media/ReviewApi/ReturnApi. Local mock wallet/payment/Stylist/history
+remain previews; never label as real transactions/staff. Home has labeled sample
+fallback; API shop search errors/retries instead of showing sample results.
 
-Frontend changes in this follow-up are only tools/catalog/build-catalog.mjs,
-import-products.sql and its README: future imports use the backend's canonical
-variant ID bytes. Verified the real SQL against a disposable database copied
-from the catalog schema: 90/90 canonical IDs, stock 1800, second import retained
-an intentionally changed stock of 17. Dropped only that verified disposable DB.
-node --check and both repo diff whitespace checks passed. No Flutter source
-change/APK rebuild needed; previous 161 passing Flutter tests remain the last
-frontend suite. Preserve the existing dirty Flutter work. Next: user reopens
-product/cart to refresh stock; backend context records source paths and checks.
+ApiClient refresh secure storage/restoration is nonblocking/deduplicated with
+session-version/late-response/serialized-write fences. Registration does not adopt
+returned tokens; unused-session revoke is background. GET supports auth=false
+for public storefront/gallery. Keep all owner fences and private byte handling.
 
-## Previous original-product galleries
+Cart products scroll, individual selected lines and fixed totals. Checkout sends
+selected cartItemIds, displayed quoteFingerprint and exact item revisions;409
+refreshes and asks reconfirmation, no silent commit. Unselected/unavailable rows
+stay removable and unpurchased. Pending UUID lookup prevents duplicate COD. Voucher
+picker uses actual server quote/eligibility. Compact checkout starts with address;
+fixed total/Place Order, upper content scrolls, keyboard/SafeArea/busy guards.
 
-Completed alternate galleries for all 8 original products: each now has its
-original cover plus 2 distinct reference-matched AI illustrations (3 images per
-product). Used imagegen skill/built-in image generation, inspected all originals
-and all 16 generated images for consistent product appearance and different
-camera angles. Full files are in assets/images/legacy_gallery (16 PNGs); originals
-are unchanged. These are AI illustrations for the demo, not new real photographs.
-All 33 products now have 3–4 images, 119 distinct file contents across catalog.
+Profile MUST keep exactly4 shortcuts in ONE horizontal row: Chờ xác nhận,
+Chờ lấy hàng, Đã giao hàng, Đánh giá; history tabs1,2,4,4. Keep Xem tất cả.
+User rejected grid/progress card/six-item alternatives. Preserve Home lower
+sections, bottom icon/dock fixes and previous responsive corrections.
 
-Added core/media/data/legacy_product_images.dart and product_gallery_resolver.dart.
-Connected old gallery constants in mock_product_repository.dart, spread into the
-bundled API gallery mapping, and retained them in tools/catalog/build-catalog.mjs
-so regeneration cannot drop them. Resolver enriches missing/empty galleries in
-API catalog data, order-line products, and old saved snapshots; preserves explicit
-nonempty galleries. Registered the new asset folder in pubspec.yaml. Updated
-tools/catalog/README.md for source/provenance and current counts.
+Order events/COD cards independently load/retry; delivered never means verified
+collected and legacy_unverified stays honest. No fake ETA/tracking/collection.
+Private JPEG/PNG uploads<=8MiB/normalized1600px with owner quotas. Android lost
+picker recovery is explicit/original-owner; Profile > Ảnh của tôi. Prior API35
+native test opened/cancelled Photo Picker, camera/iOS still unverified.
 
-Verification: flutter analyze --no-pub clean; all 161 Flutter tests passed. Gallery
-tests cover all 119 unique file contents, 8 legacy API/snapshot cases, thumbnail
-and swipe selection, and genuine single-image fallback. flutter build apk --debug
---no-pub passed; APK ZIP contains all 16 new PNGs plus the 95 catalog WebPs. No database or
-backend source changes in this follow-up. Existing unrelated dirty work remains.
-Next: run/install rebuilt app to load the new galleries; no backend reseed needed.
+Reviews require owned delivered variant, real rating/pages/helpful/author delete,
+explicit consented public photo copies, no demo coin reward. Hidden/pending reviews
+and new public-photo reads suppressed. Returns require owned delivered exact
+variant/quantity and30days from authoritative event, private evidence/status audit/
+submitted cancellation. Bounded prorated-goods refund excludes shipping; manual
+external refund/exchange records only, no transfer/pickup/restock/reservation.
 
-## Previous 25-product expansion
+Catalog earlier expanded8->33 with25 products/90 stocked variants; original8
+also have3–4 distinct bundled views. Source tools/catalog, assets/images and
+bundled_product_images.dart fallback. Backend resolves imported UUID variants by
+product/size/color; don't reseed/rewrite balances. NÉORA icon/splash sources in
+tools/branding/README.md replace Flutter defaults, require rebuild/reinstall.
 
-Added 25 products (33 total) with 95 distinct bundled WebP photographs (3–4 per
-new product) sourced from DummyJSON. tools/catalog/README.md records provenance,
-fixture regeneration and additive PostgreSQL import. New mock data lives in
-expanded_product_catalog.dart; product/media paths agree with the live local DB.
-ProductEntity.imagePaths/galleryImagePaths, API mapping, copyWith and local codec
-preserve/deduplicate the gallery. API imagePaths takes precedence; otherwise the
-app resolves bundled alternate views by the API cover path. No backend API/schema
-change was needed. ProductDetail now supports synchronized swipe/thumbnail image
-selection and actual counts; no four-copy placeholder strip. At that point the
-original 8 had one source photograph; their galleries are now completed above.
-Added the new T-shirt category to Shop and filter sheet.
+## Remaining and next step
 
-Started Docker Desktop (local infrastructure containers resumed), imported the
-25 new IDs/90 variants with stock 20 each into ecommerce_catalog. Verified
-original 8 product rows and original variant stocks were unchanged. Import is
-transactional and additive; a second run inserted 0 and retained 33 products,
-90 new variants/1800 total new stock. Do not reset/reseed this populated DB.
-Ran existing Catalog service JAR temporarily on loopback :8382; GET products
-returned 33 total/25 new; detail cover matched asset path. Stopped only that
-temporary process; normal Gateway/services were not started. Docker remains up.
-
-Changed model, mock catalog, API DTO mapping, local codec, product detail, asset
-registration, Shop/filter category, and tools/catalog fixtures. Added
-test/product_gallery_test.dart (4 tests: distinct asset bytes, API/local gallery
-mapping, copy/legacy compatibility, thumbnail/swipe and single-image fallback).
-Updated the old Flash Sale test to allow ordinary catalog products outside its
-existing 8 offers. Latest checks: flutter analyze --no-pub clean; all 160 Flutter
-tests passed. flutter build apk --debug --no-pub passed; inspected the APK ZIP
-and confirmed all 95 new gallery assets are packaged. No commit/PR or
-physical-device run. Prior unrelated dirty API/auth/checkout work remains.
-Next: rebuild/run app to load new asset bundle; launch normal local backend
-services for device testing as needed.
-
-## Previous Profile layout correction (keep this layout)
-
-Latest user correction: Profile order shortcuts must show exactly FOUR items in
-one row: "Chờ xác nhận", "Chờ lấy hàng", "Đã giao hàng", "Đánh giá".
-Updated profile_screen.dart accordingly, removed the shipping/cancelled shortcuts
-and their unused count parameters. The four items route to history tabs 1, 2,
-4, 4 respectively; both delivered/review counts use delivered orders. Keep the
-existing "Xem tất cả" link. Do not reintroduce the rejected grid, progress card,
-or six-item row. Other history statuses remain available via "Xem tất cả".
-
-Updated test/profile_order_overview_test.dart for the four labels, one-row
-alignment at 360 px, and pickup/review routing. Latest verification: both tests
-in that file passed, flutter analyze --no-pub passed, git diff --check passed.
-Earlier narrow-screen fixes in order_history_screen.dart and
-order_detail_screen.dart remain. Prior full suite had 156 passing tests; it
-was not rerun for this small layout correction. No live backend, physical-device
-run, commit, or PR. Existing API/auth/checkout edits remain. Next: visually check
-the four-item row on a device if requested.
-
-## Previous registration and startup work
-
-Fix successful registration being reported as failure, and startup waiting for
-session restoration. Registration now uses ApiClient.registerAccount: POST succeeds
-without accepting/persisting the returned tokens; unused refresh token revocation
-runs independently with handled errors and cannot clear a subsequent login.
-Actual registration errors still propagate. No backend API changes required.
-
-main no longer awaits restoreSession. NeoraApp starts restoration after the first
-frame through AuthViewModel; successful restoration updates auth state, refreshes
-session-bound providers and loads the profile. Offline startup stays usable as a
-guest and retains the saved refresh token; invalid tokens clear the local session.
-Secure-storage read failures do not prevent displaying the app. Restoration is
-deduplicated. Session versions fence late reads/refresh/login and old protected
-responses against newer explicit login/logout/registration. Secure-storage writes
-are serialized so a late write cannot reintroduce a token after logout.
-
-Changed main.dart, core/network/api_client.dart, remote_repositories.dart,
-features/auth/presentation/viewmodels/auth_viewmodel.dart, this handoff, and new
-test/auth_startup_regression_test.dart (16 regression tests). Prior checkout/cart/
-wishlist fixes retained. Staged current source: flutter analyze --no-pub passed;
-all154 Flutter tests passed. Tests use delayed/simulated HTTP/storage and widgets;
-no live account/order/database mutations or physical-device run performed.
-Source application is hash-guarded against the current dirty frontend checkout;
-no commit/PR requested. Staging/originals are outside this project in the backend's
-ignored .local-runtime. Next: restart app and exercise normal login/startup against
-the local backend when requested.
-
-## Previous checkout/cart/wishlist fixes
-
-Fix checkout, wishlist and cart against the current PostgreSQL backend API.
-Frontend started clean at ee407b94ff265af0490ade6203f97c3154fbb74b.
-No backend code/database changes are required by these frontend fixes.
-
-CheckoutQuote retains the server quoteFingerprint; PlaceOrderUseCase passes the
-displayed quote into CheckoutRequest. RemoteCheckoutRepository submits this exact
-fingerprint and each cart item's revision; it no longer requests and silently
-accepts another quote immediately before POST /orders. Existing pending request
-lookup/abandon/idempotency behavior remains in place. HTTP 409 refreshes the cart
-and quote, displays a confirmation message, and waits for a new explicit submit.
-Quote requests have generation checks and a loading flag to reject stale replies
-and prevent submission while quoting. Retry is available in the checkout UI.
-
-CartItemEntity carries revision (legacy default 0) and available (legacy default
-true). Successful cart refresh clears earlier sync errors when no newer mutation
-is pending. Unavailable rows remain removable, are excluded from purchase totals and
-cannot change quantity or proceed to checkout. The domain use case and remote
-repository also reject unavailable rows. Fresh cart data read during checkout is
-shown in CartViewModel. ProductEntity.isAvailable represents wishlist availability;
-missing wishlist products retain their backend productId and an unavailable row
-instead of being parsed as a null product. The row exposes deletion, no purchase
-or detail navigation. A request/network failure preserves cached data rather than
-turning it into unavailable products. Added Vietnamese/English availability labels.
-
-## Changed areas and verification
-
-- core/network/api_models.dart and remote_repositories.dart.
-- Cart item model, CartViewModel and CartScreen.
-- Checkout quote/use case, CheckoutViewModel and CheckoutScreen.
-- ProductEntity, WishlistScreen, ARB files and generated localization code.
-- test/api_integration_test.dart updated for the new checkout contract;
-  test/backend_contract_regression_test.dart adds 11 tests covering DTO mapping,
-  exact fingerprint/revision requests, HTTP 409 confirmation, quote races/loading,
-  unavailable cart changes and wishlist/cart deletion UI.
-- Staged current source: flutter analyze --no-pub passed; all 138 Flutter tests
-  passed, including existing lost-response COD recovery and layout checks.
-- Tests use simulated API responses and widget tests; no live order/account/data
-  mutations were performed. No physical device/backend end-to-end run performed.
-
-## Constraints and next step
-
-Preserve unrelated user work and never print local tokens/secrets. Backend API
-contract is docs/flutter-api-contract.md in the backend checkout. Keep contexts
-separate. clean-code-context SKILL.md was absent in this repo and Codex home;
-followed the user-supplied workflow directly. External frontend writes need the
-tool environment's applicable approval.
-
-Prior backend follow-up: run the app against the normal local backend and check
-updated-price confirmation and inactive-product removal using disposable test
-data if requested. Registration and startup follow-ups are summarized above.
-No commit/PR requested.
+Dedicated-test-data real-ADMIN/native acceptance of images, banners, ticket and
+inbox campaigns. Phone push/scheduling remains deferred by user preference.
+Still outside scope: online payments/webhooks, loyalty/coins, manual admin orders
+with reservation invariants, multiwarehouse, outfit CMS, traffic/funnel/cost/profit/
+bank reconciliation, automatic carrier/refund/restock, real-time chat/AI stylist,
+account deletion/2FA, complete English and production deployment/retention policy.
+Track FRONTEND_API_STATUS.md/FRONTEND_ROADMAP.md. Preserve unrelated dirty work;
+saved context grants no external action.

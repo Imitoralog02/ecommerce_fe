@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../../../core/media/presentation/media_reference_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../home/domain/entities/product_entity.dart';
 import '../../domain/entities/review_entity.dart';
 import '../viewmodels/review_viewmodel.dart';
+import '../../../../core/navigation/guest_access.dart';
+import '../../di/review_providers.dart';
 
 class ProductReviewsScreen extends ConsumerStatefulWidget {
   final ProductEntity product;
@@ -21,6 +24,14 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
   Widget build(BuildContext context) {
     final reviewState = ref.watch(reviewViewModelProvider(widget.product.id));
     final filtered = reviewState.filteredReviews;
+    ref.listen(reviewViewModelProvider(widget.product.id), (previous, next) {
+      if (next.actionError != null &&
+          next.actionError != previous?.actionError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.actionError!)));
+      }
+    });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -54,7 +65,11 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
           ),
         ),
         title: Text(
-          'Đánh Giá Mẫu (${reviewState.totalCount(widget.product)})',
+          reviewState.isRemote && reviewState.summary == null
+              ? 'Đánh giá'
+              : '${reviewState.isRemote ? 'Đánh giá' : 'Đánh Giá Mẫu'} (${reviewState.totalCount(widget.product)})',
+          maxLines: 2,
+          textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 17.5,
             fontWeight: FontWeight.w900,
@@ -62,13 +77,44 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
             letterSpacing: -0.3,
           ),
         ),
+        actions: [
+          if (reviewState.isRemote)
+            IconButton(
+              tooltip: 'Tải lại đánh giá',
+              onPressed: reviewState.isLoading
+                  ? null
+                  : () => ref
+                        .read(
+                          reviewViewModelProvider(widget.product.id).notifier,
+                        )
+                        .refresh(),
+              icon: const Icon(Icons.refresh),
+            ),
+        ],
       ),
       body: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         children: [
+          if (reviewState.isLoading) const LinearProgressIndicator(),
+          if (reviewState.errorMessage != null) ...[
+            Text(
+              'Không tải được đánh giá: ${reviewState.errorMessage}',
+              style: const TextStyle(color: AppColors.saleRed),
+            ),
+            TextButton(
+              onPressed: () => ref
+                  .read(reviewViewModelProvider(widget.product.id).notifier)
+                  .refresh(
+                    loadMore:
+                        reviewState.reviews.isNotEmpty && reviewState.hasMore,
+                  ),
+              child: const Text('Thử lại'),
+            ),
+          ],
           // 1. Overall Score & Rating Progress Card
-          _buildScoreBreakdownCard(reviewState),
+          if (!reviewState.isRemote || reviewState.summary != null)
+            _buildScoreBreakdownCard(reviewState),
 
           const SizedBox(height: 18),
 
@@ -83,13 +129,35 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
           const SizedBox(height: 16),
 
           Text(
-            'Đang hiển thị ${filtered.length} đánh giá mẫu của sản phẩm',
+            reviewState.isRemote
+                ? 'Đang hiển thị ${filtered.length}/${reviewState.totalElements} đánh giá'
+                : 'Đang hiển thị ${filtered.length} đánh giá mẫu của sản phẩm',
             style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted),
           ),
           const SizedBox(height: 10),
 
           // 4. Reviews List
           ...filtered.map(_buildReviewCard),
+          if (!reviewState.isLoading &&
+              reviewState.errorMessage == null &&
+              filtered.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Text('Chưa có đánh giá phù hợp.'),
+            ),
+          if (reviewState.hasMore)
+            TextButton(
+              onPressed: reviewState.isLoadingMore
+                  ? null
+                  : () => ref
+                        .read(
+                          reviewViewModelProvider(widget.product.id).notifier,
+                        )
+                        .refresh(loadMore: true),
+              child: Text(
+                reviewState.isLoadingMore ? 'Đang tải…' : 'Xem thêm đánh giá',
+              ),
+            ),
 
           const SizedBox(height: 40),
         ],
@@ -130,8 +198,12 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
               Row(
                 children: List.generate(
                   5,
-                  (i) => const Icon(
-                    Icons.star_rounded,
+                  (i) => Icon(
+                    reviewState.averageRating(widget.product) >= i + 1
+                        ? Icons.star_rounded
+                        : reviewState.averageRating(widget.product) >= i + 0.5
+                        ? Icons.star_half_rounded
+                        : Icons.star_border_rounded,
                     size: 18,
                     color: Color(0xFFFFA000),
                   ),
@@ -160,7 +232,12 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
                 for (final star in [5, 4, 3, 2, 1])
                   _buildStarBar(
                     star,
-                    reviewState.reviews.isEmpty
+                    reviewState.isRemote
+                        ? ((reviewState.summary?.count ?? 0) == 0
+                              ? 0
+                              : (reviewState.summary!.ratingCounts[star] ?? 0) /
+                                    reviewState.summary!.count)
+                        : reviewState.reviews.isEmpty
                         ? 0
                         : reviewState.reviews
                                   .where(
@@ -232,11 +309,15 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             Text(
-              'ẢNH MINH HỌA CỦA SẢN PHẨM 📸',
+              ref.read(reviewApiRepositoryProvider) != null
+                  ? 'ẢNH TỪ NGƯỜI MUA'
+                  : 'ẢNH MINH HỌA CỦA SẢN PHẨM 📸',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w900,
@@ -270,17 +351,7 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
                   decoration: BoxDecoration(
                     border: Border.all(color: AppColors.cardBorder),
                   ),
-                  child: Image.asset(
-                    buyerImages[i],
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      color: AppColors.studioGray,
-                      child: const Icon(
-                        Icons.image_outlined,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
+                  child: MediaReferenceImage(buyerImages[i], fit: BoxFit.cover),
                 ),
               );
             },
@@ -297,9 +368,9 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
       ).select((state) => state.selectedFilter),
     );
     const filters = [
-      (filter: ReviewFilter.all, label: 'Tất cả (348)'),
+      (filter: ReviewFilter.all, label: 'Tất cả'),
       (filter: ReviewFilter.images, label: 'Có ảnh/video 📸'),
-      (filter: ReviewFilter.fiveStars, label: '5 sao (296) ⭐'),
+      (filter: ReviewFilter.fiveStars, label: '5 sao ⭐'),
       (filter: ReviewFilter.measured, label: 'Kèm số đo 📏'),
     ];
 
@@ -380,24 +451,29 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          review.userName,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            review.userName,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(
-                          Icons.verified_rounded,
-                          size: 14,
-                          color: AppColors.mintGreen,
-                        ),
+                        if (review.verifiedPurchase)
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 14,
+                            color: AppColors.mintGreen,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         Row(
                           children: List.generate(
@@ -432,9 +508,11 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              _buildMiniTag(
-                '📏 Cao ${review.buyerHeight} · ${review.buyerWeight}',
-              ),
+              if (review.buyerHeight.isNotEmpty ||
+                  review.buyerWeight.isNotEmpty)
+                _buildMiniTag(
+                  '📏 Cao ${review.buyerHeight} · ${review.buyerWeight}',
+                ),
               _buildMiniTag(
                 'Phân loại: ${review.purchasedSize} / ${review.purchasedColor}',
               ),
@@ -457,7 +535,9 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
           // Attached Images
           if (review.reviewImages.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: review.reviewImages.map((img) {
                 return Container(
                   margin: const EdgeInsets.only(right: 8),
@@ -469,7 +549,7 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(img, fit: BoxFit.cover),
+                    child: MediaReferenceImage(img, fit: BoxFit.cover),
                   ),
                 );
               }).toList(),
@@ -482,10 +562,67 @@ class _ProductReviewsScreenState extends ConsumerState<ProductReviewsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              if (review.isOwn)
+                TextButton(
+                  onPressed:
+                      ref
+                          .watch(reviewViewModelProvider(widget.product.id))
+                          .busyReviewIds
+                          .contains(review.id)
+                      ? null
+                      : () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialog) => AlertDialog(
+                              title: const Text('Xóa đánh giá?'),
+                              content: const Text(
+                                'Nội dung và ảnh công khai của đánh giá này sẽ được gỡ.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog, false),
+                                  child: const Text('Giữ lại'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog, true),
+                                  child: const Text('Xóa đánh giá'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true && mounted) {
+                            await ref
+                                .read(
+                                  reviewViewModelProvider(
+                                    widget.product.id,
+                                  ).notifier,
+                                )
+                                .deleteRemote(review.id);
+                          }
+                        },
+                  child: const Text('Xóa'),
+                ),
               GestureDetector(
-                onTap: () => ref
-                    .read(reviewViewModelProvider(widget.product.id).notifier)
-                    .toggleHelpful(review.id),
+                onTap:
+                    review.isOwn ||
+                        ref
+                            .watch(reviewViewModelProvider(widget.product.id))
+                            .busyReviewIds
+                            .contains(review.id)
+                    ? null
+                    : () {
+                        if (ref.read(reviewApiRepositoryProvider) != null &&
+                            !requireLogin(context, ref)) {
+                          return;
+                        }
+                        ref
+                            .read(
+                              reviewViewModelProvider(
+                                widget.product.id,
+                              ).notifier,
+                            )
+                            .toggleHelpful(review.id);
+                      },
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,

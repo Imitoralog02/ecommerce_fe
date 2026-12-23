@@ -43,14 +43,14 @@ class FloatingLiquidGlassDock extends StatelessWidget {
               ),
               _buildNavItem(
                 index: 1,
-                icon: Icons.search_rounded,
-                activeIcon: Icons.search_rounded,
+                icon: Icons.storefront_outlined,
+                activeIcon: Icons.storefront_rounded,
                 label: strings?.discoverTab ?? 'Khám phá',
               ),
               _buildNavItem(
                 index: 2,
-                icon: Icons.auto_awesome_outlined,
-                activeIcon: Icons.auto_awesome_rounded,
+                icon: Icons.notifications_none_rounded,
+                activeIcon: Icons.notifications_rounded,
                 label: strings?.notificationsTab ?? 'Thông báo',
                 badgeCount: unreadNotificationsCount,
                 isDotOnly: true,
@@ -59,8 +59,8 @@ class FloatingLiquidGlassDock extends StatelessWidget {
               ),
               _buildNavItem(
                 index: 3,
-                icon: Icons.shopping_bag_outlined,
-                activeIcon: Icons.shopping_bag_rounded,
+                icon: Icons.shopping_cart_outlined,
+                activeIcon: Icons.shopping_cart_rounded,
                 label: strings?.cartTab ?? 'Giỏ hàng',
                 badgeCount: cartItemCount,
                 badgeDescription: strings?.cartItemCountLabel(cartItemCount),
@@ -93,37 +93,50 @@ class FloatingLiquidGlassDock extends StatelessWidget {
         ? ', ${badgeDescription ?? badgeCount}'
         : '';
 
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: '$label$semanticSuffix',
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: () => onItemSelected(index),
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          width: 64,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 44,
-                height: 26,
-                child: Center(
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: '$label$semanticSuffix',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () => onItemSelected(index),
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 48,
+                  height: 32,
                   child: Stack(
+                    alignment: Alignment.center,
                     clipBehavior: Clip.none,
                     children: [
-                      Icon(
-                        isSelected ? activeIcon : icon,
-                        size: 21,
-                        color: isSelected
-                            ? AppColors.primary
-                            : AppColors.textMuted,
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOut,
+                        width: 44,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.softPeach
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Icon(
+                          isSelected ? activeIcon : icon,
+                          size: 24,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
                       ),
                       if (badgeCount > 0)
                         Positioned(
-                          top: isDotOnly ? -2 : -4,
-                          right: isDotOnly ? -2 : -8,
+                          top: 0,
+                          right: isDotOnly ? 5 : 0,
                           child: isDotOnly
                               ? Container(
                                   width: 8,
@@ -169,33 +182,27 @@ class FloatingLiquidGlassDock extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.3,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppColors.primary : AppColors.textMuted,
-                    letterSpacing: 0.1,
+                const SizedBox(height: 4),
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.textSecondary,
+                      letterSpacing: 0.1,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: isSelected ? 4 : 0,
-                height: 4,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

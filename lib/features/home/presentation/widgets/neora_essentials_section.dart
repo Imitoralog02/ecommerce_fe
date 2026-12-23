@@ -1,9 +1,11 @@
+import '../../../../core/widgets/public_product_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/navigation/guest_access.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../wishlist/presentation/viewmodels/wishlist_viewmodel.dart';
+import '../../../reviews/di/review_providers.dart';
 import '../../domain/entities/product_entity.dart';
 import 'neora_sliding_feed_tabs.dart';
 
@@ -355,7 +357,7 @@ Widget _productImage(ProductEntity product) {
   if (path == null) {
     return const ColoredBox(color: AppColors.studioGray);
   }
-  return Image.asset(
+  return PublicProductImage(
     path,
     fit: BoxFit.cover,
     errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.studioGray),
@@ -823,20 +825,22 @@ class _EssentialMiniCard extends ConsumerWidget {
           const SizedBox(height: 3),
           Row(
             children: [
-              const Icon(
-                Icons.star_rounded,
-                size: 13,
-                color: Color(0xFFB08A3E),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                product.rating.toStringAsFixed(1),
-                style: const TextStyle(
-                  fontFamily: AppTypography.sansFont,
-                  fontSize: 10.5,
-                  color: AppColors.textSecondary,
+              if (ref.watch(reviewApiRepositoryProvider) == null) ...[
+                const Icon(
+                  Icons.star_rounded,
+                  size: 13,
+                  color: Color(0xFFB08A3E),
                 ),
-              ),
+                const SizedBox(width: 2),
+                Text(
+                  product.rating.toStringAsFixed(1),
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sansFont,
+                    fontSize: 10.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
               const Spacer(),
               ...product.availableColors
                   .take(3)

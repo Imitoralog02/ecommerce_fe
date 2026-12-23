@@ -11,6 +11,7 @@ class NotificationEntity {
     required this.category,
     this.relatedOrderId,
     this.isRead = false,
+    this.isAnnouncement = false,
   });
 
   final String id;
@@ -22,6 +23,7 @@ class NotificationEntity {
   final NotificationCategory category;
   final String? relatedOrderId;
   final bool isRead;
+  final bool isAnnouncement;
 
   NotificationEntity copyWith({bool? isRead}) => NotificationEntity(
     id: id,
@@ -33,5 +35,6 @@ class NotificationEntity {
     category: category,
     relatedOrderId: relatedOrderId,
     isRead: isRead ?? this.isRead,
+    isAnnouncement: isAnnouncement,
   );
 }

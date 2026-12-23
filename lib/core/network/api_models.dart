@@ -8,6 +8,40 @@ import '../../features/checkout/domain/entities/checkout_selection.dart';
 import '../../features/home/domain/entities/product_entity.dart';
 import '../../features/notifications/domain/entities/notification_entity.dart';
 import '../../features/orders/domain/entities/order_entity.dart';
+import '../../features/orders/domain/entities/order_activity.dart';
+
+OrderStatusEvent orderEventFromApi(dynamic value) {
+  final data = asMap(value);
+  return OrderStatusEvent(
+    eventId: data['eventId'] as String,
+    sequence: (data['sequence'] as num).toInt(),
+    eventType: data['eventType'] as String,
+    fromStatus: data['fromStatus'] as String?,
+    toStatus: data['toStatus'] as String?,
+    actorType: data['actorType'] as String?,
+    actorId: data['actorId'] as String?,
+    reasonCode: data['reasonCode'] as String?,
+    occurredAt: DateTime.parse(data['occurredAt'] as String),
+  );
+}
+
+CodReceipt codReceiptFromApi(dynamic value) {
+  final data = asMap(value);
+  return CodReceipt(
+    orderId: data['orderId'] as String,
+    amountDue: asAmount(data['amountDue']),
+    amountCollected: asAmount(data['amountCollected']),
+    currency: data['currency'] as String,
+    status: data['status'] as String,
+    // Missing verification information must not imply a valid receipt.
+    legacyUnverified: data['legacyUnverified'] as bool? ?? true,
+    collectionReference: data['collectionReference'] as String?,
+    collectedBy: data['collectedBy'] as String?,
+    collectedAt: data['collectedAt'] == null
+        ? null
+        : DateTime.parse(data['collectedAt'] as String),
+  );
+}
 
 Map<String, dynamic> asMap(dynamic value) =>
     Map<String, dynamic>.from(value as Map);
@@ -180,15 +214,19 @@ NotificationEntity notificationFromApi(dynamic value) {
       : duration.inHours > 0
       ? '${duration.inHours} giờ trước'
       : '${duration.inMinutes.clamp(0, 59)} phút trước';
+  final promotion = data['type'] == 'PROMOTION';
   return NotificationEntity(
     id: data['id'] as String,
     title: data['title'] as String? ?? '',
     description: data['message'] as String? ?? '',
     timeLabel: timeLabel,
-    iconEmoji: '📦',
-    iconBackgroundValue: 0xFFEDF2ED,
-    category: NotificationCategory.order,
-    relatedOrderId: data['referenceId'] as String?,
+    iconEmoji: promotion ? '🎁' : '📦',
+    iconBackgroundValue: promotion ? 0xFFF4E9E1 : 0xFFEDF2ED,
+    category: promotion
+        ? NotificationCategory.promotion
+        : NotificationCategory.order,
+    isAnnouncement: promotion && data['referenceId'] == null,
+    relatedOrderId: promotion ? null : data['referenceId'] as String?,
     isRead: data['read'] as bool? ?? false,
   );
 }

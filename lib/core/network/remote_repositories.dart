@@ -13,9 +13,12 @@ import '../../features/checkout/domain/entities/promotion_offer.dart';
 import '../../features/checkout/domain/repositories/checkout_repository.dart';
 import '../../features/home/domain/entities/product_entity.dart';
 import '../../features/home/domain/repositories/product_repository.dart';
+import '../../features/home/domain/repositories/catalog_query_repository.dart';
 import '../../features/notifications/domain/entities/notification_entity.dart';
 import '../../features/notifications/domain/repositories/notification_repository.dart';
 import '../../features/orders/domain/entities/order_entity.dart';
+import '../../features/orders/domain/entities/order_activity.dart';
+import '../../features/orders/domain/repositories/order_activity_repository.dart';
 import '../../features/shop/domain/entities/remote_flash_sale_campaign.dart';
 import '../../features/orders/domain/repositories/order_repository.dart';
 import '../../features/wishlist/domain/repositories/wishlist_repository.dart';
@@ -72,7 +75,8 @@ class RemoteAuthRepository implements AuthRepository {
       asMap(await api.put('/me', {'fullName': fullName, 'phone': phone}));
 }
 
-class RemoteProductRepository implements ProductRepository {
+class RemoteProductRepository
+    implements ProductRepository, CatalogQueryRepository {
   RemoteProductRepository(this.api);
   final ApiClient api;
   @override
@@ -97,12 +101,34 @@ class RemoteProductRepository implements ProductRepository {
 
   Future<List<ProductEntity>> getAllProducts() => _loadPages(null);
 
-  Future<List<ProductEntity>> _loadPages(String? category) async {
+  @override
+  Future<List<ProductEntity>> searchProducts({
+    String keyword = '',
+    String? category,
+  }) => _loadPages(category, keyword: keyword);
+
+  @override
+  Future<List<CatalogCategory>> getCategories() async =>
+      asList(await api.get('/categories')).map((entry) {
+        final data = asMap(entry);
+        return CatalogCategory(
+          name: data['name'] as String,
+          productCount: (data['productCount'] as num).toInt(),
+        );
+      }).toList();
+
+  Future<List<ProductEntity>> _loadPages(
+    String? category, {
+    String keyword = '',
+  }) async {
     final products = <ProductEntity>[];
     var page = 0;
     while (true) {
       final query = {'page': '$page', 'size': '100'};
-      if (category != null) query['category'] = category;
+      if (category?.trim().isNotEmpty == true) {
+        query['category'] = category!.trim();
+      }
+      if (keyword.trim().isNotEmpty) query['keyword'] = keyword.trim();
       final data = asMap(await api.get('/products', query: query));
       products.addAll(asList(data['content']).map(productFromApi));
       final totalPages = data['totalPages'] as int? ?? 0;
@@ -206,6 +232,16 @@ class RemoteCartRepository implements CartRepository {
   String _key(CartItemEntity item) =>
       '${item.product.id}\u0000${item.selectedSize}\u0000${item.selectedColor}';
   Future<CartSnapshot> _apply(CartSnapshot desired, String? owner) async {
+    if (desired.items.isEmpty) {
+      if (owner != api.userId) {
+        throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+      }
+      await api.delete('/cart');
+      if (owner != api.userId) {
+        throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+      }
+      return _cache = const CartSnapshot();
+    }
     final wanted = {for (final item in desired.items) _key(item): item};
     for (final item in List<CartItemEntity>.from(_cache.items)) {
       if (owner != api.userId) {
@@ -455,6 +491,15 @@ class RemoteWishlistRepository implements WishlistRepository {
           throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
         }
         final wanted = desired.map((item) => item.id).toSet();
+        if (wanted.isEmpty) {
+          await api.delete('/wishlist');
+          if (owner != api.userId) {
+            throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+          }
+          _items = [];
+          result.complete(getItems());
+          return;
+        }
         final current = _items.map((item) => item.id).toSet();
         for (final id in current.difference(wanted)) {
           if (owner != api.userId) {
@@ -513,7 +558,8 @@ class RemoteWishlistRepository implements WishlistRepository {
       }).toList();
 }
 
-class RemoteOrderRepository implements OrderRepository {
+class RemoteOrderRepository
+    implements OrderRepository, OrderActivityRepository {
   RemoteOrderRepository(this.api);
   final ApiClient api;
   List<OrderEntity> _orders = [];
@@ -565,6 +611,37 @@ class RemoteOrderRepository implements OrderRepository {
     }
     saveOrder(order);
     return order;
+  }
+
+  @override
+  Future<List<OrderStatusEvent>> getEvents(String orderId) async {
+    _ensureOwner();
+    final owner = api.userId;
+    final response = await api.get(
+      '/orders/${Uri.encodeComponent(orderId)}/events',
+    );
+    if (owner != api.userId) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
+    final events = asList(response).map(orderEventFromApi).toList()
+      ..sort((a, b) => a.sequence.compareTo(b.sequence));
+    return List.unmodifiable(events);
+  }
+
+  @override
+  Future<CodReceipt> getCodReceipt(String orderId) async {
+    _ensureOwner();
+    final owner = api.userId;
+    final receipt = codReceiptFromApi(
+      await api.get('/orders/${Uri.encodeComponent(orderId)}/payment'),
+    );
+    if (owner != api.userId) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
+    if (receipt.orderId != orderId) {
+      throw const ApiException(502, 'Thông tin COD không khớp đơn hàng');
+    }
+    return receipt;
   }
 
   Future<OrderEntity> cancel(String id) async {

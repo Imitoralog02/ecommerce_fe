@@ -26,6 +26,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Keep acceptance-test storage and sessions separate from the user's app.
+            // Dart normalizes Windows environment keys to uppercase. Keep the
+            // environment-backed Gradle property uppercase through flutter test.
+            if (providers.gradleProperty("NEORA_E2E").orNull == "true" ||
+                providers.gradleProperty("neoraE2e").orNull == "true") {
+                applicationIdSuffix = ".e2e"
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

@@ -7,7 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/network/api_client.dart';
 import 'core/network/pending_checkout_store.dart';
 import 'core/network/remote_repositories.dart';
+import 'core/media/data/device_media_picker_repository.dart';
+import 'core/media/data/remote_media_repository.dart';
+import 'core/media/di/media_picker_providers.dart';
+import 'core/media/di/media_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/neora_launch_screen.dart';
 import 'core/navigation/app_router.dart';
 import 'core/l10n/generated/app_localizations.dart';
 import 'features/navigation/presentation/views/main_nav_screen.dart';
@@ -36,7 +41,10 @@ import 'features/payment_methods/data/repositories/mock_payment_methods_reposito
 import 'features/payment_methods/di/payment_methods_providers.dart';
 import 'features/returns/data/repositories/mock_return_repository.dart';
 import 'features/returns/di/return_providers.dart';
+import 'features/returns/di/return_api_providers.dart';
+import 'features/returns/data/repositories/remote_return_repository.dart';
 import 'features/reviews/data/repositories/mock_review_repository.dart';
+import 'features/reviews/data/repositories/remote_review_repository.dart';
 import 'features/reviews/di/review_providers.dart';
 import 'features/search/data/repositories/mock_search_repository.dart';
 import 'features/search/di/search_providers.dart';
@@ -50,6 +58,12 @@ Future<void> main() async {
   final api = ApiClient();
   final remoteProducts = RemoteProductRepository(api);
   final remoteCart = RemoteCartRepository(api);
+  final remoteMedia = RemoteMediaRepository(api);
+  final mediaPicker = DeviceMediaPickerRepository(
+    remoteMedia,
+    preferences: preferences,
+  );
+  unawaited(mediaPicker.recoverLostSelection());
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.dark.copyWith(
       statusBarColor: Colors.transparent,
@@ -62,6 +76,8 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        mediaRepositoryProvider.overrideWithValue(remoteMedia),
+        mediaPickerRepositoryProvider.overrideWithValue(mediaPicker),
         authRepositoryProvider.overrideWithValue(RemoteAuthRepository(api)),
         productRepositoryProvider.overrideWithValue(remoteProducts),
         checkoutRepositoryProvider.overrideWithValue(
@@ -100,8 +116,14 @@ Future<void> main() async {
         returnRepositoryProvider.overrideWithValue(
           MockReturnRepository(demoStore),
         ),
+        returnApiRepositoryProvider.overrideWithValue(
+          RemoteReturnRepository(api),
+        ),
         reviewRepositoryProvider.overrideWithValue(
           MockReviewRepository(demoStore),
+        ),
+        reviewApiRepositoryProvider.overrideWithValue(
+          RemoteReviewRepository(api),
         ),
         searchRepositoryProvider.overrideWithValue(
           MockSearchRepository(remoteProducts, demoStore),
@@ -162,14 +184,7 @@ class _AppStartupGate extends ConsumerWidget {
     return onboardingStatus.when(
       data: (hasSeenOnboarding) =>
           hasSeenOnboarding ? const MainNavScreen() : const OnboardingScreen(),
-      loading: () => Scaffold(
-        body: Center(
-          child: Semantics(
-            label: 'Đang khởi động NÉORA',
-            child: const CircularProgressIndicator(),
-          ),
-        ),
-      ),
+      loading: () => const NeoraLaunchScreen(),
       error: (_, _) => const OnboardingScreen(),
     );
   }

@@ -1,3 +1,4 @@
+import '../../../../core/widgets/bottom_action_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
@@ -62,7 +63,7 @@ class AddressBookScreen extends ConsumerWidget {
           : addresses.isEmpty
           ? _buildEmptyState(context)
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
               itemCount: addresses.length,
               itemBuilder: (context, index) {
                 final address = addresses[index];
@@ -83,20 +84,9 @@ class AddressBookScreen extends ConsumerWidget {
                 );
               },
             ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF502814).withValues(alpha: 0.08),
-              blurRadius: 16,
-              offset: const Offset(0, -4),
-            ),
-          ],
-        ),
+      bottomNavigationBar: BottomActionPanel(
         child: SafeArea(
+          top: false,
           child: SizedBox(
             width: double.infinity,
             height: 50,

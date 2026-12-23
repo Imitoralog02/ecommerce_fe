@@ -1,8 +1,15 @@
 # NÉORA — ứng dụng mua sắm thời trang
 
-NÉORA là ứng dụng thương mại thời trang được xây dựng bằng Flutter. Đăng nhập, catalog, giỏ hàng, địa chỉ, wishlist, đặt COD, lịch sử đơn và thông báo đã gọi backend qua API Gateway. Các tính năng ngoài phạm vi COD vẫn là demo; chưa có cổng thanh toán điện tử thật.
+NÉORA là ứng dụng thương mại thời trang được xây dựng bằng Flutter. Đăng nhập, catalog, giỏ hàng, địa chỉ, wishlist, đặt COD, lịch sử đơn, thông báo, ảnh, đánh giá, đổi trả và ticket hỗ trợ đã gọi backend qua API Gateway. Admin có thể quản lý banner, ảnh catalog, quyền nhân viên và gửi thông báo trong app. Một số tính năng vẫn là demo; chưa có cổng thanh toán điện tử hay chuyển tiền hoàn tự động.
+
+Icon và màn khởi động dùng logo chữ N của NÉORA, tông xanh ô liu/kem. Logo nguồn,
+prompt tạo ảnh và cách xuất lại icon/splash nằm trong [hướng dẫn branding](tools/branding/README.md).
+Thay đổi icon/splash cần build và cài lại app, không cập nhật qua hot reload.
 
 Tiến độ và các việc cần làm được theo dõi trong [FRONTEND_ROADMAP.md](FRONTEND_ROADMAP.md).
+Phạm vi API và dữ liệu còn mô phỏng được đối chiếu trong [FRONTEND_API_STATUS.md](FRONTEND_API_STATUS.md).
+Kết quả kiểm thử app ↔ admin, các chức năng quản trị mới và bước triển khai còn
+chờ duyệt nằm trong [báo cáo nghiệm thu](ACCEPTANCE_REPORT.md).
 
 ## Chức năng
 
@@ -13,7 +20,7 @@ Tiến độ và các việc cần làm được theo dõi trong [FRONTEND_ROADM
 | Mua sắm | Tìm kiếm, bộ lọc, tìm bằng ảnh mô phỏng, chi tiết sản phẩm, hướng dẫn chọn cỡ, đánh giá và yêu thích. |
 | Đặt hàng | Giỏ hàng, mã giảm giá, địa chỉ, chọn giao hàng và thanh toán, xác nhận đơn. |
 | Sau mua | Lịch sử và chi tiết đơn, theo dõi giao hàng, yêu cầu đổi trả, thông báo. |
-| Tài khoản | Hồ sơ, phương thức thanh toán, ví voucher, sản phẩm đã xem, cài đặt, trung tâm trợ giúp và chat hỗ trợ mô phỏng. |
+| Tài khoản | Hồ sơ, phương thức thanh toán, ví voucher, sản phẩm đã xem, cài đặt, trung tâm trợ giúp/ticket thật; Stylist tự động vẫn mô phỏng. |
 
 Thanh điều hướng chính gồm **Trang chủ**, **Cửa hàng**, **Thông báo**, **Giỏ hàng** và **Cá nhân**. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh.
 
@@ -27,6 +34,39 @@ Bấm **Mã ưu đãi** tại thanh toán để mở danh sách mã dùng đư�
 để cập nhật tổng tiền, hoặc **Bỏ mã** để gỡ. Chế độ API kiểm tra từng mã qua báo giá
 backend; chế độ demo dùng điều kiện của voucher đã lưu trong ví. Danh sách có
 trạng thái tải, không có mã phù hợp và thử lại khi lỗi kết nối.
+
+Trong chế độ API, **Chi tiết đơn hàng** đọc biên nhận qua `/orders/{id}/payment`
+và nhật ký qua `/orders/{id}/events`; **Theo dõi đơn hàng** cũng hiển thị nhật ký.
+Nhật ký dùng thứ tự sự kiện, thời gian và trạng thái trước/sau từ backend.
+Thông tin COD gồm số tiền phải thu/đã thu, mã biên nhận, người xác nhận và thời
+điểm thu. Chỉ hiện “Đã thu COD” khi server trả đủ chứng từ; dữ liệu cũ thiếu
+xác minh được ghi rõ. Mỗi phần có trạng thái tải/lỗi và nút tải lại riêng.
+
+**Cửa hàng** tìm sản phẩm qua API `keyword`/`category` sau 300 ms ngừng gõ hoặc
+ngay khi gửi từ khóa. Danh mục lấy từ `/categories`, dùng chung với bộ lọc; kết
+quả đọc đủ trang trước khi lọc giá/màu/size và sắp xếp tại máy. Lỗi tìm kiếm hiển
+thị nút thử lại, không thay bằng kết quả mẫu. Trang chủ dùng `/products/featured`
+cho mục sản phẩm nổi bật. Xóa hết giỏ/yêu thích dùng `DELETE /cart` và
+`DELETE /wishlist`, xếp hàng cùng các thay đổi khác để giữ đúng thứ tự thao tác.
+
+Đăng nhập rồi mở **Tài khoản → Ảnh của tôi → Thêm ảnh** để chọn từ thư viện hoặc
+chụp ảnh. Ảnh được tải thật lên Customer service, có thể xem lại/phóng lớn và xóa.
+Kho mặc định tối đa 50 ảnh/50 MB; mỗi ảnh JPEG/PNG đầu vào tối đa 8 MB. Backend
+kiểm tra nội dung ảnh, giới hạn số pixel, thu nhỏ cạnh dài tối đa 1.600 px, bỏ
+metadata và lưu JPEG trong PostgreSQL. Đọc/xóa yêu cầu phiên đăng nhập của chủ
+ảnh; app không lưu token trong đường dẫn ảnh. Khi upload lỗi có thể chọn tiếp
+tục tải ảnh đã chọn; Android hỗ trợ khôi phục lựa chọn sau khi activity bị đóng.
+
+Từ **đơn đã giao → Đánh giá**, chọn sản phẩm/phân loại nếu đơn có nhiều món.
+Backend kiểm tra chủ đơn và phân loại đã mua trước khi lưu. Đọc đánh giá ở chi
+tiết sản phẩm, lọc/phân trang, bình chọn hữu ích và xóa bài của mình. Thống kê
+lấy từ API đánh giá thật, không cộng số mẫu catalog. Khi API chưa tải được,
+app không hiển thị điểm 0 như kết quả.
+
+Ảnh chỉ được công khai nếu chọn **Tôi đồng ý công khai những ảnh này cùng đánh
+giá**; số đo có lựa chọn chia sẻ riêng. Server tạo bản sao công khai và giữ ảnh
+gốc riêng tư. Xóa ảnh gốc không gỡ bản công khai; xóa đánh giá sẽ gỡ các ảnh
+công khai cùng bài. Đánh giá thật chưa có thưởng xu.
 
 ## Công nghệ và cấu trúc
 
@@ -59,23 +99,67 @@ flutter analyze
 flutter test
 ```
 
+Kiểm tra bố cục toàn app bằng `flutter test --no-pub test/ui_layout_audit_test.dart`.
+Bộ kiểm tra dựng các màn hình và cửa sổ chính ở 320×640, 360×640 với chữ 150%,
+390×844 và các biểu mẫu có vùng bàn phím 280 px; cuộn qua giữa/cuối nội dung,
+kiểm tra thanh thao tác cố định và phát hiện tràn. Để xuất ảnh ở đầu/cuối mỗi
+trạng thái vào `build/ui-audit/`, thêm `--dart-define=EXPORT_AUDIT=true`.
+
+Kiểm tra riêng nhật ký và biên nhận bằng `flutter test --no-pub test/order_activity_test.dart`.
+Bộ kiểm tra dùng HTTP giả lập để xác minh endpoint, thứ tự sự kiện, phiên thay
+đổi, lỗi quyền truy cập, trạng thái COD và bố cục 320 px/chữ 150%. Có thể xuất
+ảnh vào `build/order-activity/` với `--dart-define=EXPORT_ORDER_ACTIVITY=true`.
+
+Kiểm tra tích hợp catalog và xóa danh sách bằng
+`flutter test --no-pub test/remaining_customer_api_test.dart`. Bộ kiểm tra xác minh
+phân trang, kết quả tìm kiếm đến muộn, tải lại từng phần, bộ lọc hiện có, màn
+320 px/chữ 150% và xử lý lỗi/đổi tài khoản trong khi xóa danh sách.
+
+Kiểm tra media bằng `flutter test --no-pub test/media_upload_test.dart`: multipart
+và refresh phiên, camera/thư viện, hủy/lỗi quyền, upload lại, đổi tài khoản, ảnh
+đính kèm và kho ảnh ở 320 px/chữ 150%. Bộ chọn thiết bị dùng
+[image_picker](https://pub.dev/packages/image_picker); iOS có mô tả quyền ảnh/camera,
+Android dùng bộ chọn hệ thống, macOS có quyền đọc file người dùng chọn.
+
+Kiểm tra đánh giá bằng `flutter test --no-pub test/reviews_api_test.dart`:
+hợp đồng API, phân trang/lọc/kết quả đến muộn, đồng ý công khai ảnh, ảnh công
+khai cho khách chưa đăng nhập và UI 320 px/chữ 150%. Backend có kiểm thử đơn đã
+giao, quyền ảnh, rollback xuất bản, gửi trùng và bình chọn đồng thời trên DB tạm.
+
 Workflow [Flutter CI](.github/workflows/flutter-ci.yml) kiểm tra format, analyze, test và build APK debug cho mỗi lần push hoặc mở pull request. Workflow dùng Flutter 3.44.0; APK debug chỉ để kiểm tra khả năng build, không phải bản phát hành đã ký.
+
+Đổi trả thật: mở **Đơn đã giao → Đổi / Trả** để xem lịch sử hoặc tạo yêu cầu.
+Chọn phân loại/số lượng, size muốn đổi hoặc trả hàng, lý do và tối đa 5 ảnh thật.
+Backend kiểm tra chủ đơn, nhật ký giao trong 30 ngày và số lượng còn được đổi trả.
+Ảnh minh chứng chỉ chủ yêu cầu và nhân viên xử lý được xem; bản riêng lưu cùng
+hồ sơ vẫn còn nếu xóa ảnh gốc. Có thể hủy khi đang chờ duyệt. Trạng thái từ API
+ADMIN phản ánh các bước xử lý thủ công; chưa tự chuyển tiền/gửi hàng/điều chỉnh
+tồn kho. Chạy `flutter test --no-pub test/returns_api_test.dart` để kiểm tra API,
+phiên tài khoản, gửi lại/chặn bấm lặp, camera/thư viện và bố cục 320px/chữ 150%.
 
 Khi sửa nội dung trong `lib/l10n/app_vi.arb` hoặc `lib/l10n/app_en.arb`, chạy `flutter gen-l10n` để cập nhật mã trong `lib/core/l10n/generated/`.
 
 ## Dữ liệu và giới hạn hiện tại
 
-Các repository `Remote...Repository` được dùng cho luồng mua sắm COD chính. Onboarding, một số cài đặt, ví voucher/xu, đánh giá, đổi trả, lịch sử xem/tìm kiếm, chat và phương thức thanh toán mẫu vẫn dùng mock hoặc `shared_preferences`. Quên mật khẩu, tìm kiếm bằng ảnh, chat hỗ trợ và kiểm tra kết nối vẫn là demo. Checkout API dùng mã ưu đãi từ backend; ví voucher/xu local và các phương thức thanh toán điện tử chưa được tích hợp vào luồng COD thật. Dữ liệu local còn lại chưa phải kho lưu trữ an toàn cho thông tin cá nhân hoặc thanh toán thật.
+Các repository `Remote...Repository` được dùng cho luồng mua sắm COD chính, quên mật khẩu qua email, flash sale, mã ưu đãi cơ bản, media, đánh giá và yêu cầu đổi trả. Onboarding, một số cài đặt, ví xu/hội viên demo, lịch sử xem/tìm kiếm, chat và phương thức thanh toán mẫu vẫn dùng mock hoặc `shared_preferences`. Tìm kiếm bằng ảnh, chat hỗ trợ và kiểm tra kết nối vẫn là demo. Màn ví ở chế độ API đọc danh sách mã backend; ví xu local và các phương thức thanh toán điện tử chưa được tích hợp vào luồng COD thật. Dữ liệu local còn lại chưa phải kho lưu trữ an toàn cho thông tin cá nhân hoặc thanh toán thật.
 
-Chọn ảnh trong tìm kiếm, đánh giá hoặc đổi trả hiện lấy **ảnh minh họa có sẵn trong app**; ảnh đánh giá/đổi trả khớp với sản phẩm được chọn. Tìm kiếm ảnh chỉ so khớp các asset trong catalog mẫu. Để thử màn mất kết nối, mở **Cá nhân → Cài đặt → Trạng thái demo** và bật **Mô phỏng mất kết nối**. Nút **Thử lại** giữ nguyên màn khi chế độ mẫu còn bật; **Tiếp tục dùng app** sẽ thoát. Trạng thái này chỉ tồn tại trong phiên chạy, không kiểm tra mạng thật và không xóa dữ liệu mẫu.
+Bộ chọn ảnh trong bản app chính đã dùng thư viện/camera và upload thật; các bản
+preview/test mặc định vẫn có picker asset mẫu. Ảnh đánh giá/đổi trả mới dùng mã
+ảnh riêng tư `media:<id>` và xem qua phiên đăng nhập. API đánh giá xuất bản bản
+sao `review-image:<reviewId>/<imageId>` khi có đồng ý; ảnh gốc vẫn riêng tư.
+Minh chứng đổi trả dùng bản sao riêng tư `return-image:<requestId>/<imageId>`.
+Tìm kiếm ảnh chỉ so khớp asset mẫu, chưa có dịch vụ nhận diện ảnh thật và
+vẫn bị ẩn ở chế độ API. Ảnh riêng tư không tự trở thành ảnh sản phẩm trên catalog.
+
+Để thử màn mất kết nối, mở **Cá nhân → Cài đặt → Trạng thái demo** và bật **Mô phỏng mất kết nối**. Nút **Thử lại** giữ nguyên màn khi chế độ mẫu còn bật; **Tiếp tục dùng app** sẽ thoát. Trạng thái này chỉ tồn tại trong phiên chạy, không kiểm tra mạng thật và không xóa dữ liệu mẫu.
 
 Ví điện tử và thẻ vẫn hiển thị dữ liệu mẫu trong màn quản lý nhưng không dùng được khi đặt đơn COD thật. Ứng dụng chỉ dùng 4 số cuối cho thẻ thêm vào; không nhận số thẻ đầy đủ hoặc CVV. Giỏ và đơn COD dùng giá do backend trả. `POST /orders` ban đầu có thể trả trạng thái chờ giữ hàng; ứng dụng đọc lại trạng thái và không coi `PENDING` là đã xác nhận.
 
-Voucher trong ví cần được lưu trước khi dùng. Các mã chỉ áp dụng khi đạt đơn tối thiểu, còn hạn và đáp ứng điều kiện hội viên, nhóm sản phẩm hoặc cách giao hàng ghi trên voucher. Một đơn dùng một mã; hoàn xu được cộng sau khi tạo đơn mock, quà tặng được ghi vào chi tiết đơn. Ngày hết hạn mẫu được tạo ở lần mở đầu và lưu cục bộ; sau ngày đó voucher không thể dùng.
+Voucher trong ví demo cần được lưu trước khi dùng. Các mã chỉ áp dụng khi đạt đơn tối thiểu, còn hạn và đáp ứng điều kiện hội viên, nhóm sản phẩm hoặc cách giao hàng ghi trên voucher. Một đơn dùng một mã; hoàn xu được cộng sau khi tạo đơn mock, quà tặng được ghi vào chi tiết đơn. Ngày hết hạn mẫu được tạo ở lần mở đầu và lưu cục bộ; sau ngày đó voucher không thể dùng.
 
 Điểm danh thưởng 50 xu một lần theo ngày địa phương của thiết bị. Màn ví tự cập nhật khi qua nửa đêm hoặc khi ứng dụng trở lại, và ngày điểm danh gần nhất được lưu cùng dữ liệu ví.
 
-Flash sale mẫu chạy theo các khung giờ địa phương 09:00–12:00, 12:00–18:00, 18:00–21:00 và 21:00–00:00. Đồng hồ và số suất mẫu được tính theo thời gian, nên mở lại màn hình không đặt lại tiến trình. Giá flash sale hiển thị là giá catalog được đưa vào giỏ; chưa có dịch vụ tồn kho hay thông báo nhắc giờ thực.
+Flash sale ở chế độ mock chạy theo các khung giờ địa phương 09:00–12:00, 12:00–18:00, 18:00–21:00 và 21:00–00:00; đồng hồ/số suất mẫu tính theo thời gian. Ở chế độ API, màn flash sale đọc `/flash-sales/active`; giá, tồn kho và lượt sale được backend xử lý. Chưa tích hợp thông báo push nhắc giờ.
 
 Các tính năng demo còn lại có thể được nối backend bằng repository tương ứng trong `lib/features/<feature>/domain/repositories/`. Không đưa API key, khóa ký ứng dụng hoặc thông tin môi trường cá nhân vào Git.
 
