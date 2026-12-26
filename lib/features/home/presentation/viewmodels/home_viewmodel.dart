@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/remote_repositories.dart';
-import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
-import '../../data/repositories/mock_product_repository.dart';
 import '../../di/home_providers.dart';
 import '../../domain/entities/product_entity.dart';
 export '../../di/home_providers.dart';
@@ -58,22 +56,16 @@ class HomeState {
 }
 
 class HomeViewModel extends Notifier<HomeState> {
+  int _loadRevision = 0;
   @override
   HomeState build() {
     Future.microtask(() => loadHomeData());
-    final repository = ref.read(productRepositoryProvider);
-    if (repository is RemoteProductRepository &&
-        !repository.api.isAuthenticated) {
-      return HomeState(
-        allProducts: MockProductRepository.mockCatalog,
-        usingSampleCatalog: true,
-      );
-    }
     return const HomeState(isLoading: true);
   }
 
   Future<void> loadHomeData() async {
     if (!ref.mounted) return;
+    final revision = ++_loadRevision;
     final repository = ref.read(productRepositoryProvider);
     state = state.copyWith(
       isLoading: state.allProducts.isEmpty,
@@ -83,14 +75,7 @@ class HomeViewModel extends Notifier<HomeState> {
       final all = repository is RemoteProductRepository
           ? await repository.getAllProducts()
           : await repository.getFeaturedProducts();
-      if (repository is RemoteProductRepository &&
-          !repository.api.isAuthenticated) {
-        await repository.api.restoreSession();
-        if (repository.api.isAuthenticated && ref.mounted) {
-          ref.invalidate(authViewModelProvider);
-        }
-      }
-      if (!ref.mounted) return;
+      if (!ref.mounted || revision != _loadRevision) return;
       state = state.copyWith(
         isLoading: false,
         allProducts: all,
@@ -98,19 +83,7 @@ class HomeViewModel extends Notifier<HomeState> {
         clearError: true,
       );
     } catch (error) {
-      if (!ref.mounted) return;
-      if (repository is RemoteProductRepository &&
-          !repository.api.isAuthenticated &&
-          error is ApiException &&
-          error.status >= 500) {
-        state = state.copyWith(
-          isLoading: false,
-          allProducts: MockProductRepository.mockCatalog,
-          usingSampleCatalog: true,
-          clearError: true,
-        );
-        return;
-      }
+      if (!ref.mounted || revision != _loadRevision) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: error is ApiException

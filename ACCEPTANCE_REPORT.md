@@ -42,7 +42,8 @@ không gọi ngân hàng hoặc thực hiện chuyển tiền.
 
 ## Môi trường và giới hạn
 
-Admin kiểm thử: `http://127.0.0.1:5274`, Gateway8280 và service8281–8286; Redis6391,
+Môi trường đã dùng để kiểm thử: admin `http://127.0.0.1:5274`, Gateway8280 và
+service8281–8286; Redis6391,
 Kafka topic/group riêng và5 DB có tiền tố `ecommerce_e2e_<run>_`. Metadata/OID/PID,
 fixture và log nằm trong `.dart_tool/admin-e2e` được Git ignore. Không chia sẻ
 `*.private.json`, token hay APK kiểm thử chứa thông tin fixture.
@@ -66,23 +67,30 @@ Không có ảnh nghiệm thu được xuất; bằng chứng là log và các a
 APK debug bàn giao tại `build/app/outputs/flutter-apk/app-debug.apk`, target
 `lib/main.dart`, package `com.ecommerce.app.ecommerce_fe`, nhãn **NÉORA**, API
 `http://10.0.2.2:8080/api/v1`. APK thường đã được cài lại trên AVD; package `.e2e`
-được gỡ riêng và giả lập được đóng sau nghiệm thu. Backend chính chưa khởi chạy
-bản mới nên không coi việc cài APK là hoàn tất rollout backend.
+được gỡ riêng và giả lập được đóng sau nghiệm thu. Backend chính đã nâng cấp
+và hoạt động trên8080–8086, admin5174 kết nối đúng Gateway8080.
 
-## Bản nâng cấp chính đang chờ duyệt
+## Bản chính đã triển khai và kiểm tra
 
-Chưa triển khai bản mới lên DB chính. Phiên bản đọc được: Auth7/Catalog9/
-Customer8/Order6/Notification5. Mã nguồn mới bổ sung Catalog V10/V11 và Order V7;
-sau áp dụng sẽ có38 migration/64 bảng. Chỉ tạo Kho mặc định ở môi trường chính.
+Ngày23/12/2026, sau phê duyệt trực tiếp của người dùng, đã nạp7 JAR và áp dụng
+Catalog V10/V11, Order V7. Auth7/Catalog11/Customer8/Order7/Notification5:
+38 migration,64 bảng. Tất cả7 dịch vụ UP, canonical ERD đã đồng bộ.
 
-Bộ duyệt tự động đã từ chối rollout vì việc thay7 JAR và migration DB đang dùng
-cần phê duyệt triển khai trực tiếp. Script chuẩn bị có guard PID/cổng/hash, backup
-JAR cũ và backup DB đã kiểm chứng; chưa được thực thi. Sau reboot, các dịch vụ
-chính cũ cũng đang dừng; không coi bản mới đã hoạt động trên8080–8086.
+Năm DB chính được sao lưu mới và restore đối chiếu trước triển khai. Sau nâng
+cấp, toàn bộ dữ liệu trên các cột cũ của52 bảng không thay đổi. Kho mặc định
+có140 số dư cho140 biến thể; available/hold khớp, không có số âm.24 kiểm tra
+HTTP đạt; admin http://localhost:5174 đọc đúng catalog qua Gateway8080.
+Không seed/reset hay tạo đơn/hoàn tiền/thông báo thử trên DB chính.
 
-Cần duyệt việc áp dụng3 migration Catalog/Order và nạp7 dịch vụ chính. Trước khi
-thực hiện sẽ xác minh lại trạng thái/backup; không seed/reset dữ liệu. ERD xem
-trước ở `.dart_tool/admin-e2e/erd-preview`; ERD chính giữ đúng schema đang dùng.
+Đã cấp OWNER cho tài khoản đăng ký do người dùng chỉ định trực tiếp. Auth chính
+có1 ADMIN/OWNER hoạt động; phiên cũ đã thu hồi và nhật ký cấp quyền được xác minh.
+Người dùng cần đăng nhập lại bằng mật khẩu hiện có. Chưa thử ghi nghiệp vụ chính
+bằng phiên ADMIN.
+Các luồng ghi đầy đủ đã được kiểm thử bằng fixture ở môi trường riêng.
+
+Đã dừng7 service E2E, Vite5274, Redis6391 theo định danh; giữ5 DB/topic/group
+và log kiểm thử làm bằng chứng. Môi trường chính tiếp tục chạy. Chi tiết và
+đường dẫn bằng chứng: [DEPLOYMENT_REPORT.md](DEPLOYMENT_REPORT.md).
 
 ## Chạy lại kiểm thử Android
 

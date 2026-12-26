@@ -124,6 +124,15 @@ class RecentlyViewedScreen extends ConsumerWidget {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Tải lại lịch sử',
+            onPressed: viewedState.isRefreshing
+                ? null
+                : () => ref
+                      .read(recentlyViewedViewModelProvider.notifier)
+                      .refresh(),
+            icon: const Icon(Icons.refresh),
+          ),
           if (items.isNotEmpty)
             TextButton(
               onPressed: () => _showClearConfirmDialog(context, ref),
@@ -139,16 +148,37 @@ class RecentlyViewedScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
-      body: items.isEmpty
+      body: viewedState.isRefreshing && items.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : viewedState.errorMessage != null && items.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  viewedState.errorMessage!,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : items.isEmpty
           ? _buildEmptyState(context)
           : CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
+                if (viewedState.errorMessage != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(viewedState.errorMessage!),
+                    ),
+                  ),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         Row(
                           children: [
@@ -179,7 +209,7 @@ class RecentlyViewedScreen extends ConsumerWidget {
                             border: Border.all(color: AppColors.cardBorder),
                           ),
                           child: const Text(
-                            'Tự động lưu',
+                            'Lưu trên thiết bị',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,

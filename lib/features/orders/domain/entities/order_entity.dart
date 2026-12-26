@@ -76,6 +76,12 @@ class OrderEntity {
   final int coinReward;
   final String? giftDescription;
   final bool isUserPlaced;
+  final bool? cancellationAllowed;
+
+  bool get canCancel =>
+      (status == OrderStatus.pendingConfirmation ||
+          status == OrderStatus.processing) &&
+      (cancellationAllowed ?? status == OrderStatus.pendingConfirmation);
 
   const OrderEntity({
     required this.id,
@@ -95,6 +101,7 @@ class OrderEntity {
     this.coinReward = 0,
     this.giftDescription,
     this.isUserPlaced = false,
+    this.cancellationAllowed,
   });
 
   int get totalItemCount =>
@@ -138,6 +145,7 @@ class OrderEntity {
     int? coinReward,
     String? giftDescription,
     bool? isUserPlaced,
+    bool? cancellationAllowed,
   }) {
     return OrderEntity(
       id: id ?? this.id,
@@ -157,6 +165,7 @@ class OrderEntity {
       coinReward: coinReward ?? this.coinReward,
       giftDescription: giftDescription ?? this.giftDescription,
       isUserPlaced: isUserPlaced ?? this.isUserPlaced,
+      cancellationAllowed: cancellationAllowed ?? this.cancellationAllowed,
     );
   }
 }

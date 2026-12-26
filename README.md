@@ -8,8 +8,56 @@ Thay đổi icon/splash cần build và cài lại app, không cập nhật qua 
 
 Tiến độ và các việc cần làm được theo dõi trong [FRONTEND_ROADMAP.md](FRONTEND_ROADMAP.md).
 Phạm vi API và dữ liệu còn mô phỏng được đối chiếu trong [FRONTEND_API_STATUS.md](FRONTEND_API_STATUS.md).
-Kết quả kiểm thử app ↔ admin, các chức năng quản trị mới và bước triển khai còn
-chờ duyệt nằm trong [báo cáo nghiệm thu](ACCEPTANCE_REPORT.md).
+Kết quả kiểm thử app ↔ admin và các chức năng quản trị mới nằm trong
+[báo cáo nghiệm thu](ACCEPTANCE_REPORT.md). Backend chính đã nâng cấp; kết quả
+kiểm tra và thiết lập OWNER đã hoàn tất ở [báo cáo triển khai](DEPLOYMENT_REPORT.md).
+
+## Dev, staging, production
+
+API/ảnh dùng chung cấu hình môi trường; Android có flavor và khóa release riêng.
+Chạy dev: `flutter run --flavor dev --dart-define-from-file=config/dev.json`.
+URL HTTPS staging/production và upload keystore cần cung cấp khi triển khai.
+Xem [template, hướng dẫn ký và build](docs/environments.md).
+
+## Kiểm thử native Android an toàn
+
+Chạy qua runner có kiểm tra package và bảo toàn dữ liệu app thường:
+
+```powershell
+pwsh -File tools/run-android-integration.ps1 -Device emulator-5554
+```
+
+Mặc định chỉ kiểm thử prefs/secure storage của app QA, không gọi backend.
+Không chạy trực tiếp `flutter test integration_test/...` trên emulator có
+app thường: Flutter3.44 có thể giữ ID từ APK cũ khi cleanup. Unit/widget tests
+`flutter test` vẫn dùng như trước. [Hướng dẫn runner và fixture](tools/native_runner/README.md).
+
+## Emulator mở app nhưng chỉ hiện hình nền Android
+
+Đã gặp trên Pixel_6_API_35: Activity và Dart vẫn chạy, cây widget đã có onboarding
+nhưng emulator không hiển thị surface của app. Reboot thiết bị ảo đã khôi phục
+giao diện, dùng lại renderer mặc định. Trường hợp này không cần xóa dữ liệu app,
+cài lại APK hoặc sửa cấu hình API.
+
+Kiểm tra thiết bị bằng `adb devices`, rồi thay serial trong ví dụ nếu khác:
+
+```powershell
+adb -s emulator-5554 reboot
+adb -s emulator-5554 wait-for-device
+adb -s emulator-5554 shell getprop sys.boot_completed
+```
+
+Chờ lệnh cuối trả `1` và Android hoàn tất khởi động, sau đó mở NÉORA hoặc chạy:
+
+```powershell
+adb -s emulator-5554 shell am start -W -n com.ecommerce.app.ecommerce_fe/.MainActivity
+```
+
+Nếu không có `adb` trong PATH, dùng `platform-tools\adb.exe` trong Android SDK
+được khai báo ở `android/local.properties`. Nếu vẫn lỗi sau reboot, dùng **Cold
+Boot Now** trong Device Manager và kiểm tra log mới; không dùng **Wipe Data** để
+thử vì thao tác đó xóa dữ liệu thiết bị. Với lỗi crash/Dart exception, cần sửa
+theo stack trace thay vì mặc định xem mọi màn trắng là lỗi emulator.
 
 ## Chức năng
 

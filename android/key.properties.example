@@ -1,0 +1,6 @@
+# Copy to android/key.properties (Git ignored), or inject ANDROID_* variables.
+# Paths are relative to this properties file; forward slashes also work on Windows.
+storeFile=../private-keys/neora-upload-keystore.jks
+storePassword=REPLACE_LOCALLY_DO_NOT_COMMIT
+keyAlias=neora-upload
+keyPassword=REPLACE_LOCALLY_DO_NOT_COMMIT

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import '../config/app_environment.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -12,7 +13,7 @@ abstract interface class SessionStorage {
 
 class SecureSessionStorage implements SessionStorage {
   const SecureSessionStorage();
-  static const _key = 'neora_refresh_token';
+  static String get _key => AppConfiguration.current.refreshStorageKey;
   static const _storage = FlutterSecureStorage();
   @override
   Future<String?> readRefresh() => _storage.read(key: _key);
@@ -43,12 +44,7 @@ class ApiClient {
     this.requestTimeout = const Duration(seconds: 20),
   }) : _client = client ?? http.Client(),
        _storage = storage ?? const SecureSessionStorage(),
-       baseUrl =
-           baseUrl ??
-           const String.fromEnvironment(
-             'API_BASE_URL',
-             defaultValue: 'http://10.0.2.2:8080/api/v1',
-           );
+       baseUrl = baseUrl ?? AppConfiguration.current.apiBaseUrl;
 
   final http.Client _client;
   final SessionStorage _storage;

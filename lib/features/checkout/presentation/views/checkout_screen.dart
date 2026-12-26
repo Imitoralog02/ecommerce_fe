@@ -67,6 +67,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _processPayment() async {
+    if (ref.read(checkoutViewModelProvider).isProcessing) return;
     final strings = AppLocalizations.of(context);
     final notifier = ref.read(checkoutViewModelProvider.notifier);
     final order = await notifier.placeOrder();

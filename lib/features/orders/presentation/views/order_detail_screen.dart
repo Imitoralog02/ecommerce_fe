@@ -854,8 +854,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     return BottomActionPanel(
       child: Row(
         children: [
-          // If Pending Confirmation: Cancel button
-          if (status == OrderStatus.pendingConfirmation) ...[
+          // Follow the backend lifecycle/stock cancellation policy.
+          if (_currentOrder.canCancel) ...[
             Expanded(
               child: OutlinedButton(
                 onPressed: _handleCancelOrder,

@@ -1,3 +1,5 @@
+// Android native tests: use tools/run-android-integration.ps1 -Target <this file>.
+// Never use plain flutter test integration_test on an emulator with user app data.
 import 'dart:convert';
 
 import 'package:ecommerce_fe/main.dart' as app;

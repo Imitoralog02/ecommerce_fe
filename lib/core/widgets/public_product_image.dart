@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
+import '../config/app_environment.dart';
 
 String publicCatalogImageUrl(String reference, {String? baseUrl}) {
-  final base =
-      baseUrl ??
-      const String.fromEnvironment(
-        'API_BASE_URL',
-        defaultValue: 'http://10.0.2.2:8080/api/v1',
-      );
+  final base = baseUrl ?? AppConfiguration.current.apiBaseUrl;
   if (reference.startsWith('/api/v1/catalog-images/')) {
     return Uri.parse(base).resolve(reference).toString();
   }

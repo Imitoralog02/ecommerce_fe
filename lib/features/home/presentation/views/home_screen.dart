@@ -264,6 +264,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
 
+            if (homeState.errorMessage != null &&
+                homeState.allProducts.isNotEmpty)
+              SliverToBoxAdapter(
+                child: MaterialBanner(
+                  content: Text(
+                    'Đang hiển thị dữ liệu lần tải trước. ${homeState.errorMessage}',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => ref
+                          .read(homeViewModelProvider.notifier)
+                          .loadHomeData(),
+                      child: const Text('Thử lại'),
+                    ),
+                  ],
+                ),
+              ),
+
             // 2. Quick Category Strip: Nữ ↗ | Nam ↗ | Phụ kiện ↗
             SliverToBoxAdapter(
               child: Padding(

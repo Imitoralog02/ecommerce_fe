@@ -202,6 +202,9 @@ OrderEntity orderFromApi(dynamic value, {AddressEntity? address}) {
       _ => ShippingType.standard,
     },
     isUserPlaced: true,
+    cancellationAllowed:
+        const ['PENDING', 'CONFIRMED'].contains(status) &&
+        const ['PENDING', 'RESERVED'].contains(data['inventoryState']),
   );
 }
 

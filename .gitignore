@@ -65,3 +65,10 @@ coverage/
 *.apk
 *.aab
 *.ipa
+
+# Environment-specific deployment URL overrides and release signing material
+/config/staging.json
+/config/production.json
+/private-keys/
+**/*.p12
+**/*.pfx

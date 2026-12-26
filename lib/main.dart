@@ -23,7 +23,6 @@ import 'features/settings/data/repositories/shared_preferences_settings_reposito
 import 'features/settings/di/settings_providers.dart';
 import 'features/address/di/address_providers.dart';
 import 'features/cart/di/cart_providers.dart';
-import 'features/home/data/repositories/mock_product_repository.dart';
 import 'features/home/di/home_providers.dart';
 import 'features/auth/di/auth_providers.dart';
 import 'features/auth/presentation/viewmodels/auth_viewmodel.dart'
@@ -34,7 +33,7 @@ import 'features/wishlist/di/wishlist_providers.dart';
 import 'features/wallet/data/repositories/shared_preferences_wallet_repository.dart';
 import 'features/wallet/di/wallet_providers.dart';
 import 'data/local/demo_preferences_store.dart';
-import 'features/history/data/repositories/mock_recently_viewed_repository.dart';
+import 'features/history/data/repositories/shared_preferences_recently_viewed_repository.dart';
 import 'features/history/di/history_providers.dart';
 import 'features/notifications/di/notification_providers.dart';
 import 'features/payment_methods/data/repositories/mock_payment_methods_repository.dart';
@@ -102,9 +101,9 @@ Future<void> main() async {
           SharedPreferencesWalletRepository(preferences),
         ),
         recentlyViewedRepositoryProvider.overrideWithValue(
-          MockRecentlyViewedRepository(
-            MockProductRepository.mockCatalog,
-            demoStore,
+          SharedPreferencesRecentlyViewedRepository(
+            preferences,
+            remoteProducts,
           ),
         ),
         notificationRepositoryProvider.overrideWithValue(

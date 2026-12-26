@@ -82,12 +82,14 @@ class RemoteProductRepository
   @override
   Future<List<ProductEntity>> getFeaturedProducts() async {
     return asList(
-      await api.get('/products/featured', query: {'size': '8'}),
+      await api.get('/products/featured', query: {'size': '8'}, auth: false),
     ).map(productFromApi).toList();
   }
 
   Future<List<RemoteFlashSaleCampaign>> getActiveFlashSales() async {
-    return asList(await api.get('/flash-sales/active')).map((entry) {
+    return asList(await api.get('/flash-sales/active', auth: false)).map((
+      entry,
+    ) {
       final data = asMap(entry);
       return RemoteFlashSaleCampaign(
         id: data['id'] as String,
@@ -109,7 +111,7 @@ class RemoteProductRepository
 
   @override
   Future<List<CatalogCategory>> getCategories() async =>
-      asList(await api.get('/categories')).map((entry) {
+      asList(await api.get('/categories', auth: false)).map((entry) {
         final data = asMap(entry);
         return CatalogCategory(
           name: data['name'] as String,
@@ -129,7 +131,7 @@ class RemoteProductRepository
         query['category'] = category!.trim();
       }
       if (keyword.trim().isNotEmpty) query['keyword'] = keyword.trim();
-      final data = asMap(await api.get('/products', query: query));
+      final data = asMap(await api.get('/products', query: query, auth: false));
       products.addAll(asList(data['content']).map(productFromApi));
       final totalPages = data['totalPages'] as int? ?? 0;
       page++;
@@ -143,7 +145,7 @@ class RemoteProductRepository
   Future<ProductEntity?> getProductById(String id) async {
     try {
       return productFromApi(
-        await api.get('/products/${Uri.encodeComponent(id)}'),
+        await api.get('/products/${Uri.encodeComponent(id)}', auth: false),
       );
     } on ApiException catch (error) {
       if (error.status == 404) return null;

@@ -6,6 +6,28 @@ kiểm tra phần đã nối trong mã, không phải đợt kiểm thử lại 
 Giao diện và luồng mua hàng COD đã có ở mức MVP. Toàn bộ tính năng của một app
 thương mại đầy đủ vẫn chưa hoàn thiện; còn những phần mock/local bên dưới.
 
+## Cập nhật checkout native sau P1
+
+Luồng checkout QA và hủy trên Android đã đạt sau hai sửa lỗi: chặn thông báo
+thất bại giả khi đặt liên tiếp và hiện hủy CONFIRMED theo trạng thái backend.
+430 Flutter tests/analyze/build đạt; tổng429.000, chỉ một đơn, giữ giỏ chưa mua,
+COD VOID và trả tồn đã kiểm chứng. Backend records cũ nguyên vẹn. Flutter
+runner đã gỡ nhầm app thường khi cleanup; đã cài APK mới, cần đăng nhập lại và
+local preferences/history cũ không phục hồi được. Xem MAIN_ACCEPTANCE_REPORT.md
+và backend docs/post-p1-checkout.md. Các số test/thiết bị phía dưới là lịch sử.
+
+## Cập nhật P1 ngày 25/12/2026
+
+Năm mục P1 đã sửa và triển khai local: reset thu hồi access/refresh cũ, đăng ký
+nguyên tử, Home công khai không chờ phiên và không thay bằng hàng mẫu, lịch sử
+lưu snapshot thật trên thiết bị, báo cáo mặc định loại tài khoản QA chuyên biệt.
+Flutter426 tests/analyze/debug APK đạt; Admin105 tests/TS/lint/build đạt;
+Auth36+Order65+Customer62=163 tests không skip. Đây là số suite đã chạy cho P1,
+không phải tổng số mọi module backend. App thường đã cập nhật giữ dữ liệu trên
+emulator API35 và Home hiển thị; chưa chạy lại full native checkout sau P1.
+Bốn nhóm admin trước đó đã nghiệm thu; xem PROJECT_CONTEXT.md và backend
+docs/p1-fixes.md. Các đoạn kiểm chứng cũ bên dưới là lịch sử theo từng đợt.
+
 ## Đã nối API trong bản app chạy từ main.dart
 
 | Chức năng | Phạm vi |
@@ -53,6 +75,9 @@ repository của luồng COD bằng Remote repositories.
 | Gợi ý tìm kiếm | Từ khóa xu hướng vẫn là mẫu, chưa có API gợi ý. Lịch sử tìm kiếm lưu trên máy. Tìm chữ/danh mục đã gọi API thật; backend tìm trong tên và thương hiệu. |
 
 Lịch sử tìm kiếm, sản phẩm đã xem, ngôn ngữ và onboarding lưu trên thiết bị.
+Sản phẩm đã xem lưu tối đa50 snapshot thật, không seed; khởi động kiểm tra lại
+catalog, gỡ hàng ẩn/xóa; mất mạng giữ snapshot có báo lỗi. Clear không bị
+response muộn phục hồi; không đồng bộ nhiều thiết bị/tài khoản qua server.
 Các mục này có thể giữ local cho MVP; cần API nếu muốn đồng bộ nhiều thiết bị.
 Màn offline có mô phỏng, chưa là hệ thống theo dõi kết nối mạng thật.
 
@@ -69,7 +94,8 @@ giao diện quản trị riêng, không đưa thao tác quản trị vào app mu
 - Catalog gốc trên backend vẫn có dữ liệu demo/seed và ảnh assets, gồm ảnh minh
   họa AI. Trang quản trị đã có upload công khai, gallery và thay ảnh thật; không
   tự thay toàn bộ ảnh seed hay sử dụng ảnh riêng tư của người mua làm catalog.
-  Trang chủ khách có nhánh dùng catalog mẫu khi API lỗi. Cửa hàng ở chế độ API
+  Trang chủ dùng API công khai không Bearer, không chờ refresh phiên; lỗi
+  hiện retry hoặc giữ dữ liệu thật của lần tải thành công trước đó. Cửa hàng ở chế độ API
   hiển thị lỗi/thử lại khi tìm kiếm lỗi, không thay kết quả bằng catalog mẫu.
 - Một số tính năng chưa hỗ trợ đã bị ẩn/khóa khi dùng API; vẫn cần chốt phạm vi
   demo/local và nội dung tĩnh trước phát hành.
@@ -108,12 +134,13 @@ Trang quản trị ecommerce_admin đã nối đổi trả, ảnh riêng tư, CO
 sản phẩm/biến thể/kho, sửa/lưu trữ ưu đãi, danh mục độc lập, upload/gallery ảnh,
 khách hàng đăng ký, nhân viên/quyền/thu hồi phiên, banner/cấu hình, kiểm duyệt/trả
 lời đánh giá, ticket và gửi thông báo trong app. Có báo cáo server theo biên nhận
-COD hợp lệ và khoản hoàn đã ghi nhận. 55 test React/API/workflow, TypeScript,
-lint/build đạt; backend có 205 kiểm thử đạt, không bỏ qua. Chi tiết ở
+COD hợp lệ và khoản hoàn đã ghi nhận. Đợt P1 mới nhất có105 test React/API/workflow, TypeScript,
+lint/build đạt; Auth/Order/Customer có163 kiểm thử đạt, không bỏ qua. Chi tiết ở
 ecommerce_admin/docs/api-coverage.md và ecommerce_be/docs/admin-platform-api.md.
 Không đổi hồ sơ, đơn, tồn kho hoặc gửi thông báo cho khách thật để kiểm thử.
 
-Ưu tiên tiếp: kiểm thử chấp nhận bằng dữ liệu riêng với ADMIN, chốt chính sách
-vận hành/retention, tạo đơn thủ công có reservation nhất quán, rồi giao vận,
-thanh toán điện tử/loyalty và chat thời gian thực theo phạm vi sản phẩm. Người
-dùng đã chọn thông báo trong app trước; FCM/APNs và hẹn giờ gửi còn để sau.
+Ưu tiên tiếp: cấu hình release/HTTPS/khóa ký, SMTP thật, vận hành/backup/CI
+và kiểm thử thiết bị theo backend docs/prioritized-roadmap.md. Bốn nhóm admin
+và tạo COD thủ công có reservation đã có bằng chứng nghiệm thu. Người dùng
+chọn COD, giao vận thủ công và inbox; thanh toán online/carrier/push/loyalty
+chỉ mở rộng khi chốt thêm phạm vi sản phẩm.

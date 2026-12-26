@@ -43,28 +43,32 @@ void main() {
     );
   });
 
-  test('guest sees bundled products when the catalog API is offline', () async {
-    final api = _offlineApi();
-    final container = ProviderContainer(
-      overrides: [
-        productRepositoryProvider.overrideWithValue(
-          RemoteProductRepository(api),
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
+  test(
+    'guest sees a retryable error instead of bundled products when offline',
+    () async {
+      final api = _offlineApi();
+      final container = ProviderContainer(
+        overrides: [
+          productRepositoryProvider.overrideWithValue(
+            RemoteProductRepository(api),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    final initial = container.read(homeViewModelProvider);
-    expect(initial.isLoading, isFalse);
-    expect(initial.usingSampleCatalog, isTrue);
-    expect(initial.allProducts, isNotEmpty);
+      final initial = container.read(homeViewModelProvider);
+      expect(initial.isLoading, isTrue);
+      expect(initial.usingSampleCatalog, isFalse);
+      expect(initial.allProducts, isEmpty);
 
-    await container.read(homeViewModelProvider.notifier).loadHomeData();
-    final state = container.read(homeViewModelProvider);
-    expect(state.usingSampleCatalog, isTrue);
-    expect(state.errorMessage, isNull);
-    expect(state.allProducts, MockProductRepository.mockCatalog);
-  });
+      await Future<void>.delayed(Duration.zero);
+      await container.read(homeViewModelProvider.notifier).loadHomeData();
+      final state = container.read(homeViewModelProvider);
+      expect(state.usingSampleCatalog, isFalse);
+      expect(state.errorMessage, isNotNull);
+      expect(state.allProducts, isEmpty);
+    },
+  );
 
   test('guest cannot add a product before signing in', () async {
     final api = _offlineApi();
