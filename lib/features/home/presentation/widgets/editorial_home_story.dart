@@ -28,12 +28,14 @@ class EditorialHomeStory extends StatefulWidget {
   final VoidCallback? onDiscover;
   final VoidCallback onLookbook;
   final ValueChanged<String>? onOccasionTap;
+  final Widget? shoppingSection;
 
   const EditorialHomeStory({
     super.key,
     this.onDiscover,
     required this.onLookbook,
     this.onOccasionTap,
+    this.shoppingSection,
   });
 
   @override
@@ -43,7 +45,7 @@ class EditorialHomeStory extends StatefulWidget {
 class _EditorialHomeStoryState extends State<EditorialHomeStory> {
   static const List<_HeroSlideData> _slides = [
     _HeroSlideData(
-      badge: 'BỘ SƯU TẬP THÁNG 10',
+      badge: 'THE EVERYDAY EDIT',
       title: 'Ít hơn,\nđúng chất bạn.',
       subtitle: 'Những món cơ bản. Vô vàn cách mặc.',
       cta: 'Khám phá bộ sưu tập  →',
@@ -138,204 +140,222 @@ class _EditorialHomeStoryState extends State<EditorialHomeStory> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Full-Bleed Animated Editorial Hero Banner Carousel (matching Figma)
-        AspectRatio(
-          aspectRatio: 0.88,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              PageView.builder(
-                controller: _pageController,
-                itemCount: _slides.length,
-                onPageChanged: (index) {
-                  setState(() => _currentSlide = index);
-                },
-                itemBuilder: (context, index) {
-                  final slide = _slides[index];
-                  return GestureDetector(
-                    onTap: slide.openLookbook
-                        ? widget.onLookbook
-                        : widget.onDiscover,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // Subtle Ken-Burns / scale animation on active slide
-                        TweenAnimationBuilder<double>(
-                          key: ValueKey('banner_zoom_${index}_$_currentSlide'),
-                          tween: Tween<double>(
-                            begin: index == _currentSlide ? 1.04 : 1.0,
-                            end: 1.0,
-                          ),
-                          duration: const Duration(milliseconds: 900),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, scale, child) {
-                            return Transform.scale(scale: scale, child: child);
-                          },
-                          child: PublicProductImage(
-                            slide.image,
-                            fit: BoxFit.cover,
-                            alignment: slide.alignment,
-                          ),
-                        ),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              stops: [0.0, 0.35, 1.0],
-                              colors: [
-                                Color(0x26000000),
-                                Colors.transparent,
-                                Color(0xD91A1D17),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // Top-left Collection Badge
-                        Positioned(
-                          top: 16,
-                          left: 20,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.background.withValues(
-                                alpha: 0.94,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: SizedBox(
+              height:
+                  (MediaQuery.sizeOf(context).width * 0.87).clamp(
+                    300.0,
+                    430.0,
+                  ) +
+                  (MediaQuery.textScalerOf(context).scale(30) - 30),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PageView.builder(
+                    controller: _pageController,
+                    itemCount: _slides.length,
+                    onPageChanged: (index) {
+                      setState(() => _currentSlide = index);
+                    },
+                    itemBuilder: (context, index) {
+                      final slide = _slides[index];
+                      return GestureDetector(
+                        onTap: slide.openLookbook
+                            ? widget.onLookbook
+                            : widget.onDiscover,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Subtle Ken-Burns / scale animation on active slide
+                            TweenAnimationBuilder<double>(
+                              key: ValueKey(
+                                'banner_zoom_${index}_$_currentSlide',
                               ),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              slide.badge,
-                              style: const TextStyle(
-                                fontFamily: AppTypography.sansFont,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                                color: AppColors.textPrimary,
+                              tween: Tween<double>(
+                                begin: index == _currentSlide ? 1.04 : 1.0,
+                                end: 1.0,
+                              ),
+                              duration: const Duration(milliseconds: 900),
+                              curve: Curves.easeOutCubic,
+                              builder: (context, scale, child) {
+                                return Transform.scale(
+                                  scale: scale,
+                                  child: child,
+                                );
+                              },
+                              child: PublicProductImage(
+                                slide.image,
+                                fit: BoxFit.cover,
+                                alignment: slide.alignment,
                               ),
                             ),
-                          ),
-                        ),
-                        // Bottom-left Editorial Text & CTA
-                        Positioned(
-                          left: 20,
-                          right: 20,
-                          bottom: 36,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 350),
-                            child: Align(
-                              key: ValueKey('slide_copy_$index'),
-                              alignment: Alignment.centerLeft,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    slide.title,
-                                    style: AppTypography.editorialHeadline
-                                        .copyWith(
-                                          color: Colors.white,
-                                          fontSize: 30,
-                                          height: 1.16,
+                            const DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  stops: [0.0, 0.35, 1.0],
+                                  colors: [
+                                    Color(0x26000000),
+                                    Colors.transparent,
+                                    Color(0xD91A1D17),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            // Top-left Collection Badge
+                            Positioned(
+                              top: 16,
+                              left: 20,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.background.withValues(
+                                    alpha: 0.94,
+                                  ),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  slide.badge,
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.sansFont,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.0,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // Bottom-left Editorial Text & CTA
+                            Positioned(
+                              left: 20,
+                              right: 20,
+                              bottom: 36,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 350),
+                                child: Align(
+                                  key: ValueKey('slide_copy_$index'),
+                                  alignment: Alignment.centerLeft,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        slide.title,
+                                        style: AppTypography.editorialHeadline
+                                            .copyWith(
+                                              color: Colors.white,
+                                              fontSize: 30,
+                                              height: 1.16,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        slide.subtitle,
+                                        style: const TextStyle(
+                                          fontFamily: AppTypography.sansFont,
+                                          color: Color(0xFFEAE8E1),
+                                          fontSize: 12.5,
+                                          height: 1.4,
                                         ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        slide.cta,
+                                        style: const TextStyle(
+                                          fontFamily: AppTypography.sansFont,
+                                          color: Colors.white,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: Colors.white,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    slide.subtitle,
-                                    style: const TextStyle(
-                                      fontFamily: AppTypography.sansFont,
-                                      color: Color(0xFFEAE8E1),
-                                      fontSize: 12.5,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    slide.cta,
-                                    style: const TextStyle(
-                                      fontFamily: AppTypography.sansFont,
-                                      color: Colors.white,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: Colors.white,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+
+                  // Top-right Slide Counter + Prev/Next Controls
+                  Positioned(
+                    top: 14,
+                    right: 16,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildCarouselArrow(
+                          icon: Icons.chevron_left_rounded,
+                          onTap: () => _goToSlide(_currentSlide - 1),
+                        ),
+                        const SizedBox(width: 6),
+                        _buildCarouselArrow(
+                          icon: Icons.chevron_right_rounded,
+                          onTap: () => _goToSlide(_currentSlide + 1),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Bottom Progress Dots & Slide Indicator
+                  Positioned(
+                    left: 20,
+                    right: 20,
+                    bottom: 14,
+                    child: Row(
+                      children: [
+                        ...List.generate(
+                          _slides.length,
+                          (index) => GestureDetector(
+                            onTap: () => _goToSlide(index),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeOutCubic,
+                              width: index == _currentSlide ? 24 : 8,
+                              height: 3,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
+                                color: index == _currentSlide
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.4),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '0${_currentSlide + 1} / 0${_slides.length}',
+                          style: const TextStyle(
+                            fontFamily: AppTypography.sansFont,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.8,
+                            color: Color(0xFFEAE8E1),
                           ),
                         ),
                       ],
                     ),
-                  );
-                },
+                  ),
+                ],
               ),
-
-              // Top-right Slide Counter + Prev/Next Controls
-              Positioned(
-                top: 14,
-                right: 16,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildCarouselArrow(
-                      icon: Icons.chevron_left_rounded,
-                      onTap: () => _goToSlide(_currentSlide - 1),
-                    ),
-                    const SizedBox(width: 6),
-                    _buildCarouselArrow(
-                      icon: Icons.chevron_right_rounded,
-                      onTap: () => _goToSlide(_currentSlide + 1),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Bottom Progress Dots & Slide Indicator
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: 14,
-                child: Row(
-                  children: [
-                    ...List.generate(
-                      _slides.length,
-                      (index) => GestureDetector(
-                        onTap: () => _goToSlide(index),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutCubic,
-                          width: index == _currentSlide ? 24 : 8,
-                          height: 3,
-                          margin: const EdgeInsets.only(right: 6),
-                          decoration: BoxDecoration(
-                            color: index == _currentSlide
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '0${_currentSlide + 1} / 0${_slides.length}',
-                      style: const TextStyle(
-                        fontFamily: AppTypography.sansFont,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
-                        color: Color(0xFFEAE8E1),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
+        if (widget.shoppingSection != null) widget.shoppingSection!,
 
         // Below-banner content with horizontal padding
         Padding(

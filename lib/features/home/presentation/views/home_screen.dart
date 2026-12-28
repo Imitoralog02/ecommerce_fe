@@ -12,13 +12,17 @@ import '../../../cart/presentation/viewmodels/cart_viewmodel.dart';
 import '../../../product_detail/presentation/views/product_detail_screen.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../di/featured_products_provider.dart';
+import '../../di/storefront_providers.dart';
 import '../viewmodels/home_viewmodel.dart';
 import '../widgets/editorial_home_story.dart';
 import '../widgets/home_closing_section.dart';
+import '../widgets/home_discovery_section.dart';
 import '../widgets/neora_essentials_section.dart';
 import '../../../notifications/presentation/views/notifications_screen.dart';
 import '../../../shop/presentation/views/lookbook_screen.dart';
 import '../../../wallet/presentation/views/voucher_wallet_screen.dart';
+import '../../../shop/presentation/views/shop_screen.dart';
+import '../../../search/presentation/viewmodels/search_filter_viewmodel.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final VoidCallback onOpenCart;
@@ -81,6 +85,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _openLookbook() {
     _openLookbookForOccasion('Đi làm');
+  }
+
+  void _openProduct(ProductEntity product) {
+    Navigator.push(
+      context,
+      AppRouter.page(builder: (_) => ProductDetailScreen(product: product)),
+    );
+  }
+
+  void _openCategory(String category) {
+    ref.read(searchFilterViewModelProvider.notifier).setCategory(category);
+    Navigator.push(context, AppRouter.page(builder: (_) => const ShopScreen()));
   }
 
   void _openLookbookForOccasion(String occasion) {
@@ -149,255 +165,265 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // 1. NÉORA Top Header: NÉORA | MẶC ĐẸP MỖI NGÀY | Search | Cart | Notifications
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 14, 6),
-                child: Row(
-                  children: [
-                    Text(
-                      'NÉORA',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textScaler: MediaQuery.textScalerOf(
-                        context,
-                      ).clamp(maxScaleFactor: 1.3),
-                      style: AppTypography.brandLogo,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'MẶC ĐẸP MỖI NGÀY',
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(featuredProductsProvider);
+            ref.invalidate(storefrontBannersProvider);
+            await ref.read(homeViewModelProvider.notifier).loadHomeData();
+          },
+          child: CustomScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Brand masthead and account actions.
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 14, 6),
+                  child: Row(
+                    children: [
+                      Text(
+                        'NÉORA',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.4,
-                          color: AppColors.textMuted,
-                        ),
+                        textScaler: MediaQuery.textScalerOf(
+                          context,
+                        ).clamp(maxScaleFactor: 1.3),
+                        style: AppTypography.brandLogo,
                       ),
-                    ),
-                    IconButton(
-                      tooltip: strings.discoverTab,
-                      onPressed: widget.onOpenSearch,
-                      icon: const Icon(
-                        Icons.search_rounded,
-                        size: 21,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        IconButton(
-                          tooltip: strings.cartTab,
-                          onPressed: widget.onOpenCart,
-                          icon: const Icon(
-                            Icons.shopping_bag_outlined,
-                            size: 21,
-                            color: AppColors.textPrimary,
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'MẶC ĐẸP MỖI NGÀY',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.4,
+                            color: AppColors.textMuted,
                           ),
                         ),
-                        if (cartCount > 0)
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 1,
-                              ),
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              constraints: const BoxConstraints(
-                                minWidth: 15,
-                                minHeight: 15,
-                              ),
-                              child: Center(
-                                child: Text(
-                                  '$cartCount',
-                                  style: const TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                      ),
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          IconButton(
+                            tooltip: strings.cartTab,
+                            onPressed: widget.onOpenCart,
+                            icon: const Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 21,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          if (cartCount > 0)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 1,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minWidth: 15,
+                                  minHeight: 15,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    '$cartCount',
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                    IconButton(
-                      tooltip: strings.notificationsTab,
-                      onPressed: () {
-                        if (!requireLogin(context, ref)) return;
-                        Navigator.push(
-                          context,
-                          AppRouter.page(
-                            builder: (_) => const NotificationsScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.notifications_none_rounded,
-                        size: 21,
-                        color: AppColors.textPrimary,
+                        ],
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            if (homeState.usingSampleCatalog)
-              SliverToBoxAdapter(
-                child: SampleCatalogNotice(
-                  onRetry: () =>
-                      ref.read(homeViewModelProvider.notifier).loadHomeData(),
-                ),
-              ),
-
-            if (homeState.errorMessage != null &&
-                homeState.allProducts.isNotEmpty)
-              SliverToBoxAdapter(
-                child: MaterialBanner(
-                  content: Text(
-                    'Đang hiển thị dữ liệu lần tải trước. ${homeState.errorMessage}',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => ref
-                          .read(homeViewModelProvider.notifier)
-                          .loadHomeData(),
-                      child: const Text('Thử lại'),
-                    ),
-                  ],
-                ),
-              ),
-
-            // 2. Quick Category Strip: Nữ ↗ | Nam ↗ | Phụ kiện ↗
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                child: Wrap(
-                  spacing: 20,
-                  runSpacing: 8,
-                  children: [
-                    _buildQuickLink('Nữ ↗', 1),
-                    _buildQuickLink('Nam ↗', 2),
-                    _buildQuickLink('Phụ kiện ↗', 3),
-                  ],
-                ),
-              ),
-            ),
-
-            const SliverToBoxAdapter(child: RemoteStorefrontBanners()),
-
-            // 3. Editorial Hero + Stylist Occasion Picker + Everyday Living
-            SliverToBoxAdapter(
-              child: EditorialHomeStory(
-                onDiscover: widget.onOpenSearch,
-                onLookbook: _openLookbook,
-                onOccasionTap: _openLookbookForOccasion,
-              ),
-            ),
-
-            // 4. "Món cơ bản mỗi ngày" editorial essentials section
-            if (featured?.hasError == true)
-              SliverToBoxAdapter(
-                child: TextButton.icon(
-                  onPressed: () => ref.invalidate(featuredProductsProvider),
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text(
-                    'Không tải được sản phẩm nổi bật. Thử lại',
-                    style: TextStyle(fontSize: 12),
+                      IconButton(
+                        tooltip: strings.notificationsTab,
+                        onPressed: () {
+                          if (!requireLogin(context, ref)) return;
+                          Navigator.push(
+                            context,
+                            AppRouter.page(
+                              builder: (_) => const NotificationsScreen(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 21,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            SliverToBoxAdapter(
-              child: NeoraEssentialsSection(
-                products: filteredProducts,
-                selectedTab: _selectedFeedTab,
-                onTabSelected: (idx) {
-                  setState(() {
-                    _selectedFeedTab = idx;
-                  });
-                },
-                onSeeAll: widget.onOpenSearch,
-                onStyleTap: _openLookbook,
-                onProductTap: (product) {
-                  Navigator.push(
-                    context,
-                    AppRouter.page(
-                      builder: (_) => ProductDetailScreen(product: product),
-                    ),
-                  );
-                },
-                onQuickAdd: (product) async {
-                  if (!requireLogin(context, ref)) return;
-                  final added = await ref
-                      .read(cartViewModelProvider.notifier)
-                      .addToCartConfirmed(product);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        added
-                            ? strings.addedProductToCart(product.title)
-                            : ref.read(cartViewModelProvider).errorMessage ??
-                                  'Không thể thêm sản phẩm vào giỏ hàng.',
-                      ),
-                      backgroundColor: AppColors.primary,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
-                },
-              ),
-            ),
 
-            SliverToBoxAdapter(
-              child: HomeClosingSection(
-                onOpenWeekendLooks: () => _openLookbookForOccasion('Đi chơi'),
-                onOpenVouchers: () {
-                  if (!requireLogin(context, ref)) return;
-                  Navigator.push(
-                    context,
-                    AppRouter.page(builder: (_) => const VoucherWalletScreen()),
-                  );
-                },
-                onBackToTop: _scrollToTop,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+              if (homeState.usingSampleCatalog)
+                SliverToBoxAdapter(
+                  child: SampleCatalogNotice(
+                    onRetry: () =>
+                        ref.read(homeViewModelProvider.notifier).loadHomeData(),
+                  ),
+                ),
 
-  Widget _buildQuickLink(String label, int tabIndex) {
-    final isSelected = _selectedFeedTab == tabIndex;
-    return GestureDetector(
-      onTap: () {
-        setState(() => _selectedFeedTab = tabIndex);
-      },
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+              if (homeState.errorMessage != null &&
+                  homeState.allProducts.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: MaterialBanner(
+                    content: Text(
+                      'Đang hiển thị dữ liệu lần tải trước. ${homeState.errorMessage}',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => ref
+                            .read(homeViewModelProvider.notifier)
+                            .loadHomeData(),
+                        child: const Text('Thử lại'),
+                      ),
+                    ],
+                  ),
+                ),
+
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 16),
+                  child: Material(
+                    color: AppColors.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: AppColors.cardBorder),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: widget.onOpenSearch,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.search_rounded,
+                              color: AppColors.primary,
+                              size: 21,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Tìm món đồ hợp với bạn',
+                                style: AppTypography.body,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              color: AppColors.textMuted,
+                              size: 18,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SliverToBoxAdapter(child: RemoteStorefrontBanners()),
+
+              // 3. Editorial Hero + Stylist Occasion Picker + Everyday Living
+              SliverToBoxAdapter(
+                child: EditorialHomeStory(
+                  onDiscover: widget.onOpenSearch,
+                  onLookbook: _openLookbook,
+                  onOccasionTap: _openLookbookForOccasion,
+                  shoppingSection: HomeDiscoverySection(
+                    products: homeState.allProducts,
+                    onCategoryTap: _openCategory,
+                    onProductTap: _openProduct,
+                    onSeeAll: widget.onOpenSearch,
+                  ),
+                ),
+              ),
+
+              // 4. "Món cơ bản mỗi ngày" editorial essentials section
+              if (featured?.hasError == true)
+                SliverToBoxAdapter(
+                  child: TextButton.icon(
+                    onPressed: () => ref.invalidate(featuredProductsProvider),
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: const Text(
+                      'Không tải được sản phẩm nổi bật. Thử lại',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: NeoraEssentialsSection(
+                  products: filteredProducts,
+                  selectedTab: _selectedFeedTab,
+                  onTabSelected: (idx) {
+                    setState(() {
+                      _selectedFeedTab = idx;
+                    });
+                  },
+                  onSeeAll: widget.onOpenSearch,
+                  onStyleTap: _openLookbook,
+                  onProductTap: _openProduct,
+                  onQuickAdd: (product) async {
+                    if (!requireLogin(context, ref)) return;
+                    final added = await ref
+                        .read(cartViewModelProvider.notifier)
+                        .addToCartConfirmed(product);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          added
+                              ? strings.addedProductToCart(product.title)
+                              : ref.read(cartViewModelProvider).errorMessage ??
+                                    'Không thể thêm sản phẩm vào giỏ hàng.',
+                        ),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              SliverToBoxAdapter(
+                child: HomeClosingSection(
+                  onOpenWeekendLooks: () => _openLookbookForOccasion('Đi chơi'),
+                  onOpenVouchers: () {
+                    if (!requireLogin(context, ref)) return;
+                    Navigator.push(
+                      context,
+                      AppRouter.page(
+                        builder: (_) => const VoucherWalletScreen(),
+                      ),
+                    );
+                  },
+                  onBackToTop: _scrollToTop,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

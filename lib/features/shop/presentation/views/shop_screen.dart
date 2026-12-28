@@ -232,8 +232,8 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.studioGray,
-                  borderRadius: BorderRadius.circular(5),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: AppColors.cardBorder, width: 1),
                 ),
                 child: Row(
@@ -452,25 +452,29 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        final nextSort = filterState.sortBy == 'priceAsc'
-                            ? 'priceDesc'
-                            : filterState.sortBy == 'priceDesc'
-                            ? 'popular'
-                            : 'priceAsc';
-                        filterNotifier.setSortBy(nextSort);
-                      },
-                      child: Text(
-                        filterState.sortBy == 'priceAsc'
-                            ? 'Giá thấp → cao ⌄'
-                            : filterState.sortBy == 'priceDesc'
-                            ? 'Giá cao → thấp ⌄'
-                            : 'Gợi ý cho bạn ⌄',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                    Flexible(
+                      child: GestureDetector(
+                        onTap: () {
+                          final nextSort = filterState.sortBy == 'priceAsc'
+                              ? 'priceDesc'
+                              : filterState.sortBy == 'priceDesc'
+                              ? 'popular'
+                              : 'priceAsc';
+                          filterNotifier.setSortBy(nextSort);
+                        },
+                        child: Text(
+                          filterState.sortBy == 'priceAsc'
+                              ? 'Giá thấp → cao ⌄'
+                              : filterState.sortBy == 'priceDesc'
+                              ? 'Giá cao → thấp ⌄'
+                              : 'Gợi ý cho bạn ⌄',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ),

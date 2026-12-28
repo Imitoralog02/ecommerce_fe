@@ -24,8 +24,15 @@ class FloatingLiquidGlassDock extends StatelessWidget {
     );
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider, width: 1)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x09000000),
+            blurRadius: 20,
+            offset: Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -46,6 +53,12 @@ class FloatingLiquidGlassDock extends StatelessWidget {
                 icon: Icons.storefront_outlined,
                 activeIcon: Icons.storefront_rounded,
                 label: strings?.discoverTab ?? 'Khám phá',
+              ),
+              _buildNavItem(
+                index: 5,
+                icon: Icons.smart_toy_outlined,
+                activeIcon: Icons.smart_toy_rounded,
+                label: 'Chatbot',
               ),
               _buildNavItem(
                 index: 2,
@@ -121,7 +134,7 @@ class FloatingLiquidGlassDock extends StatelessWidget {
                         height: 30,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.softPeach
+                              ? AppColors.primary
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(15),
                         ),
@@ -129,7 +142,7 @@ class FloatingLiquidGlassDock extends StatelessWidget {
                           isSelected ? activeIcon : icon,
                           size: 24,
                           color: isSelected
-                              ? AppColors.primary
+                              ? Colors.white
                               : AppColors.textSecondary,
                         ),
                       ),
@@ -190,7 +203,7 @@ class FloatingLiquidGlassDock extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 10,
                       fontWeight: isSelected
                           ? FontWeight.w700
                           : FontWeight.w500,

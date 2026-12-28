@@ -224,9 +224,9 @@ void main() {
     notifier.toggleSaveVoucher(voucher.id);
 
     final persisted = container.read(walletRepositoryProvider).load();
-    expect(persisted.coinBalance, initial.coinBalance + 50);
+    expect(persisted.coinBalance, initial.coinBalance + 100);
     expect(persisted.checkedInToday, isTrue);
-    expect(persisted.transactions.first.coinDelta, 50);
+    expect(persisted.transactions.first.coinDelta, 100);
     expect(
       persisted.vouchers.firstWhere((item) => item.id == voucher.id).isSaved,
       !voucher.isSaved,

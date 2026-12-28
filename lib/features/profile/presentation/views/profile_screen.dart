@@ -23,6 +23,7 @@ import '../../../shop/presentation/views/lookbook_screen.dart';
 import '../../../support/presentation/views/help_center_screen.dart';
 import '../../../wishlist/presentation/viewmodels/wishlist_viewmodel.dart';
 import '../../../wishlist/presentation/views/wishlist_screen.dart';
+import '../widgets/profile_utilities_section.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -150,6 +151,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: 16),
 
               // 5. 2-Column Saved & Wishlist White Bento Cards
+              const ProfileUtilitiesSection(),
+              const SizedBox(height: 20),
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -421,6 +424,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 24),
 
+              const ProfileUtilitiesSection(),
+              const SizedBox(height: 24),
               const Text(
                 'TIỆN ÍCH KHÁM PHÁ',
                 style: TextStyle(
@@ -574,91 +579,99 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     required String contact,
     required VoidCallback onEditProfile,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        GestureDetector(
-          onTap: onEditProfile,
-          child: Container(
-            width: 60,
-            height: 60,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFEBE7DE),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                fontFamily: AppTypography.serifFont,
-                fontSize: 19,
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.4,
-                color: Color(0xFF4B5542),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          GestureDetector(
+            onTap: onEditProfile,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFFEBE7DE),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  fontFamily: AppTypography.serifFont,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.4,
+                  color: Color(0xFF4B5542),
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: AppTypography.sansFont,
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sansFont,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                contact,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: AppTypography.sansFont,
-                  fontSize: 12.5,
-                  color: AppColors.textSecondary,
+                const SizedBox(height: 3),
+                Text(
+                  contact,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.sansFont,
+                    fontSize: 12.5,
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 5),
-              GestureDetector(
-                onTap: onEditProfile,
-                behavior: HitTestBehavior.opaque,
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'Chỉnh sửa hồ sơ',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppTypography.sansFont,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
+                const SizedBox(height: 5),
+                GestureDetector(
+                  onTap: onEditProfile,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'Chỉnh sửa hồ sơ',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTypography.sansFont,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: 5),
-                    Icon(
-                      Icons.edit_outlined,
-                      size: 13.5,
-                      color: AppColors.textPrimary,
-                    ),
-                  ],
+                      SizedBox(width: 5),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 13.5,
+                        color: AppColors.textPrimary,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

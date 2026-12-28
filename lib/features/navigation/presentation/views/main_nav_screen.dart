@@ -12,6 +12,7 @@ import '../../../notifications/presentation/views/notifications_screen.dart';
 import '../../../notifications/presentation/viewmodels/notification_viewmodel.dart';
 import '../../../profile/presentation/views/profile_screen.dart';
 import '../../../shop/presentation/views/shop_screen.dart';
+import '../../../chatbot/presentation/chatbot_screen.dart';
 
 class MainNavScreen extends ConsumerStatefulWidget {
   final int initialIndex;
@@ -33,7 +34,7 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen> {
 
   void _selectTab(int index) {
     if (_currentIndex == index) return;
-    if (index >= 2 && !requireLogin(context, ref)) return;
+    if (index >= 2 && index != 5 && !requireLogin(context, ref)) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _currentIndex = index);
     if (index == 2) {
@@ -58,6 +59,10 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen> {
       const NotificationsScreen(showBackButton: false),
       CartScreen(onStartShopping: () => _selectTab(1)),
       const ProfileScreen(),
+      ChatbotScreen(
+        onOpenShop: () => _selectTab(1),
+        onOpenAccount: () => _selectTab(4),
+      ),
     ];
 
     return PopScope(
@@ -76,7 +81,16 @@ class _MainNavScreenState extends ConsumerState<MainNavScreen> {
                     .read(demoConnectivityModeProvider.notifier)
                     .setOffline(false),
               )
-            : IndexedStack(index: _currentIndex, children: screens),
+            : IndexedStack(
+                index: _currentIndex,
+                children: [
+                  for (var index = 0; index < screens.length; index++)
+                    HeroMode(
+                      enabled: index == _currentIndex,
+                      child: screens[index],
+                    ),
+                ],
+              ),
         bottomNavigationBar: isSimulatedOffline
             ? null
             : FloatingLiquidGlassDock(

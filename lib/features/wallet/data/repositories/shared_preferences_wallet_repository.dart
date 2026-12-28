@@ -13,9 +13,14 @@ class SharedPreferencesWalletRepository implements WalletRepository {
   SharedPreferencesWalletRepository(
     this._preferences, {
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    String? ownerId,
+  }) : _clock = clock ?? DateTime.now,
+       _storageKey = ownerId == null
+           ? _key
+           : '${_key}_user_${Uri.encodeComponent(ownerId)}';
 
   static const _key = 'demo_wallet_v1';
+  final String _storageKey;
   final SharedPreferences _preferences;
   final DateTime Function() _clock;
   WalletSnapshot? _snapshot;
@@ -24,7 +29,7 @@ class SharedPreferencesWalletRepository implements WalletRepository {
   WalletSnapshot load() => _snapshot ??= _load();
 
   WalletSnapshot _load() {
-    final raw = _preferences.getString(_key);
+    final raw = _preferences.getString(_storageKey);
     if (raw == null) {
       final seed = MockWalletRepository().load();
       save(seed);
@@ -57,6 +62,7 @@ class SharedPreferencesWalletRepository implements WalletRepository {
       final snapshot = WalletSnapshot(
         coinBalance: (data['coinBalance'] as num).toInt(),
         cashBalance: (data['cashBalance'] as num).toDouble(),
+        isActivated: data['isActivated'] as bool? ?? false,
         memberTier: data['memberTier'] as String,
         coinsToNextTier: (data['coinsToNextTier'] as num).toInt(),
         tierProgress: (data['tierProgress'] as num).toDouble(),
@@ -69,6 +75,7 @@ class SharedPreferencesWalletRepository implements WalletRepository {
             id: map['id'] as String,
             title: map['title'] as String,
             coinDelta: (map['coinDelta'] as num).toInt(),
+            cashDelta: (map['cashDelta'] as num?)?.toDouble() ?? 0,
             date: map['date'] as String,
             icon: map['icon'] as String,
           );
@@ -88,6 +95,7 @@ class SharedPreferencesWalletRepository implements WalletRepository {
       'version': 1,
       'coinBalance': snapshot.coinBalance,
       'cashBalance': snapshot.cashBalance,
+      'isActivated': snapshot.isActivated,
       'memberTier': snapshot.memberTier,
       'coinsToNextTier': snapshot.coinsToNextTier,
       'tierProgress': snapshot.tierProgress,
@@ -109,12 +117,13 @@ class SharedPreferencesWalletRepository implements WalletRepository {
               'id': item.id,
               'title': item.title,
               'coinDelta': item.coinDelta,
+              'cashDelta': item.cashDelta,
               'date': item.date,
               'icon': item.icon,
             },
           )
           .toList(),
     };
-    unawaited(_preferences.setString(_key, jsonEncode(data)));
+    unawaited(_preferences.setString(_storageKey, jsonEncode(data)));
   }
 }

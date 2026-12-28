@@ -15,15 +15,15 @@ class MockWalletRepository implements WalletRepository {
   void save(WalletSnapshot snapshot) => _snapshot = snapshot;
 
   static WalletSnapshot _initialSnapshot(DateTime now) => WalletSnapshot(
-    coinBalance: 2480,
-    cashBalance: 150000,
+    coinBalance: 0,
+    cashBalance: 0,
     memberTier: 'Thành viên Vàng',
     coinsToNextTier: 520,
     tierProgress: 0.72,
     checkedInToday: false,
     lastCheckInDay: null,
     vouchers: _initialVouchers(now),
-    transactions: _initialTransactions(),
+    transactions: const [],
   );
 
   static String _expiryInDays(DateTime now, int days) {
@@ -184,30 +184,6 @@ class MockWalletRepository implements WalletRepository {
       minOrderValue: 399000,
       maxDiscount: 70000,
       expiryDate: _expiryInDays(now, 30),
-    ),
-  ];
-
-  static List<WalletTransactionEntity> _initialTransactions() => const [
-    WalletTransactionEntity(
-      id: 'tx_1',
-      title: 'Tích xu đơn hàng #NEO-8821',
-      coinDelta: 120,
-      date: 'Hôm qua, 14:32',
-      icon: '🛍️',
-    ),
-    WalletTransactionEntity(
-      id: 'tx_2',
-      title: 'Đổi mã freeship 40.000₫',
-      coinDelta: -200,
-      date: '12/10/2026',
-      icon: '🎟️',
-    ),
-    WalletTransactionEntity(
-      id: 'tx_3',
-      title: 'Thưởng thăng hạng Hội viên Vàng',
-      coinDelta: 500,
-      date: '01/10/2026',
-      icon: '👑',
     ),
   ];
 }

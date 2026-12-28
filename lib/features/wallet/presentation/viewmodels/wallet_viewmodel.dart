@@ -12,6 +12,7 @@ class WalletState {
   const WalletState({
     this.coinBalance = 0,
     this.cashBalance = 0,
+    this.isActivated = false,
     this.memberTier = '',
     this.coinsToNextTier = 0,
     this.tierProgress = 0,
@@ -25,6 +26,7 @@ class WalletState {
   factory WalletState.fromSnapshot(WalletSnapshot snapshot) => WalletState(
     coinBalance: snapshot.coinBalance,
     cashBalance: snapshot.cashBalance,
+    isActivated: snapshot.isActivated,
     memberTier: snapshot.memberTier,
     coinsToNextTier: snapshot.coinsToNextTier,
     tierProgress: snapshot.tierProgress,
@@ -36,6 +38,7 @@ class WalletState {
 
   final int coinBalance;
   final double cashBalance;
+  final bool isActivated;
   final String memberTier;
   final int coinsToNextTier;
   final double tierProgress;
@@ -54,6 +57,9 @@ class WalletState {
     final formatter = NumberFormat('#,###', 'vi_VN');
     return formatter.format(coinBalance);
   }
+
+  String get formattedCoinValue =>
+      '${NumberFormat('#,###', 'vi_VN').format(coinBalance)}₫';
 
   int get savedCount => vouchers.where((voucher) => voucher.isSaved).length;
 
@@ -95,6 +101,7 @@ class WalletState {
   WalletSnapshot toSnapshot() => WalletSnapshot(
     coinBalance: coinBalance,
     cashBalance: cashBalance,
+    isActivated: isActivated,
     memberTier: memberTier,
     coinsToNextTier: coinsToNextTier,
     tierProgress: tierProgress,
@@ -107,6 +114,7 @@ class WalletState {
   WalletState copyWith({
     int? coinBalance,
     double? cashBalance,
+    bool? isActivated,
     String? memberTier,
     int? coinsToNextTier,
     double? tierProgress,
@@ -118,6 +126,7 @@ class WalletState {
   }) => WalletState(
     coinBalance: coinBalance ?? this.coinBalance,
     cashBalance: cashBalance ?? this.cashBalance,
+    isActivated: isActivated ?? this.isActivated,
     memberTier: memberTier ?? this.memberTier,
     coinsToNextTier: coinsToNextTier ?? this.coinsToNextTier,
     tierProgress: tierProgress ?? this.tierProgress,
@@ -130,6 +139,8 @@ class WalletState {
 }
 
 class WalletViewModel extends Notifier<WalletState> {
+  static const activationGift = 100000.0;
+  static const dailyCoinReward = 100;
   Timer? _dayTimer;
 
   @override
@@ -137,7 +148,7 @@ class WalletViewModel extends Notifier<WalletState> {
     ref.onDispose(() => _dayTimer?.cancel());
     _scheduleNextDay();
     final loaded = WalletState.fromSnapshot(
-      ref.read(walletRepositoryProvider).load(),
+      ref.watch(walletRepositoryProvider).load(),
     );
     return loaded.copyWith(
       checkedInToday:
@@ -196,6 +207,33 @@ class WalletViewModel extends Notifier<WalletState> {
     );
   }
 
+  bool activateWallet() {
+    const transactionId = 'wallet_activation_gift';
+    if (state.isActivated ||
+        state.transactions.any((item) => item.id == transactionId)) {
+      return false;
+    }
+    final now = ref.read(walletClockProvider)();
+    _save(
+      state.copyWith(
+        isActivated: true,
+        cashBalance: state.cashBalance + activationGift,
+        transactions: [
+          WalletTransactionEntity(
+            id: transactionId,
+            title: 'Quà kích hoạt Ví NÉORA',
+            coinDelta: 0,
+            cashDelta: activationGift,
+            date: DateFormat('dd/MM/yyyy').format(now.toLocal()),
+            icon: '🎁',
+          ),
+          ...state.transactions,
+        ],
+      ),
+    );
+    return true;
+  }
+
   bool checkInDaily() {
     refreshDailyStatus();
     final now = ref.read(walletClockProvider)();
@@ -209,7 +247,7 @@ class WalletViewModel extends Notifier<WalletState> {
     final transaction = WalletTransactionEntity(
       id: transactionId,
       title: 'Điểm danh nhận xu hàng ngày',
-      coinDelta: 50,
+      coinDelta: dailyCoinReward,
       date: DateFormat('dd/MM/yyyy').format(now.toLocal()),
       icon: '📅',
     );
@@ -217,7 +255,7 @@ class WalletViewModel extends Notifier<WalletState> {
     _save(
       _creditCoins(
         state.copyWith(checkedInToday: true, lastCheckInDay: day),
-        50,
+        dailyCoinReward,
         transaction,
       ),
     );

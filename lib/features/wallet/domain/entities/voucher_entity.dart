@@ -87,6 +87,7 @@ class WalletTransactionEntity {
   final String id;
   final String title;
   final int coinDelta;
+  final double cashDelta;
   final String date;
   final String icon;
 
@@ -94,6 +95,7 @@ class WalletTransactionEntity {
     required this.id,
     required this.title,
     required this.coinDelta,
+    this.cashDelta = 0,
     required this.date,
     required this.icon,
   });

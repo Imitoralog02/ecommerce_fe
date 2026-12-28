@@ -31,7 +31,7 @@ void main() {
       expect(wallet.checkInDaily(), isFalse);
       expect(
         first.read(walletViewModelProvider).coinBalance,
-        initialCoins + 50,
+        initialCoins + 100,
       );
 
       now = DateTime(2026, 10, 20, 0, 1);
@@ -40,7 +40,7 @@ void main() {
       expect(wallet.checkInDaily(), isTrue);
       expect(
         first.read(walletViewModelProvider).coinBalance,
-        initialCoins + 100,
+        initialCoins + 200,
       );
       expect(
         first
@@ -63,7 +63,7 @@ void main() {
       );
       expect(
         second.read(walletViewModelProvider).coinBalance,
-        initialCoins + 100,
+        initialCoins + 200,
       );
     },
   );

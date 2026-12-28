@@ -97,9 +97,17 @@ Future<void> main() async {
           RemoteWishlistRepository(api),
         ),
         orderRepositoryProvider.overrideWithValue(RemoteOrderRepository(api)),
-        walletRepositoryProvider.overrideWithValue(
-          SharedPreferencesWalletRepository(preferences),
-        ),
+        walletRepositoryProvider.overrideWith((ref) {
+          ref.watch(
+            authViewModelProvider.select(
+              (state) => (state.isAuthenticated, state.email),
+            ),
+          );
+          return SharedPreferencesWalletRepository(
+            preferences,
+            ownerId: api.userId ?? 'guest',
+          );
+        }),
         recentlyViewedRepositoryProvider.overrideWithValue(
           SharedPreferencesRecentlyViewedRepository(
             preferences,

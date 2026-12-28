@@ -65,7 +65,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     {
       'q': 'Làm sao để tích luỹ và sử dụng Xu NÉORA?',
       'a':
-          'Trong bản demo, bạn nhận 50 xu mỗi ngày khi bấm "Điểm danh" tại Ví Voucher. Xu và ưu đãi chỉ dùng để thử tính giá đơn mẫu, không có giá trị tiền thật.',
+          'Mở Cá nhân → Tiện ích → NÉORA Xu để điểm danh nhận 100 xu mỗi ngày, tương đương 100đ demo. Xu lưu trên thiết bị, chưa dùng để rút tiền hoặc thanh toán đơn thật.',
     },
     {
       'q': 'Tôi có thể kiểm tra hàng trước khi trả tiền không?',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/navigation/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../wallet/presentation/views/voucher_wallet_screen.dart';
 import '../../domain/entities/notification_entity.dart';
 import '../viewmodels/notification_viewmodel.dart';
@@ -119,8 +120,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               const Text(
                 'Thông Báo',
                 style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: AppTypography.serifFont,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                   letterSpacing: -0.2,
                 ),
@@ -239,36 +241,45 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
     if (list.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppColors.softPeach,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.cardBorder, width: 1.5),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.softPeach,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.cardBorder, width: 1.5),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.notifications_none_rounded,
+                    size: 34,
+                    color: AppColors.primary,
+                  ),
+                ),
               ),
-              child: const Center(
-                child: Text('🔔', style: TextStyle(fontSize: 36)),
+              const SizedBox(height: 16),
+              const Text(
+                'Không có thông báo nào',
+                style: AppTypography.editorialTitle,
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Không có thông báo nào',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: AppColors.textPrimary,
+              const SizedBox(height: 6),
+              const Text(
+                'Các cập nhật đơn hàng và voucher mới sẽ xuất hiện tại đây.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Các cập nhật đơn hàng và voucher mới sẽ xuất hiện tại đây.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }

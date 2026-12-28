@@ -75,7 +75,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Điểm danh thành công! Bạn nhận được +50 Xu NÉORA 🪙',
+                  'Điểm danh thành công! Bạn nhận được +100 Xu NÉORA 🪙',
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -152,6 +152,9 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
     }
     final walletState = ref.watch(walletViewModelProvider);
     final filteredVouchers = walletState.filteredVouchers;
+    final coinTransactions = walletState.transactions
+        .where((item) => item.coinDelta != 0)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -250,7 +253,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                     Expanded(
                       child: _buildStatBox(
                         Icons.account_balance_wallet_outlined,
-                        '150K',
+                        walletState.formattedCashBalance,
                         'Ví NÉORA',
                       ),
                     ),
@@ -348,11 +351,11 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: walletState.transactions.length,
+                      itemCount: coinTransactions.length,
                       separatorBuilder: (_, _) =>
                           const Divider(height: 1, color: AppColors.cardBorder),
                       itemBuilder: (context, index) {
-                        final tx = walletState.transactions[index];
+                        final tx = coinTransactions[index];
                         final isPositive = tx.coinDelta > 0;
                         return Padding(
                           padding: const EdgeInsets.symmetric(
@@ -609,8 +612,8 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                   Flexible(
                     child: Text(
                       state.checkedInToday
-                          ? '✓ Đã điểm danh hôm nay (+50 xu)'
-                          : 'Điểm danh ngay · Nhận +50 Xu mỗi ngày ✨',
+                          ? '✓ Đã điểm danh hôm nay (+100 xu)'
+                          : 'Điểm danh ngay · Nhận +100 Xu mỗi ngày ✨',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.5,
@@ -941,7 +944,7 @@ class _VoucherWalletScreenState extends ConsumerState<VoucherWalletScreen>
                 _buildRuleItem(
                   '2',
                   'Điểm danh hàng ngày',
-                  'Chạm nhận ngay +50 xu mỗi ngày khi mở ứng dụng.',
+                  'Chạm nhận ngay +100 xu mỗi ngày khi mở ứng dụng.',
                 ),
                 _buildRuleItem(
                   '3',

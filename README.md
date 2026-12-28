@@ -70,7 +70,19 @@ theo stack trace thay vì mặc định xem mọi màn trắng là lỗi emulato
 | Sau mua | Lịch sử và chi tiết đơn, theo dõi giao hàng, yêu cầu đổi trả, thông báo. |
 | Tài khoản | Hồ sơ, phương thức thanh toán, ví voucher, sản phẩm đã xem, cài đặt, trung tâm trợ giúp/ticket thật; Stylist tự động vẫn mô phỏng. |
 
-Thanh điều hướng chính gồm **Trang chủ**, **Cửa hàng**, **Thông báo**, **Giỏ hàng** và **Cá nhân**. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh.
+Thanh điều hướng chính gồm **Trang chủ**, **Cửa hàng**, **Chatbot**, **Thông báo**, **Giỏ hàng** và **Cá nhân**. Ứng dụng hỗ trợ tiếng Việt và tiếng Anh.
+
+**Chatbot** tư vấn về NÉORA bằng Google Gemini qua backend, có câu hỏi gợi ý,
+hội thoại theo ngữ cảnh và nút mở màn liên quan. Khách có thể hỏi; xem nội dung
+riêng tư vẫn cần đăng nhập. Khóa Gemini chỉ đặt trên server; khi thiếu cấu hình,
+app báo AI chưa sẵn sàng. Xem [hướng dẫn Chatbot và cấu hình](docs/chatbot.md).
+
+**Cá nhân → Tiện ích** có Ví NÉORA, NÉORA Xu và Kho voucher. Kích hoạt ví
+nhận **100.000đ số dư thưởng demo một lần**; điểm danh nhận **100 xu mỗi ngày
+địa phương**, hiển thị tương đương **100đ**. Ví và xu lưu riêng theo tài khoản
+trên thiết bị, giữ qua lần mở app tiếp theo; xóa dữ liệu app sẽ mất dữ liệu demo.
+Số dư này chưa dùng để rút/chuyển tiền hoặc thanh toán đơn thật. Kho voucher
+vẫn đọc mã ưu đãi API và kiểm tra điều kiện lại tại checkout.
 
 Giỏ hàng có ô chọn từng sản phẩm và “Chọn tất cả”. Danh sách sản phẩm cuộn riêng;
 khung tạm tính và nút thanh toán cố định phía dưới, chỉ tính các món đã chọn.

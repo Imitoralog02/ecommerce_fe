@@ -5,18 +5,18 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const Color background = Color(0xFFFAF9F6);
+  static const Color background = Color(0xFFF6F5F0);
   static const Color pureWhite = Color(0xFFFFFFFF);
-  static const Color surface = Color(0xFFFAF9F6);
+  static const Color surface = Color(0xFFFFFFFF);
   static const Color studioGray = Color(0xFFEEECE5);
-  static const Color cardSurface = Color(0xFFFAF9F6);
+  static const Color cardSurface = Color(0xFFFFFFFF);
   static const Color cardBorder = Color(0xFFE1E2D9);
   static const Color divider = Color(0xFFE1E2D9);
   static const Color border = cardBorder;
 
   static const Color textPrimary = Color(0xFF30352B);
   static const Color textSecondary = Color(0xFF717568);
-  static const Color textMuted = Color(0xFF929589);
+  static const Color textMuted = Color(0xFF777C6F);
   static const Color textLight = textMuted;
 
   static const Color brandBlack = Color(0xFF30352B);

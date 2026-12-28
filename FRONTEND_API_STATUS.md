@@ -64,9 +64,9 @@ repository của luồng COD bằng Remote repositories.
 | Phần | Hiện trạng |
 | --- | --- |
 | Thực hiện hoàn tiền/đổi hàng | Yêu cầu và tiến độ đã có API; trang ecommerce_admin đã nối xử lý, ảnh minh chứng và ghi nhận vận đơn/giao dịch đã thực hiện. Chưa tự chuyển tiền, thu hồi/gửi hàng hay điều chỉnh tồn kho. |
-| Chat/stylist | Trả lời Stylist tự động vẫn mô phỏng; chưa có chat thời gian thực/dịch vụ AI. Ticket hỗ trợ với nhân viên đã có API riêng. |
+| Chat/stylist | Tab Chatbot mới gọi POST /chatbot/messages qua backend Google Gemini, cần khóa server và rollout Gateway/Customer mới để chạy thật. Hội thoại trong bộ nhớ, có ngữ cảnh và nút điều hướng; không tự sửa tài khoản/đơn. Stylist mẫu cũ vẫn mô phỏng; ticket nhân viên giữ API riêng. Xem docs/chatbot.md cho cấu hình và giới hạn. |
 | Thanh toán điện tử | Thẻ/Apple Pay/MoMo/ZaloPay là mẫu; chưa có cổng thanh toán/webhook. API checkout chỉ cho COD. |
-| Ví xu/hội viên/điểm danh/quà | Số dư và quy tắc demo lưu local; chưa có loyalty/wallet API. Khác với mã giảm giá COD cơ bản đã có API. |
+| Ví xu/hội viên/điểm danh/quà | Profile → Tiện ích: kích hoạt ví nhận 100.000đ demo một lần, điểm danh 100 xu/ngày (tương đương 100đ demo). Số dư/lịch sử lưu riêng theo tài khoản trên thiết bị; chưa có loyalty/wallet API, thanh toán/rút/chuyển tiền. Kho voucher vẫn đọc mã ưu đãi API. |
 | Tìm kiếm ảnh | So khớp asset mẫu; chưa có nhận diện ảnh. |
 | Push/cài đặt thông báo | Chưa có token thiết bị/FCM/APNs; công tắc lưu trên máy. |
 | Tài khoản nâng cao | Sinh trắc học, 2FA, đổi mật khẩu từ Cài đặt và xóa tài khoản chưa có luồng/API hoạt động thật. Quên mật khẩu qua email đã có API riêng. |

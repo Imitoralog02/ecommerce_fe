@@ -2,7 +2,207 @@
 
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 
-## Latest task: seven dev services updated and native Auth/catalog accepted
+<!-- BEGIN flutter-ci-repair -->
+## Latest task: Flutter CI repaired and hosted pipeline passed
+
+User authorized fixing Flutter CI, preserving all existing frontend changes and
+normal app/session, and checking full local tests/build plus GitHub. No agents,
+backend rollout, app install/run/drive/clear/uninstall or account login. Existing
+clean-code-context files remain absent; supplied continuity workflow followed.
+
+CI-only commit9ebbc7cb49f162cf2b2766659788b8c05a8f9c30 created on local dev,
+pushed HEAD:main. Exactly5 paths: .github/workflows/flutter-ci.yml, docs/ci.md,
+ai_visual_search_dialog.dart, settings_screen.dart, lookbook_screen.dart. Three
+Dart edits only format existing expressions. Workflow retains Flutter3.44.0,
+adds manual trigger/concurrency/30min timeout, Ubuntu24.04, no persisted checkout
+credential, enforced lockfile and expanded test logs. No dependency upgrade.
+
+Hosted run52369546691 completed success, actual job161981874764 logs:
+276 Dart files format clean, analyze clean,436 tests,9 native-runner guards,
+APK devDebug built. URL:
+https://github.com/Imitoralog02/ecommerce_fe/actions/runs/52369546691
+All setup/post steps passed. No later corrective commit was needed.
+
+Local isolated source snapshot including pre-existing UI/cart/demo wallet changes
+passed dependencies/format/analyze/452 tests/9 guards/devDebug APK. A second full
+pass also included chatbot files concurrently added by another task: same452
+plus9 guards/build pass. These are unit/widget and helper tests, not emulator
+E2E. Windows desktop flags disabled only in verification child to avoid missing
+symlink privilege; no OS/Flutter global setting change. Existing plugin Java8
+warnings retained. Original checkout caches/APK were not built or replaced.
+
+All32 initial dirty source/document files were hash-identical before publication;
+none were staged. Additional chatbot changes remained outside commit and kept
+in place; chatbot_screen.dart continued changing after the second snapshot.
+The accessibility test also gained a Chatbot assertion afterward. Do not claim subsequent edits were covered by that snapshot. This handoff
+block is the only intentional edit to the previous dirty context content.
+
+Normal app UID/package/install/update metadata and persistent file count8 stayed
+unchanged. Aggregate data hash changed: only secure storage mtime advanced into
+the task window, at2026-12-28T19:27:48Z. Read-only server check found1 refresh
+successor at that time, active/unrevoked with consumed predecessor;0 revocations
+in task window. Other file mtimes predate baseline. Do not claim byte-identical
+app data or restore old tokens over the legitimate successor. No token values
+read/stored. Real app/session not used as a test fixture.
+
+Compact evidence in backend ignored .local-runtime/flutter-ci/<UUID> (pointer
+current.txt): acceptance.json, local receipts and hosted run receipt. Disposable
+source/APK, private app baseline and temporary helper files are cleaned after
+verification. Previous user changes remain uncommitted; local branch stays dev,
+origin/main contains only the CI fix. Backend/admin work was not committed here.
+<!-- END flutter-ci-repair -->
+
+## Latest task: reference-image layout for Profile utilities
+
+Latest clarification: user supplied a full Profile reference after the narrow
+panel adjustment and wants a broad, shallow utilities section. Removed the
+extra 16px insets and 320px cap, restoring the same width as neighboring Profile
+sections. Reduced card padding, header gap, icon size, title/action spacing and
+coin caption to make the panel compact. User then explicitly requested less
+vertical space: outer padding 14→10px, header-to-icons 16→10px, icon box 34→30px,
+icon-to-label 6→4px, label-to-action 6→3px and smaller action/caption padding.
+At the 390px preview it remains 350px wide and is now about 150px high (was
+176px). Keep the three
+existing functions and olive styling; no added financial products from reference.
+10 Profile utilities tests pass including 320px/150% text; analyzer/diff checks
+clean. Reviewed refreshed profile_utilities.png. Evidence:
+build/profile-utilities-spacing-{tests,analyze}.log. Only the utilities widget and
+this handoff changed for this correction; no device/install action.
+
+User supplied a shopping-app utilities reference and requested matching its
+layout. Reworked ProfileUtilitiesSection into one rounded white panel titled
+"Tiện ích của tôi" with three evenly spaced, centered outline icons and labels.
+Wallet activation uses an outlined action and 100000 VND gift caption; activated
+wallet shows its actual demo balance. Coins show daily claim/actual balance and
+a dot only when today's claim is available. Voucher uses neutral discovery copy
+without an invented count. Kept the approved cream/olive palette and a compact
+wallet/coin demo label. Existing auth gates, navigation and reward logic stay.
+
+Only lib/features/profile/presentation/widgets/profile_utilities_section.dart
+and this handoff changed in this task; preserve earlier UI/cart/reward changes.
+13 targeted Profile utilities/order-shortcut/guest tests pass, including
+320px/150% text layouts; analyzer and git diff --check clean. Reviewed updated
+build/editorial-previews/profile_utilities.png at 390px. Logs:
+build/profile-utilities-reference-tests.log and
+build/profile-utilities-reference-analyze.log. Prior full 452-test suite is
+historical, not rerun for this visual-only change. No new dependency, API/data
+change, device/build/install, agents, commit or PR. clean-code-context still
+absent; supplied continuity followed. No blocker; safe device review if asked.
+
+## Previous task: Profile utilities, activation gift and daily coins
+
+User requested Profile utilities with a wallet, coins and voucher warehouse;
+explicitly selected 100000 VND activation gift and 100 coins/day equivalent to
+100 VND. User accepted local demo wallet/coins. Added cream/olive three-card
+ProfileUtilitiesSection after the existing four order shortcuts; guest cards
+route to sign-in. NeoraWalletScreen confirms one-time activation and records a
+separate cash transaction; NeoraCoinsScreen shows balance/equivalent, local-week
+check-in calendar, daily claim and coin history. Both clearly label demo data;
+no withdrawal/transfer or real checkout use. Voucher shortcut retains existing
+VoucherWalletScreen routing to RemoteVoucherWalletScreen in API mode.
+
+Extended WalletSnapshot/WalletState with isActivated and wallet transactions
+with optional cashDelta (old records default zero). Initial new demo balances
+are zero, no fake transaction history; old persisted data retains balances and
+records. Activation id plus state flag prevents duplicate gift. Daily reward
+changed 50→100, retaining per-day IDs, midnight timer, resume refresh and restart
+checks. Old voucher preview daily copy and cash display now match these values.
+
+SharedPreferencesWalletRepository accepts ownerId; main overrides it reactively
+from auth state with API userId. WalletViewModel watches repository changes to
+reload after account changes; pending activation cannot credit a new owner.
+Each account has its own demo_wallet_v1_user_<id> key. Legacy unscoped key stays
+untouched and is not assigned to an arbitrary signed-in owner. No wallet API,
+actual funds, backend/business-data writes, device install or session action.
+
+Changed main.dart; Profile screen and new widgets/profile_utilities_section;
+wallet domain snapshot/transaction, mock/shared-preferences repositories,
+WalletViewModel, VoucherWalletScreen and new neora_rewards_screen.dart.
+Updated daily/state test expectations, added wallet_activation_test and
+profile_utilities_test. Cart tab test now explicitly disposes its container
+before timer invariants (Profile is also mounted in navigation's IndexedStack).
+Updated README, FRONTEND_API_STATUS and FRONTEND_ROADMAP.
+
+Checks: final full suite 452 tests pass (38s), final analyzer clean (9.2s),
+git diff --check clean. Also 25 related regressions and 13 new tests pass.
+Initial full run exposed two cart-tab tests needing container timer cleanup;
+fixed test ownership, no app behavior workaround.
+Previews under build/editorial-previews/{profile_utilities,neora_wallet,
+neora_coins}.png reviewed at 390px; new layout tests include 320px/150% text.
+Final logs build/profile-utilities-tests-final.log and
+build/profile-utilities-analyze-final.log. Preserve previous UI/cart dirty work.
+clean-code-context remains absent; supplied continuity followed. No agents,
+commit or PR. No remaining blocker. Next: safe device review if requested.
+
+## Previous task: cohesive Cart layout
+
+User found the Cart layout fragmented after the cream/olive refresh and requested
+a redesign. CartScreen now uses one bordered white sheet containing select-all,
+a scrolling product list with inset separators, and a fixed payment summary.
+The summary is part of the sheet's Column rather than a separate Scaffold bottom
+bar; only the list expands/scrolls. Larger product photos, variant labels,
+aligned price/quantity/remove controls and one grouped quantity stepper replace
+individual outlined product cards. Narrow/large-text rows stack their actions.
+Empty cart uses the same sheet and scrolls if space is constrained.
+
+Changed only lib/features/cart/presentation/views/cart_screen.dart and added
+test/cart_tab_layout_test.dart in this task, plus this handoff. Existing selection
+keys, variant identity, quantity/remove callbacks, unavailable-item guards,
+selected-only totals and checkout routing are retained. Other dirty paths are
+the previous UI refresh and were preserved. No API, repository, business data,
+package, backend, build/install/device action, commit or PR.
+
+Checks: 28 cart/checkout/reconciliation/contract tests pass; 8 cart layout tests
+pass at 320/360/390px including 150% text; 2 new tests cover the actual Cart tab
+above its navigation dock, quantity/price synchronization, removal and fixed
+summary while scrolling. Final analyzer and git diff --check are clean.
+Full 437-test suite from prior task was not rerun this task.
+Logs: build/cart-redesign-{regression,layout,tab-tests,analyze}.log. Visually
+reviewed build/editorial-previews/cart.png and cart_tab.png (demo/widget fixtures).
+The new test initially tapped before the scrolled layout repainted; fixed test
+timing, no app behavior workaround. clean-code-context remains absent; follow
+supplied continuity guidance. No remaining blocker. Next: device review when
+requested using the existing safe workflow; no normal-app reinstall.
+
+## Previous task: cream/olive UI refresh, Home shopping discovery
+
+User requested a fuller UI throughout the app, especially Home, and explicitly
+selected the existing cream/olive direction with a more modern appearance.
+Home now has a prominent search entry, compact rounded editorial carousel,
+catalog-derived image categories and an eight-product horizontal discovery rail
+before the existing stylist/editorial sections. Category taps open Shop with
+the matching filter; product taps open existing detail. Pull-to-refresh reloads
+catalog, featured products and storefront banners. Existing lower Home sections,
+login gates, remote data/error behavior and profile's four order shortcuts stay.
+
+Shared theme distinguishes white surfaces from cream background, improves muted
+text contrast, rounds default buttons/cards and styles snackbars. Navigation has
+a white surface and solid olive selected indicator. Shared product cards have
+bordered white containers; Shop search, profile identity, cart cards/empty state,
+notification typography/empty state and detail gallery follow the same styling.
+Shop sort text now flexes on narrow screens (found through category navigation).
+No new package, generated asset, backend/API change, install or device action.
+
+Changed lib/core/theme/{app_colors,app_theme}.dart, core/widgets/
+floating_liquid_glass_dock.dart; home screen, editorial_home_story,
+product_card_widget and new home_discovery_section; Shop/Profile/Cart/
+Notifications/ProductDetail screens. Updated accessibility test to scroll to
+content rather than assume a fixed page length; added Home category→Shop→back
+regression in search_back_navigation_test.dart.
+
+Checks: final full suite 437 tests pass (46s), final analyzer clean (7.8s),
+git diff --check clean. Targeted navigation/accessibility 10 tests also pass.
+Logs: build/ui-refresh-tests-final.log and build/ui-refresh-analyze-final.log.
+Widget previews exported under
+build/editorial-previews and visually reviewed Home, Shop and Profile (390px).
+Preview catalog is the existing test/demo fixture, not a new live API acceptance.
+No native test/build/install, no normal app/session/data changes, commit or PR.
+clean-code-context skill absent at repository/Codex-home paths and searched
+catalog; supplied continuity guidance followed directly. No remaining blocker.
+Next: review the updated UI on device using the safe existing workflow when
+requested; do not run plain native integration tests or reinstall normal app.
+
+## Previous task: seven dev services updated and native Auth/catalog accepted
 
 User requested updating seven dev services and native login/register/catalog
 while preserving normal app/local data/current sessions. Backend now runs new

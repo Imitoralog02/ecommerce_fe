@@ -117,7 +117,16 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     });
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -4000));
+    await tester.scrollUntilVisible(
+      find.text('Mặc theo nhịp riêng.'),
+      600,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Mặc theo nhịp riêng.'), findsOneWidget);
@@ -134,6 +143,7 @@ void main() {
 
     expect(find.bySemanticsLabel('Trang chủ'), findsOneWidget);
     expect(find.bySemanticsLabel('Khám phá'), findsOneWidget);
+    expect(find.bySemanticsLabel('Chatbot'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Thông báo, có thông báo mới'),
       findsOneWidget,

@@ -22,7 +22,9 @@ Cập nhật tích hợp: 22/12/2026. Frontend đã nối API Gateway cho đăng
 - [x] Toàn bộ 12 voucher trong ví có quy tắc áp dụng mock: hạn dùng cố định, trạng thái lưu/đã dùng, đơn tối thiểu, quyền hội viên, sản phẩm đủ điều kiện, giới hạn giảm, giao hoả tốc/đơn đầu tiên, hoàn xu và quà tặng. Checkout chặn mã mất điều kiện; đơn ghi lại mã, xu và quà.
 - [x] Lưu số dư xu, trạng thái voucher và giao dịch ví vào `shared_preferences`; kiểm tra hoàn xu và khôi phục sau khởi động lại.
 - [x] Xu thưởng cập nhật tiến trình hội viên; khi đạt ngưỡng mẫu, hạng Kim Cương và voucher tương ứng có thể sử dụng.
-- [x] Điểm danh nhận 50 xu một lần mỗi ngày địa phương; tự mở lại khi qua nửa đêm hoặc quay lại ứng dụng, giữ trạng thái qua khởi động lại và chuyển dữ liệu cờ cũ sang ngày điểm danh.
+- [x] Điểm danh nhận 100 xu một lần mỗi ngày địa phương (hiển thị tương đương 100đ demo); tự mở lại khi qua nửa đêm hoặc quay lại ứng dụng, giữ trạng thái qua khởi động lại và chuyển dữ liệu cờ cũ sang ngày điểm danh.
+- [x] Profile có mục Tiện ích: Ví NÉORA tặng 100.000đ demo khi kích hoạt một lần, NÉORA Xu có điểm danh/lịch sử riêng, Kho voucher mở luồng API hiện có. Ví/xu lưu riêng từng tài khoản trên thiết bị; chưa có thanh toán/rút/chuyển tiền thật.
+- [x] Thêm tab Chatbot, giao diện hội thoại có ngữ cảnh/thử lại và adapter API Gemini phía backend; server có kiến thức NÉORA, catalog công khai, giới hạn yêu cầu, khóa chỉ ở server. Nghiệm thu Gemini live cần khóa và runtime mới; không coi mock tests là AI thật.
 - [x] Flash sale dùng bốn khung giờ mỗi ngày và suất mẫu theo sản phẩm; đồng hồ tính từ mốc giờ thật, không khởi động lại khi mở màn. Trang chủ và trang flash sale chia sẻ giá, mức giảm và trạng thái suất. Bỏ mã FLASH50, nút nhắc nhở và chia sẻ chưa có hành vi thật.
 - [x] Đồng bộ phương thức giao hàng, trạng thái hủy, voucher/xu giữa checkout, đơn hàng và theo dõi; không hiển thị mã vận đơn giả cho đơn chưa có mã.
 - [x] Dữ liệu đánh giá mẫu theo đúng sản phẩm; số đánh giá mới, ảnh minh họa và tìm kiếm ảnh mẫu phản ánh sản phẩm được chọn.
