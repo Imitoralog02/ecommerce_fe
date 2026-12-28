@@ -1026,7 +1026,10 @@ class _LookbookScreenState extends ConsumerState<LookbookScreen> {
                         child: SizedBox(
                           width: 58,
                           height: 66,
-                          child: PublicProductImage(item.imagePath, fit: BoxFit.cover),
+                          child: PublicProductImage(
+                            item.imagePath,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),

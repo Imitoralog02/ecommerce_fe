@@ -537,9 +537,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onTap: () {
                 Navigator.push(
                   context,
-                  AppRouter.page(
-                    builder: (_) => const PaymentMethodsScreen(),
-                  ),
+                  AppRouter.page(builder: (_) => const PaymentMethodsScreen()),
                 );
               },
             ),

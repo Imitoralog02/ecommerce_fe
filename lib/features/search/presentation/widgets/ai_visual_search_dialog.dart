@@ -350,7 +350,10 @@ class _AIVisualSearchDialogState extends ConsumerState<AIVisualSearchDialog>
                               width: 50,
                               height: 50,
                               child: p.imagePath != null
-                                  ? PublicProductImage(p.imagePath!, fit: BoxFit.cover)
+                                  ? PublicProductImage(
+                                      p.imagePath!,
+                                      fit: BoxFit.cover,
+                                    )
                                   : Container(color: AppColors.softPeach),
                             ),
                           ),
