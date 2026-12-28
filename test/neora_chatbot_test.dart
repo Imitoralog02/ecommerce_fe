@@ -9,7 +9,6 @@ import 'package:ecommerce_fe/core/network/api_client.dart';
 import 'package:ecommerce_fe/core/network/remote_repositories.dart';
 import 'package:ecommerce_fe/core/theme/app_theme.dart';
 import 'package:ecommerce_fe/core/widgets/floating_liquid_glass_dock.dart';
-import 'package:ecommerce_fe/features/auth/di/auth_providers.dart';
 import 'package:ecommerce_fe/features/auth/presentation/viewmodels/auth_viewmodel.dart';
 import 'package:ecommerce_fe/features/chatbot/data/remote_chatbot_repository.dart';
 import 'package:ecommerce_fe/features/chatbot/domain/chatbot_repository.dart';
@@ -388,6 +387,32 @@ void main() {
       await _finish(tester, container);
     },
   );
+
+  testWidgets('account switch clears an unsent composer draft', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        chatbotRepositoryProvider.overrideWithValue(_Bot()),
+        authViewModelProvider.overrideWith(_Auth.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_app(container, const ChatbotScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('chatbot-input')),
+      'Alice unsent draft',
+    );
+    (container.read(authViewModelProvider.notifier) as _Auth).switchAccount();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextField>(find.byKey(const ValueKey('chatbot-input')))
+          .controller!
+          .text,
+      isEmpty,
+    );
+    await _finish(tester, container);
+  });
 
   for (final config in [
     (size: const Size(390, 844), scale: 1.0, keyboard: 0.0),

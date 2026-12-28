@@ -52,7 +52,61 @@ verification. Previous user changes remain uncommitted; local branch stays dev,
 origin/main contains only the CI fix. Backend/admin work was not committed here.
 <!-- END flutter-ci-repair -->
 
-## Latest task: reference-image layout for Profile utilities
+## Latest task: Gemini AI chatbot tab and backend integration
+
+User requested a new NÉORA assistant and explicitly chose a Chatbot tab in the
+bottom menu, real AI via backend, and Google Gemini. New features/chatbot has
+typed reply/action models, a public RemoteChatbotRepository, bounded in-memory
+conversation ViewModel and cream/olive chat screen with short topic chips,
+text composer, loading/error/retry, clear conversation and allowlisted actions.
+No keyword/canned fallback when Gemini is unavailable. Existing Stylist demo
+and staff support ticket flows remain distinct. Corrected Help Center's daily
+coin text from50 to100 to match current rewards.
+
+MainNav keeps existing IDs0 Home/1 Shop/2 Notifications/3 Cart/4 Profile and adds
+5 Chatbot. Visual order: Home, Shop, Chatbot, Notifications, Cart, Profile.
+Chatbot is public; private buttons keep requireLogin. Navigation keeps chat when
+switching tabs. Added HeroMode around each IndexedStack child so hidden product
+tabs cannot conflict when opening login/detail routes (found in integration
+widget test). Composer draft/history clear on account change; generation fences
+discard old responses after clear/account changes. No persistence of chat text,
+no personal orders/profile/address/tokens automatically sent to Gemini.
+
+Backend repo is D:\app\srcvscode\ecommerce_be, with its own updated handoff.
+Added POST /api/v1/chatbot/messages in Customer and Gateway route, server-only
+Gemini env template, curated NÉORA knowledge/public catalog context, response
+schema + action allowlist, Redis IP/global-day budgets and 128KiB body guard.
+Docs/backend smoke script prepared. External edits used exact-path/SHA256 guards
+under ignored .dart_tool/chatbot-backend. Did not touch real .env, DB/business
+data, manager frozen environment, main service processes or Android install.
+Backend docs/prioritized-roadmap.md was concurrently dirty and was preserved.
+
+Observed final checks: 464 Flutter tests pass (39s), analyzer clean (9.2s), diff
+checks clean. 17 targeted backend JUnit tests pass/no skips with fake Gemini,
+catalog, MockMvc/security and rate decisions; Customer/Gateway bootJar builds
+pass. A prior test tapped before the send button repainted; fixed test timing.
+Final evidence: build/neora-chatbot-tests-final.log,
+neora-chatbot-analyze-final.log, neora-chatbot-backend-tests.log,
+neora-chatbot-backend-build.log. Preview build/editorial-previews/neora_chatbot.png
+reviewed at390px; tests cover320/360px,150/200% text and keyboard.
+
+User said they will add Gemini key. At the last read-only presence check,
+GEMINI_API_KEY was absent and NEORA_CHATBOT_ENABLED was not true in backend .env.
+No paid/live Gemini call or runtime rollout yet; mock tests are not live AI
+acceptance. Need key and compatible configuration rollout: current dev manager
+freezes environment.private.json, so editing .env alone does not update its
+running generation. Do not patch private snapshot manually or change auth/
+internal secrets. See frontend docs/chatbot.md and backend docs/neora-chatbot.md.
+Next: when user has configured the key, verify/live-smoke through the existing
+guarded runtime workflow. No agents, commit or PR by this assistant;
+clean-code-context absent, direct continuity followed. Concurrent frontend Git
+publication occurred in another workflow: current HEAD2e38e0a includes most
+earlier UI/chat changes. Remaining dirty paths at handoff are this context,
+chatbot_screen.dart draft clearing and its neora_chatbot_test.dart regression.
+Do not reset/recommit the other workflow's changes or infer publication was
+authorized by this task. Backend chatbot changes remain uncommitted separately.
+
+## Previous task: reference-image layout for Profile utilities
 
 Latest clarification: user supplied a full Profile reference after the narrow
 panel adjustment and wants a broad, shallow utilities section. Removed the

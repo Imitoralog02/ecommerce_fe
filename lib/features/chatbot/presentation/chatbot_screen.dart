@@ -5,6 +5,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../core/navigation/guest_access.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../orders/presentation/views/order_history_screen.dart';
 import '../../product_detail/presentation/widgets/size_guide_sheet.dart';
 import '../../profile/presentation/views/profile_screen.dart';
@@ -106,6 +107,14 @@ class _ChatbotScreenState extends ConsumerState<ChatbotScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(chatbotViewModelProvider);
+    ref.listen(
+      authViewModelProvider.select(
+        (auth) => (auth.isAuthenticated, auth.email),
+      ),
+      (previous, next) {
+        if (previous != next) _text.clear();
+      },
+    );
     ref.listen(chatbotViewModelProvider, (previous, next) {
       if (previous == next) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
