@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/product_visual_widget.dart';
 import '../../../../core/widgets/public_product_image.dart';
 import '../../../checkout/presentation/views/checkout_screen.dart';
+import '../../../checkout/presentation/widgets/checkout_recovery_banner.dart';
 import '../../domain/entities/cart_item_entity.dart';
 import '../viewmodels/cart_viewmodel.dart';
 
@@ -71,111 +72,120 @@ class CartScreen extends ConsumerWidget {
       body: SafeArea(
         top: false,
         bottom: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.cardBorder),
-          ),
-          child: cart.items.isEmpty
-              ? _EmptyCart(onStartShopping: onStartShopping)
-              : Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
-                      child: Row(
+        child: Column(
+          children: [
+            const CheckoutRecoveryBanner(),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                child: cart.items.isEmpty
+                    ? _EmptyCart(onStartShopping: onStartShopping)
+                    : Column(
                         children: [
-                          Checkbox(
-                            key: const ValueKey('cart-select-all'),
-                            tristate: true,
-                            value: allSelected
-                                ? true
-                                : selected == 0
-                                ? false
-                                : null,
-                            activeColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(4),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  key: const ValueKey('cart-select-all'),
+                                  tristate: true,
+                                  value: allSelected
+                                      ? true
+                                      : selected == 0
+                                      ? false
+                                      : null,
+                                  activeColor: AppColors.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  onChanged: purchasable.isEmpty
+                                      ? null
+                                      : (_) => notifier.selectAll(!allSelected),
+                                  semanticLabel: 'Chọn tất cả sản phẩm',
+                                ),
+                                const Expanded(
+                                  child: Text(
+                                    'Chọn tất cả',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${cart.items.length} mẫu',
+                                  style: AppTypography.bodySmall,
+                                ),
+                              ],
                             ),
-                            onChanged: purchasable.isEmpty
-                                ? null
-                                : (_) => notifier.selectAll(!allSelected),
-                            semanticLabel: 'Chọn tất cả sản phẩm',
                           ),
-                          const Expanded(
-                            child: Text(
-                              'Chọn tất cả',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                          const Divider(
+                            height: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: AppColors.divider,
+                          ),
+                          Expanded(
+                            child: RefreshIndicator(
+                              onRefresh: notifier.refreshFromServer,
+                              child: ListView.separated(
+                                key: const ValueKey('populated_cart'),
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                itemCount: cart.items.length,
+                                separatorBuilder: (_, _) => const Divider(
+                                  height: 1,
+                                  color: AppColors.divider,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final item = cart.items[index];
+                                  return _CartProductTile(
+                                    key: ValueKey(item.selectionKey),
+                                    item: item,
+                                    selected: cart.isSelected(item),
+                                    onSelected: (value) =>
+                                        notifier.selectItem(item, value),
+                                    onRemove: () => notifier.removeFromCart(
+                                      item.product.id,
+                                      size: item.selectedSize,
+                                      color: item.selectedColor,
+                                    ),
+                                    onDecrease: () =>
+                                        notifier.decrementQuantity(index),
+                                    onIncrease: () =>
+                                        notifier.incrementQuantity(index),
+                                  );
+                                },
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${cart.items.length} mẫu',
-                            style: AppTypography.bodySmall,
+                          _CartSummary(
+                            cart: cart,
+                            onCheckout: !cart.canCheckout
+                                ? null
+                                : () => Navigator.push(
+                                    context,
+                                    AppRouter.page(
+                                      builder: (_) => const CheckoutScreen(),
+                                    ),
+                                  ),
                           ),
                         ],
                       ),
-                    ),
-                    const Divider(
-                      height: 1,
-                      indent: 16,
-                      endIndent: 16,
-                      color: AppColors.divider,
-                    ),
-                    Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: notifier.refreshFromServer,
-                        child: ListView.separated(
-                          key: const ValueKey('populated_cart'),
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          itemCount: cart.items.length,
-                          separatorBuilder: (_, _) => const Divider(
-                            height: 1,
-                            color: AppColors.divider,
-                          ),
-                          itemBuilder: (context, index) {
-                            final item = cart.items[index];
-                            return _CartProductTile(
-                              key: ValueKey(item.selectionKey),
-                              item: item,
-                              selected: cart.isSelected(item),
-                              onSelected: (value) =>
-                                  notifier.selectItem(item, value),
-                              onRemove: () => notifier.removeFromCart(
-                                item.product.id,
-                                size: item.selectedSize,
-                                color: item.selectedColor,
-                              ),
-                              onDecrease: () =>
-                                  notifier.decrementQuantity(index),
-                              onIncrease: () =>
-                                  notifier.incrementQuantity(index),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    _CartSummary(
-                      cart: cart,
-                      onCheckout: !cart.canCheckout
-                          ? null
-                          : () => Navigator.push(
-                              context,
-                              AppRouter.page(
-                                builder: (_) => const CheckoutScreen(),
-                              ),
-                            ),
-                    ),
-                  ],
-                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

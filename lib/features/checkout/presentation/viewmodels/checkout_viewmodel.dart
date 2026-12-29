@@ -368,6 +368,52 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     }
   }
 
+  Future<OrderEntity?> resolvePendingOrder() async {
+    if (state.isProcessing) return null;
+    final repository = ref.read(checkoutRepositoryProvider);
+    if (repository is! RemoteCheckoutRepository) return null;
+    state = state.copyWith(isProcessing: true, clearError: true);
+    try {
+      final order = await repository.resolvePendingOrder();
+      if (!ref.mounted) return null;
+      if (order == null) {
+        await ref.read(cartViewModelProvider.notifier).refreshFromServer();
+        if (!ref.mounted) return null;
+        state = state.copyWith(
+          errorMessage:
+              'Chưa có đơn hàng được tạo. Giỏ hàng vẫn được giữ; bạn có thể kiểm tra và đặt lại.',
+        );
+        return null;
+      }
+      ref.read(orderViewModelProvider.notifier).addOrder(order);
+      ref.read(orderViewModelProvider.notifier).refresh();
+      if (order.status == OrderStatus.cancelled) {
+        state = state.copyWith(
+          errorMessage:
+              'Đơn hàng trước đã bị hủy. Vui lòng kiểm tra lịch sử đơn.',
+        );
+        return null;
+      }
+      unawaited(
+        ref
+            .read(cartViewModelProvider.notifier)
+            .reconcilePurchasedItems(order.items.map((item) => item.serverId)),
+      );
+      return order;
+    } catch (error) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          errorMessage: error is ApiException
+              ? error.message
+              : 'Chưa xác minh được kết quả đặt hàng. Vui lòng kiểm tra kết nối rồi thử lại.',
+        );
+      }
+      return null;
+    } finally {
+      if (ref.mounted) state = state.copyWith(isProcessing: false);
+    }
+  }
+
   Future<OrderEntity?> placeOrder() async {
     if (state.isProcessing) return null;
     final confirmedQuote = state.serverQuote;

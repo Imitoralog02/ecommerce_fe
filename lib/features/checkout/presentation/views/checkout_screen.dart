@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/generated/app_localizations.dart';
 import '../../../../core/navigation/app_router.dart';
+import '../../../../core/navigation/guest_access.dart';
+import '../../../auth/presentation/viewmodels/auth_viewmodel.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -68,11 +70,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   void _processPayment() async {
     if (ref.read(checkoutViewModelProvider).isProcessing) return;
+    if (!requireLogin(context, ref)) return;
     final strings = AppLocalizations.of(context);
     final notifier = ref.read(checkoutViewModelProvider.notifier);
     final order = await notifier.placeOrder();
     if (!mounted) return;
     if (order == null) {
+      final repository = ref.read(checkoutRepositoryProvider);
+      if (repository is RemoteCheckoutRepository &&
+          !repository.api.isAuthenticated) {
+        await ref.read(authViewModelProvider.notifier).restoreSession();
+        if (!mounted) return;
+        Navigator.of(context).pushNamed(AppRoutes.auth);
+        return;
+      }
       final message = ref.read(checkoutViewModelProvider).errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

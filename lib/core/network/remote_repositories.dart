@@ -721,6 +721,11 @@ class RemoteCheckoutRepository implements CheckoutRepository {
   final RemoteCartRepository cart;
   final PendingCheckoutStore pendingStore;
 
+  bool get hasPendingOrder {
+    final owner = api.userId;
+    return owner != null && pendingStore.read(owner) != null;
+  }
+
   Future<OrderEntity?> recoverPendingOrder() async {
     final owner = api.userId;
     if (owner == null) return null;
@@ -756,6 +761,33 @@ class RemoteCheckoutRepository implements CheckoutRepository {
     }).toList();
   }
 
+  /// Resolve an interrupted submission without creating a new order. A missing
+  /// lookup must be fenced on the server before the local marker can be cleared.
+  Future<OrderEntity?> resolvePendingOrder() async {
+    final owner = api.userId;
+    if (owner == null) return null;
+    final recovered = await recoverPendingOrder();
+    if (recovered != null) return recovered;
+    final previous = pendingStore.read(owner);
+    if (previous == null) return null;
+    final resolution = asMap(
+      await api.post(
+        '/orders/by-request/${Uri.encodeComponent(previous.key)}/abandon',
+        {},
+      ),
+    );
+    if (resolution['outcome'] == 'ORDER_FOUND') {
+      final order = orderFromApi(resolution['order']);
+      await pendingStore.write(owner, null);
+      return order;
+    }
+    if (resolution['outcome'] != 'ABANDONED') {
+      throw const ApiException(502, 'Không xác minh được đơn hàng trước');
+    }
+    await pendingStore.write(owner, null);
+    return null;
+  }
+
   Future<Map<String, dynamic>> quote(
     ShippingType shipping, {
     String? couponCode,
@@ -776,29 +808,11 @@ class RemoteCheckoutRepository implements CheckoutRepository {
     if (request.selection.paymentType != PaymentType.cashOnDelivery) {
       throw const ApiException(400, 'Hiện chỉ hỗ trợ COD');
     }
-    final recovered = await recoverPendingOrder();
+    final recovered = await resolvePendingOrder();
     if (recovered != null) return recovered;
     final owner = api.userId;
     if (owner == null) {
       throw const ApiException(401, 'Vui lòng đăng nhập để đặt hàng');
-    }
-    final previous = pendingStore.read(owner);
-    if (previous != null) {
-      final resolution = asMap(
-        await api.post(
-          '/orders/by-request/${Uri.encodeComponent(previous.key)}/abandon',
-          {},
-        ),
-      );
-      if (resolution['outcome'] == 'ORDER_FOUND') {
-        final order = orderFromApi(resolution['order']);
-        await pendingStore.write(owner, null);
-        return order;
-      }
-      if (resolution['outcome'] != 'ABANDONED') {
-        throw const ApiException(502, 'Không xác minh được đơn hàng trước');
-      }
-      await pendingStore.write(owner, null);
     }
     if (request.items.any((item) => item.serverId == null)) {
       throw const ApiException(

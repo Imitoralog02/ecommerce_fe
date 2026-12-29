@@ -2,6 +2,142 @@
 
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 
+## Current publication: reviewed backend/frontend commits and exact CI
+
+User explicitly authorized separating the pending backend/frontend changes,
+committing and pushing to GitHub, fixing failing Actions, preserving live data
+and the normal app/session. Both actual checkouts track main/origin/main at
+publication start (backend b96c58e, frontend753c09b); earlier dev-only notes are
+historical. Do not force-push, reset user edits or merge an unrelated branch.
+
+Reviewed plan: backend3 groups (Gemini overload, encrypted offsite/SMTP backup,
+isolated checkout QA tools/docs); frontend2 groups (mock cleanup/local migration,
+checkout recovery/reauth). No private .env, backup, token, APK, key or runtime
+fixture is included. Email verification/OTP and real delivery stay deferred.
+
+Local verification: backend325 JUnit tests/74 suites, zero skipped/failures,
+Checkstyle and7 bootJARs against disposable PostgreSQL/Redis; helper10 and
+SMTP7 tests. Frontend474 tests, analyze/format and9 runner guards; APK built
+only on disposable source. No live service/app deployment or business API write.
+
+Authoritative publication evidence: backend ignored
+.local-runtime/ci-release/e237577a2bfd465e89f3c37aac1f4bd3/final.json plus per-repo commit/run/job
+receipts. Compare exact pushed head_sha and workflow conclusion there/on GitHub;
+a previous successful run is not proof for a new commit. Runtime/account/cart/
+session/app/artifact before/after preservation is in the same task receipt.
+Do not publish private baseline/log files. No agents; clean-code-context absent
+at repository/home paths, supplied continuity workflow followed directly.
+
+<!-- BEGIN checkout-resilience -->
+## Latest task: checkout failure/recovery acceptance completed
+
+User authorized isolated QA tests/fixes for network loss, duplicate submission,
+actual process restart and expired session, preserving main app/data/sessions.
+No commit/push, main backend rollout, OTP/email or normal app install requested.
+Preexisting extensive mock-cleanup changes retained by exact-path hashes.
+clean-code-context absent at repository/home; direct continuity rules, no agents.
+
+Two regressions reproduced before fix: definitive401 refresh failure stayed on
+checkout with snackbar; empty server cart after interrupted commit hid pending
+order recovery. Fixed CheckoutScreen login redirect and added CartScreen pending
+banner/CheckoutViewModel resolve action. RemoteCheckoutRepository exposes pending
+owner state and shares explicit resolve/abandon fence with normal submission.
+Resolve never creates an order; lookup404 alone cannot clear the local marker.
+503 refresh outage keeps the session. New test/checkout_resilience_test.dart7
+cases cover errors, owner isolation, absent/late/failed fence. Source changes:
+lib/core/network/remote_repositories.dart; checkout ViewModel/screen/new widget;
+cart screen. Existing API contracts and all preexisting source edits preserved.
+
+Disposable source snapshot full474 Flutter tests pass, analyzer clean,9 runner
+guards pass, QA APK build pass. Native target integration_test/checkout_resilience_test.dart
+passed twice end-to-end using backend scripts/checkout-qa stack/run-native tools.
+Own PostgreSQL5DB/Redis/Kafka,7 JVM18080-18086, fault proxy18180. Each full run:
+drop-before, drop-after, duplicate concurrent key, real Auth version/refresh
+expiry/relogin and actual QA-only force-stop after held commit. Second process
+restores QA secure session and finds exact order with empty cart/no new POST.
+First driver exit1 is intentional only after guarded checkpoint; recovery exit0.
+Independent SQL each run5 orders CANCELLED/RELEASED, COD VOID/collected0, no
+remaining holds or unpublished events; real Kafka delivered10 notifications.
+
+Overall preservation:68 non-session tables, account/cart hashes, all7 main JVM
+identities and .env unchanged; no old session removed,1 natural refresh with
+active successor. Normal package/UID/version/install and7 other persistent files
+unchanged; only secure storage naturally refreshed. Never restore stale tokens.
+QA package removed after both runs; container/JVM/source/APK/private cleanup and
+sanitized receipts recorded under backend .local-runtime/checkout-resilience.
+An empty Windows-locked frontend directory remains there, with no test files or
+credentials. Existing Gradle/Flutter helpers were not stopped to remove it.
+Guide docs/checkout-resilience.md; backend docs/checkout-resilience.md has scope.
+Normal installed app intentionally remains its existing binary/session. Next:
+review/publish only when requested; no automatic merge/deploy/normal APK update.
+<!-- END checkout-resilience -->
+
+## Latest task: remove unused mock remnants, preserve wallet/coins
+
+User authorized cleanup of unused mock data/code, fake search history, sample
+cards and fixed4outfits, explicitly keeping NÉORA wallet/coins. Preserved prior
+audit docs/context edits and all unrelated work. Removed17 verified unreferenced
+widgets (only unchanged tracked files, rechecked Dart imports/exports/parts).
+Moved4 test-only SharedPreferences repositories from lib to
+test/support/repositories with package imports; existing persistence tests kept.
+Lib now215 Dart files; only3 old Flash Sale files remain outside main import
+graph, retained because they include an API screen and have tests.
+
+Search now starts with empty recent/trending lists and UI hides empty trend
+section. One-time version2 migration removes only the complete known legacy
+4-query suffix, retaining prior real searches and ambiguous individual matches.
+Explicit new searches survive restarts, including words matching old samples.
+Payment repo starts empty/unlinked; legacy cleanup removes only known sample
+card fingerprint and resets unfounded old link flags, preserving other entered
+card metadata. PaymentMethodsScreen is now COD availability/info with no card
+form/link toggles. Settings copy matches. Profile collection CTA renamed to
+Gợi ý phối đồ/Khám phá theo dịp and keeps Lookbook routing; no fake saved count.
+Removed unused cache48.5MB field/persistence/fake-clear method.
+
+All lib/features/wallet, ProfileUtilitiesSection and main.dart have no diff
+from HEAD:activation100000VND and daily100coins/owner persistence kept.
+Added7 cleanup regression cases incl migration/preservation and320px/text200%.
+Existing demo-checkout test now verifies unlinked default then explicit fixture
+link. Removed4 obsolete payment-form layout audit cases with the removed form.
+Updated affected state/profile/persistence tests and README/API_STATUS/ROADMAP/
+docs/mock-data-audit.md. Final full flutter test --no-pub:467 pass/49s;
+flutter analyze --no-pub clean/62.5s; format271 lib/test files clean after changes,
+git diff --check clean. Logs build/mock-cleanup-{tests,analyze}-final.log.
+
+No app install/run, real preferences/session read or write, backend/API/provider
+call, native E2E/build, dependency changes, agents, commit/push/PR. Migrations
+take effect only when running updated app after restart. Historical native
+acceptance below predates cleanup. No blocker; source work complete. Skill
+clean-code-context still absent, direct supplied continuity workflow followed.
+
+## Previous task: mock/demo and unused-source audit
+
+User asked which frontend data is still mock and which remnants are unused;
+review only, no authorization inferred to delete/rework features. Read handoff,
+current Git and main.dart overrides, then traced API/demo guards/navigation and
+Dart import/export/part graph from main across lib/test/integration_test.
+At HEAD753c09b checkout initially clean. clean-code-context still absent at
+repository/home locations; supplied continuity workflow followed, no agents.
+
+Findings saved in docs/mock-data-audit.md:236 lib Dart files,19 mock_ files;
+24 files outside main graph:17 unreferenced UI widgets,4 local persistence
+repositories referenced only by local_demo_persistence_test,3 old Flash Sale
+files with tests but no current app navigation. Do not classify remote Flash
+Sale screen as mock or all19 mocks as dead. Active seeds:search recent/trending,
+visual search exact image-path match, payment card4242/linked-wallet state in
+Settings, fixed Profile4outfits, intentional wallet/coins local demo. Home
+editorial/Lookbook templates static, public catalog real. MockTracking is a
+status-label adapter used for real orders; DemoEntityCodec supports real
+recent-product snapshots. Reviews/returns/stylist/payment checkout have API
+guards; Gemini chatbot and voucher API remain real. Cache48.5 field/reset
+metadata has no current UI consumer. No backend seed/data audit was performed.
+
+Only audit documentation/handoff changed; no app/runtime/data/dependency or
+test removal, API/provider call, install/login, commit/push/PR. Static inspection,
+reference searches and documentation diff check only; no new full test run.
+Next if user requests cleanup:fix misleading active placeholders first, remove
+verified orphan widgets, retain approved wallet/coin demo and test dependencies.
+
 <!-- BEGIN frontend-native-acceptance -->
 ## Latest task: remaining frontend native acceptance completed
 
