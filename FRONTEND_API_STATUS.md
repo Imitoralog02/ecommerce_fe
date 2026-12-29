@@ -1,5 +1,14 @@
 # Trạng thái frontend và API NÉORA
 
+## Nghiệm thu hiện tại — 29/12/2026 UTC
+
+464 unit/widget tests,9 native-runner guards, format/analyze và APK debug đạt.
+Bài native frontend mới đạt trên app QA `.e2e`: checkout/COD/hủy/hoàn tồn,6 tab,
+Gemini live, ví/xu demo theo owner, voucher và logout/khôi phục phiên QA.
+App thường được giữ nguyên bản cài và dữ liệu; chỉ token tự refresh hợp lệ.
+Các lỗi runner/mất dữ liệu được mô tả dưới đây là sự cố lịch sử đã sửa,
+không phải tình trạng của lần nghiệm thu này. Xem [báo cáo và cách chạy](docs/frontend-acceptance.md).
+
 Đối chiếu mã frontend và controller/hợp đồng backend ngày 22/12/2026. Đây là
 kiểm tra phần đã nối trong mã, không phải đợt kiểm thử lại API production.
 

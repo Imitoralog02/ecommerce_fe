@@ -21,6 +21,8 @@ Xem [template, hướng dẫn ký và build](docs/environments.md).
 
 ## Kiểm thử native Android an toàn
 
+Luồng nghiệm thu UI/cart/ví/chatbot và checkout trên app QA riêng: [hướng dẫn và kết quả](docs/frontend-acceptance.md).
+
 Chạy qua runner có kiểm tra package và bảo toàn dữ liệu app thường:
 
 ```powershell

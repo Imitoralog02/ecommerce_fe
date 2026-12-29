@@ -44,7 +44,7 @@ Trong repo backend `ecommerce_be`, đặt qua môi trường của Customer serv
 ```dotenv
 NEORA_CHATBOT_ENABLED=true
 GEMINI_API_KEY=your-private-key
-GEMINI_MODEL=gemini-helium
+GEMINI_MODEL=gemini-3.1-flash-lite
 NEORA_CHATBOT_REQUESTS_PER_MINUTE=12
 NEORA_CHATBOT_DAILY_LIMIT=100
 ```
@@ -52,12 +52,13 @@ NEORA_CHATBOT_DAILY_LIMIT=100
 Tạo khóa tại [Google AI Studio](https://aistudio.google.com/apikey), giữ khóa trên
 server. Model có thể đổi sang model được cấp cho project. Xem tài liệu
 [Gemini generateContent](https://aistudio.google.com/api-reference/generate-content/generate-content)
-và [model mặc định](https://aistudio.google.com/docs/models/gemini-helium).
+và [model trong ví dụ](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite).
 Hướng dẫn backend chi tiết nằm tại `docs/neora-chatbot.md` trong repo backend.
 
 Cần chạy cả Gateway và Customer với code mới. Gradle `bootRun` dev có thể đọc
-`.env`; JVM `java -jar` cần được cấp biến môi trường qua launcher. Bộ quản lý
-dev đang dùng môi trường snapshot cố định: sửa `.env` không tự cập nhật cấu hình
+`.env`; JVM `java -jar` cần được cấp biến môi trường qua launcher. Khi đổi `.env`,
+khởi động lại Customer để nạp cấu hình mới. Nếu dùng bộ quản lý dev, môi trường
+là snapshot cố định: sửa `.env` không tự cập nhật cấu hình
 process và không được sửa snapshot thủ công để bỏ qua guard. Cập nhật cấu hình
 qua quy trình vận hành đã kiểm tra tương thích phiên/secret trước khi rollout.
 Không đổi JWT/internal secret hay reset dữ liệu để bật chatbot.
@@ -79,3 +80,9 @@ phản hồi đến muộn, đổi tài khoản, điều hướng riêng tư, b�
 `build/editorial-previews/neora_chatbot.png`.
 Các test mô phỏng không chứng minh Gemini thật hoặc backend đang chạy đã được
 cập nhật; nghiệm thu live cần khóa và runtime được cấu hình đúng.
+
+Kiểm tra live ngày 29/12/2026 đã đạt qua Gateway: câu hỏi điểm danh, kích hoạt ví
+và câu hỏi nối tiếp về rút tiền; đầu vào quá dài trả 400. Runtime hiện chạy bằng
+`bootRun`, Customer đã nạp `gemini-3.1-flash-lite`. Model `gemini-helium` trước đó
+trả 503 do Google báo quá tải. Khi Google trả 429 hoặc 503, backend báo AI đang
+bận cùng `Retry-After: 30`, không tự gửi lại yêu cầu.

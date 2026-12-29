@@ -1,5 +1,11 @@
 # Lộ trình hoàn thiện frontend NÉORA
 
+Cập nhật nghiệm thu29/12/2026: frontend hiện có đã qua464 tests,9 runner guards,
+format/analyze/build và2 bài native trên app QA riêng, gồm checkout và Gemini live.
+App/phiên thường được bảo toàn. Chi tiết ở [nghiệm thu frontend](docs/frontend-acceptance.md).
+Các checklist/số kiểm tra cũ bên dưới giữ phạm vi lịch sử của từng giai đoạn.
+
+
 Rà soát bố cục, nhận diện và tích hợp API: 22/12/2026. Đợt quản trị mới bổ sung banner, ảnh catalog/gallery, ticket có ảnh và thông báo trong app; kiểm thử và bản build cuối ghi ở PROJECT_CONTEXT.md. Backend có 205 kiểm thử đạt và React admin có 55 kiểm thử đạt. Các ca ghi dùng fixture/PostgreSQL tạm; không thay đổi đơn thật hay thực hiện hoàn tiền để kiểm thử. Chưa kiểm tra bản tích hợp mới trên thiết bị Android/iOS thật.
 
 Đã nối GET /orders/{id}/events vào chi tiết/theo dõi đơn và GET /orders/{id}/payment vào chi tiết đơn. Có tải/lỗi/thử lại độc lập; phân biệt trạng thái xác nhận/chuẩn bị và dữ liệu COD cũ chưa xác minh. Tìm kiếm keyword/category phía server, danh mục động, sản phẩm nổi bật trang chủ và xóa toàn bộ giỏ/yêu thích cũng đã nối API. Những tính năng còn thiếu được phân biệt với API quản trị/internal trong FRONTEND_API_STATUS.md.

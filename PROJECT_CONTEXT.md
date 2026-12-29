@@ -2,6 +2,88 @@
 
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 
+<!-- BEGIN frontend-native-acceptance -->
+## Latest task: remaining frontend native acceptance completed
+
+User authorized remaining frontend QA, preserving normal app/session, then
+commit/push and exact hosted CI verification. Starting dev/origin/dev was clean
+at efd1f23; UI/cart/wallet/chat changes already committed at2e38e0a/efd1f23.
+No duplicate feature commit or backend rollout/source edits. Concurrent backend
+dev-manager/config changes kept separate. clean-code-context absent; direct
+continuity workflow used, no agents.
+
+Added integration_test/frontend_release_acceptance_test.dart plus canonical
+docs/frontend-acceptance.md; README/API_STATUS/ROADMAP link current evidence.
+Existing app/test/Android source hashes match initial baseline. New native target
+reuses post-P1 real guest/login/cart/quote/COD/cancel, then QA secure restore,
+six-tab navigation/chat draft, real Gemini reply/new conversation, once-only
+100000VND/100coin demo rewards with owner persistence, voucher route and logout
+session/draft/reward isolation. Guarded exact local API/QA fixture; no credentials
+committed. Reviewed concurrent docs/chatbot.md model/runtime clarification.
+
+Local464 unit/widget tests,9 runner guards, format/analyze/devDebug APK pass.
+Final native run20261229T044825Z-b363e469 (API35) exit0,2 testWidgets/14 checkpoints;
+all assertions including Gemini live pass. Harness failures in earlier attempts
+were fixed by waiting for async startup gate, resetting Navigator, native widget
+finders and removing unused SemanticsHandle. No app behavior change required.
+
+All6 checkout attempts each created1 QA order and cancelled it: RELEASED/COD VOID,
+collected0, stock restored. Independent API verification: all6 old QA orders,
+cart IDs/quantity/revision, addresses/wishlist and business order digest preserved.
+All existing account hashes/usable sessions preserved;15 non-QA carts unchanged.
+Normal app package/UID/install/update and8 persistent files remain; only encrypted
+secure storage changed in one legitimate refresh, with valid server successor.
+Do not claim byte-identical whole-app storage or restore older tokens. Every
+native run preserved normal data/artifact and removed only .e2e. No normal app
+install/run/clear/uninstall, permission/account change or token-value inspection.
+
+Fresh verified backup b20261229041242433-931b547b retained. Owned disposable
+source/APKs/defines/app backups are cleaned after acceptance; compact receipts in
+backend ignored .local-runtime/frontend-acceptance/<UUID>, via current.txt.
+Cancelled QA orders/audit remain classified, not deleted. Snapshot/source and
+real backup are distinct; never clean another task's runtime files.
+
+Publish this acceptance on existing dev branch, not an implicit merge/deploy of
+main. Exact final commit/run status is in acceptance/hosted receipts there and
+GitHub Actions; the earlier efd1f23 CI success is not proof for a later commit.
+Next: observe exact published CI result, then staging/off-machine backup work per
+roadmap. Production device/iOS/load tests remain outside this acceptance scope.
+<!-- END frontend-native-acceptance -->
+
+## Latest task: Gemini live connection verified
+
+User added the Gemini key and authorized connection testing/running the chatbot.
+Confirmed key via model listing without logging it. Actual runtime now uses
+seven user-started bootRun JVMs, not the stale dev-manager PIDs recorded earlier.
+Gemini helium returned provider HTTP503/high demand; direct Java Flash-Lite
+structured generation passed. Changed only GEMINI_MODEL in backend .env to
+gemini-3.1-flash-lite, preserving key/other values. Restarted only verified
+Customer PID24552 gracefully as hidden bootRun; new Customer PID37296. Gateway
+and the other five JVM identities remained unchanged; all7 live health UP.
+
+Live public Gateway checks: coin question HTTP200/100coins per day/demo; wallet
+activation HTTP200/100000VND demo; follow-up HTTP200/cannot withdraw; allowlisted
+actions and no-store headers valid; >1000-character input HTTP400. No login,
+business write, session/Android install action or automatic provider retry.
+Backend focused fix maps provider503 to CHATBOT_PROVIDER_BUSY/Retry-After30;
+16 Customer chatbot JUnit tests rerun/pass/no skips with fake providers. Frontend
+code unchanged; previous464 tests are historical, not rerun this turn.
+
+Corrected docs/chatbot.md example/runtime notes. Backend separate handoff has
+runtime receipts under ignored .local-runtime/chatbot-live/f762b968-83b9-4ac7-b32b-8b43b9c6d33a.
+Frontend ignored .dart_tool/chatbot-live contains guarded operational scripts
+and receipts; build/chatbot-live-overload-tests.log records current JUnit run.
+The abandoned manager configuration feature was fully removed after exact
+fragment/original-hash verification. Its isolated lifecycle tests passed, but
+no manager source change remains. A briefly started dormant supervisor safely
+refused foreign bootRun ports; disabled its recovery and shut it down without
+stopping real services. Default dev-manager state now stopped; do not start it
+against current bootRun ports. Original frozen environment was never patched.
+No release imported, commit/push/PR or agents. clean-code-context still absent.
+Untracked integration_test/frontend_release_acceptance_test.dart appeared
+concurrently during this task; it was neither changed nor run here.
+No remaining connection blocker; user can try the existing Chatbot tab.
+
 <!-- BEGIN flutter-ci-repair -->
 ## Latest task: Flutter CI repaired and hosted pipeline passed
 
@@ -90,15 +172,11 @@ neora-chatbot-analyze-final.log, neora-chatbot-backend-tests.log,
 neora-chatbot-backend-build.log. Preview build/editorial-previews/neora_chatbot.png
 reviewed at390px; tests cover320/360px,150/200% text and keyboard.
 
-User said they will add Gemini key. At the last read-only presence check,
-GEMINI_API_KEY was absent and NEORA_CHATBOT_ENABLED was not true in backend .env.
-No paid/live Gemini call or runtime rollout yet; mock tests are not live AI
-acceptance. Need key and compatible configuration rollout: current dev manager
-freezes environment.private.json, so editing .env alone does not update its
-running generation. Do not patch private snapshot manually or change auth/
-internal secrets. See frontend docs/chatbot.md and backend docs/neora-chatbot.md.
-Next: when user has configured the key, verify/live-smoke through the existing
-guarded runtime workflow. No agents, commit or PR by this assistant;
+At that earlier source-only handoff the key was absent and live acceptance was
+pending; the successful live checks at the top of this file supersede that
+blocker. Do not patch manager snapshots or change auth/internal secrets.
+See frontend docs/chatbot.md and backend docs/neora-chatbot.md.
+No agents, commit or PR by this assistant;
 clean-code-context absent, direct continuity followed. Concurrent frontend Git
 publication occurred in another workflow: current HEAD2e38e0a includes most
 earlier UI/chat changes. Remaining dirty paths at handoff are this context,
