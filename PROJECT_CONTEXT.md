@@ -2,6 +2,74 @@
 
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 
+## Publication: local-data upgrade acceptance assets
+
+User now explicitly authorizes committing/pushing the native upgrade tests and
+acceptance documents to both repos and checking/fixing exact GitHub CI. This
+supersedes the previous task's no-push note below; no new app install/restart or
+backend rollout. Preserve main data, wallets/coins and existing login. No agents.
+Skill absent at repository/home paths; direct continuity workflow followed.
+
+Frontend scope: this handoff, docs/local-data-upgrade.md and integration_test/
+local_upgrade_seed_test.dart plus local_upgrade_acceptance_test.dart. No runtime
+Dart/Android signing/config change. Both new fixtures pass format and analyzer
+--fatal-infos. Guide explicitly uses ORG_GRADLE_PROJECT_NEORA_E2E rather than a
+plain environment variable, checks literal .e2e APK identity and distinguishes
+hosted unit/analyze/build CI from the separately accepted native upgrade.
+Review starts on main/origin/main0665916, backend a639112. Commit only reviewed
+paths; exclude all defines/passwords/tokens/APKs/backups/keys. Do not rerun
+native tests or touch installed normal app just to publish these source assets.
+
+Current publication receipts, exact-SHA Actions jobs and final preservation
+outcome live under the backend ignored pointer
+.local-runtime/local-upgrade-publication/current.txt. Resolve that pointer when
+continuing; earlier CI success is historical. Read-only baseline includes main
+app identity/files, data/cart/session,7 JVMs/.env and existing frontend build
+artifacts. Source-only/remote verification must preserve this runtime.
+## Current task completed: legacy local-data upgrade and normal app update
+
+User authorized isolated QA upgrade acceptance, then install-r of the normal
+app using the same package/signing key, retaining all data/wallets/coins/login.
+Completed on emulator5554; no future deployment/commit/push implied by context.
+No subagents. clean-code-context absent at requested paths; direct continuity
+rules followed. Email/OTP deferred. Canonical Android signing/build settings,
+existing source changes and global developer settings were not replaced.
+
+Native fixture files integration_test/local_upgrade_seed_test.dart and
+local_upgrade_acceptance_test.dart plus docs/local-data-upgrade.md are new.
+Seed target runs on old753c09b source copy; acceptance runs on0665916. Guarded
+QA defines/port18180 and literal .e2e package; no real app token/data copied.
+Old APK creates4 V1 wallets,2 transactions, real+sample search/cards, settings,
+legacy viewed IDs and pending checkout. QA install-r keeps UID and secure/prefs
+files. Both first upgrade and actual cold restart pass every assertion, with
+counter2 and wallet blobs unchanged. Official native integration responses true,
+zero failures for3 stages. Host collector reads SDK ext.flutter.driver protocol
+directly after Dart-driver memory issues; assertions were not removed. Test
+synchronization waits for initial history refresh and payment route rendering.
+Migration version is decoded via JSON store. Both fixtures formatted and analyze
+--fatal-infos clean; later edits only improve assertion reason strings.
+
+Normal package com.ecommerce.app.ecommerce_fe now runs published0665916 using
+config/dev.json. Reused previously verified lib/main.dart dev-debug APK, matched
+456 runtime input files and existing signing SHA256; read installed APK SHA from
+device after update. UID10213/firstInstallTime and all8 persistent files unchanged
+before first launch. Three original owner/guest wallet JSONs preserved exactly
+from task start and pre-install, including money, coins, vouchers/transactions.
+App restores same authenticated account without login entry; foreground with
+no uncaught own-process exceptions. Existing session rows retained; valid
+successor refresh is allowed and old token backups must never overwrite it.
+68 main business tables/carts/.env and7 original main JVMs/health unchanged.
+
+Only test/docs/handoff files added, no application runtime code or schema change.
+Prior474 tests/hosted0665916 CI are historical publication evidence, not a claim
+that new uncommitted fixtures ran on GitHub. QA runtime/source/build/APK/credential
+fixtures removed;2 empty Windows-locked source directories remain only. Normal
+original APK + consistent private data tar retained under backend ignored
+.local-runtime/local-upgrade/current.txt. Tar does not include Android Keystore;
+never uninstall/clear normal package to restore it. Backend sanitized receipt:
+docs/local-data-upgrade-acceptance.json. No current task commit/push. Next:
+review/commit these new acceptance assets only if requested; profile/preferences
+server synchronization remains separate backlog work.
 ## Current publication: reviewed backend/frontend commits and exact CI
 
 User explicitly authorized separating the pending backend/frontend changes,
