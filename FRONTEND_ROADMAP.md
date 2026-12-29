@@ -1,5 +1,12 @@
 # Lộ trình hoàn thiện frontend NÉORA
 
+Cập nhật dọn mock29/12/2026: đã bỏ lịch sử/xu hướng tìm kiếm được điền sẵn,
+thẻ/liên kết ví điện tử mẫu và con số “4 bản phối”; Profile chuyển thành lối mở
+“Gợi ý phối đồ”, thanh toán hiện đúng phạm vi COD. Xóa17 widget không tham chiếu,
+chuyển4 repository demo sang hỗ trợ test và bỏ metadata cache giả không dùng.
+Ví NÉORA100000đ demo và điểm danh100xu/ngày giữ nguyên. Xem
+[phạm vi và chuyển dữ liệu](docs/mock-data-audit.md).
+
 Cập nhật nghiệm thu29/12/2026: frontend hiện có đã qua464 tests,9 runner guards,
 format/analyze/build và2 bài native trên app QA riêng, gồm checkout và Gemini live.
 App/phiên thường được bảo toàn. Chi tiết ở [nghiệm thu frontend](docs/frontend-acceptance.md).
@@ -20,7 +27,7 @@ Cập nhật tích hợp: 22/12/2026. Frontend đã nối API Gateway cho đăng
 - [x] Tạo đơn demo từ thông tin giỏ, địa chỉ và lựa chọn giao hàng thay vì tạo đơn trong widget.
 - [x] Sửa các đường dẫn ảnh không tồn tại trong mã nguồn `lib`.
 - [x] Gắn nhãn demo cho checkout và xác thực; không báo đã thu tiền, gửi email, tạo hoặc xoá tài khoản thật.
-- [x] Không thu thập số thẻ đầy đủ/CVV; ví và thẻ có dữ liệu mẫu, có thể bật/tắt hoặc thêm/xoá và dùng trong checkout mô phỏng.
+- [x] Không thu thập số thẻ đầy đủ/CVV; đã bỏ form thẻ/liên kết ví điện tử giả khỏi app. Checkout hiện chỉ hỗ trợ COD; test demo cấp dữ liệu thanh toán rõ ràng qua fixture.
 - [x] Lưu và khôi phục giỏ hàng, địa chỉ, yêu thích và đơn hàng mẫu qua `shared_preferences`; kiểm tra bằng cách tạo lại ProviderContainer.
 - [x] Dùng catalog chung cho sản phẩm được nạp sẵn vào giỏ mẫu; lưu snapshot sản phẩm trong giỏ và đơn đã tạo.
 - [x] Chốt chính sách giá mock: biến thể trong giỏ giữ giá từ lần thêm đầu tiên; đơn hàng giữ snapshot khi đặt; catalog đổi giá chỉ áp dụng cho dòng hàng mới.

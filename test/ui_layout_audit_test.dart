@@ -122,7 +122,6 @@ void main() {
     'addresses': (_) => const AddressBookScreen(),
     'address-form': (_) => const AddEditAddressScreen(),
     'payments': (_) => const PaymentMethodsScreen(),
-    'payment-form': (_) => const PaymentMethodsScreen(),
     'settings': (_) => const SettingsScreen(),
     'profile-form': (_) => const SettingsScreen(),
     'wallet': (_) => const VoucherWalletScreen(),
@@ -195,7 +194,6 @@ void main() {
             'auth-register',
             'auth-forgot',
             'auth-reset',
-            'payment-form',
             'profile-form',
           }.contains(entry.key)) {
         continue;
@@ -255,8 +253,6 @@ void main() {
             opener = find.textContaining('Xem outfit •');
           case 'coupon-picker':
             opener = find.byKey(const ValueKey('checkout-coupon-picker'));
-          case 'payment-form':
-            opener = find.text('THÊM THẺ THANH TOÁN');
           case 'profile-form':
             opener = find.text('Chỉnh sửa hồ sơ cá nhân');
           case 'wallet-rules':

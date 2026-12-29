@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../home/domain/entities/product_entity.dart';
-import '../../domain/repositories/wishlist_repository.dart';
+import 'package:ecommerce_fe/features/home/domain/entities/product_entity.dart';
+import 'package:ecommerce_fe/features/wishlist/domain/repositories/wishlist_repository.dart';
 
 class SharedPreferencesWishlistRepository implements WishlistRepository {
   SharedPreferencesWishlistRepository(this._preferences, this._catalog);

@@ -37,7 +37,6 @@ class UserSettings {
     this.notifyOrders = true,
     this.notifyPromotions = true,
     this.notifyStylist = true,
-    this.cacheSizeMb = 48.5,
   });
 
   final UserProfile profile;
@@ -47,7 +46,6 @@ class UserSettings {
   final bool notifyOrders;
   final bool notifyPromotions;
   final bool notifyStylist;
-  final double cacheSizeMb;
 
   UserSettings copyWith({
     UserProfile? profile,
@@ -57,7 +55,6 @@ class UserSettings {
     bool? notifyOrders,
     bool? notifyPromotions,
     bool? notifyStylist,
-    double? cacheSizeMb,
   }) => UserSettings(
     profile: profile ?? this.profile,
     languageCode: languageCode ?? this.languageCode,
@@ -66,6 +63,5 @@ class UserSettings {
     notifyOrders: notifyOrders ?? this.notifyOrders,
     notifyPromotions: notifyPromotions ?? this.notifyPromotions,
     notifyStylist: notifyStylist ?? this.notifyStylist,
-    cacheSizeMb: cacheSizeMb ?? this.cacheSizeMb,
   );
 }

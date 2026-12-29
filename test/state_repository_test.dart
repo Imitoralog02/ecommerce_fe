@@ -121,10 +121,25 @@ void main() {
     addTearDown(container.dispose);
 
     final initial = container.read(paymentMethodsViewModelProvider);
-    expect(initial.cards.single.lastFour, '4242');
-    expect(initial.momoLinked, isTrue);
-    expect(initial.zalopayLinked, isTrue);
-    expect(initial.deviceWalletEnabled, isTrue);
+    expect(initial.cards, isEmpty);
+    expect(initial.momoLinked, isFalse);
+    expect(initial.zalopayLinked, isFalse);
+    expect(initial.deviceWalletEnabled, isFalse);
+
+    container
+        .read(paymentMethodsViewModelProvider.notifier)
+        .addCard(
+          const PaymentCardEntity(
+            id: 'first-test-card',
+            bankName: 'Test Bank',
+            cardType: 'Visa',
+            lastFour: '0000',
+            holderName: 'TEST',
+            expiry: '12/30',
+            gradientValues: [0xFF111111, 0xFF222222],
+            isDefault: true,
+          ),
+        );
 
     container
         .read(paymentMethodsViewModelProvider.notifier)
@@ -203,12 +218,10 @@ void main() {
     final notifier = container.read(settingsViewModelProvider.notifier);
     notifier.updateProfile(updatedProfile);
     notifier.setBiometrics(false);
-    notifier.clearCache();
 
     final persisted = container.read(settingsRepositoryProvider).load();
     expect(persisted.profile.name, updatedProfile.name);
     expect(persisted.enableBiometrics, isFalse);
-    expect(persisted.cacheSizeMb, 0);
   });
 
   test('wallet mutations are persisted and daily check-in is idempotent', () {

@@ -94,9 +94,6 @@ void main() {
       );
       addTearDown(container.dispose);
       container.read(cartViewModelProvider.notifier).restoreVideoOrder();
-      container
-          .read(paymentMethodsViewModelProvider.notifier)
-          .deleteCard('sample-card-4242');
       final checkout = container.read(checkoutViewModelProvider.notifier)
         ..setPayment(PaymentType.creditCard);
 

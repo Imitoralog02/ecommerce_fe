@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../data/local/demo_entity_codec.dart';
-import '../../domain/entities/cart_item_entity.dart';
-import '../../domain/entities/cart_snapshot.dart';
-import '../../domain/repositories/cart_repository.dart';
-import 'mock_cart_repository.dart';
+import 'package:ecommerce_fe/data/local/demo_entity_codec.dart';
+import 'package:ecommerce_fe/features/cart/domain/entities/cart_item_entity.dart';
+import 'package:ecommerce_fe/features/cart/domain/entities/cart_snapshot.dart';
+import 'package:ecommerce_fe/features/cart/domain/repositories/cart_repository.dart';
+import 'package:ecommerce_fe/features/cart/data/repositories/mock_cart_repository.dart';
 
 class SharedPreferencesCartRepository implements CartRepository {
   SharedPreferencesCartRepository(this._preferences);

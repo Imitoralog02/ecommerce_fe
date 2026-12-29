@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../data/local/demo_entity_codec.dart';
-import '../../../home/domain/entities/product_entity.dart';
-import '../../domain/entities/order_entity.dart';
-import '../../domain/repositories/order_repository.dart';
-import 'mock_order_repository.dart';
+import 'package:ecommerce_fe/data/local/demo_entity_codec.dart';
+import 'package:ecommerce_fe/features/home/domain/entities/product_entity.dart';
+import 'package:ecommerce_fe/features/orders/domain/entities/order_entity.dart';
+import 'package:ecommerce_fe/features/orders/domain/repositories/order_repository.dart';
+import 'package:ecommerce_fe/features/orders/data/repositories/mock_order_repository.dart';
 
 class SharedPreferencesOrderRepository implements OrderRepository {
   SharedPreferencesOrderRepository(this._preferences, this._catalog);

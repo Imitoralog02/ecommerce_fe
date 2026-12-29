@@ -23,7 +23,6 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
   static const _notifyOrdersKey = 'settings_notify_orders';
   static const _notifyPromotionsKey = 'settings_notify_promotions';
   static const _notifyStylistKey = 'settings_notify_stylist';
-  static const _cacheSizeKey = 'settings_cache_size';
 
   @override
   UserSettings load() => UserSettings(
@@ -50,7 +49,6 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     notifyOrders: _preferences.getBool(_notifyOrdersKey) ?? true,
     notifyPromotions: _preferences.getBool(_notifyPromotionsKey) ?? true,
     notifyStylist: _preferences.getBool(_notifyStylistKey) ?? true,
-    cacheSizeMb: _preferences.getDouble(_cacheSizeKey) ?? 48.5,
   );
 
   @override
@@ -68,6 +66,5 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     _preferences.setBool(_notifyOrdersKey, settings.notifyOrders);
     _preferences.setBool(_notifyPromotionsKey, settings.notifyPromotions);
     _preferences.setBool(_notifyStylistKey, settings.notifyStylist);
-    _preferences.setDouble(_cacheSizeKey, settings.cacheSizeMb);
   }
 }

@@ -554,6 +554,15 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
+        if (filterState.recentSearches.isEmpty &&
+            filterState.trendingSearches.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'Nhập tên sản phẩm, thương hiệu hoặc danh mục để tìm kiếm.',
+              style: TextStyle(color: AppColors.textSecondary, height: 1.5),
+            ),
+          ),
         if (filterState.recentSearches.isNotEmpty) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -631,46 +640,48 @@ class _ShopScreenState extends ConsumerState<ShopScreen> {
           ),
           const SizedBox(height: 24),
         ],
-        Text(
-          strings.trendingSearchesTitle,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textMuted,
-            letterSpacing: 0.8,
+        if (filterState.trendingSearches.isNotEmpty) ...[
+          Text(
+            strings.trendingSearchesTitle,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textMuted,
+              letterSpacing: 0.8,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: filterState.trendingSearches.map((trend) {
-            return GestureDetector(
-              onTap: () => _onSelectKeyword(
-                trend.replaceAll(RegExp(r'[^a-zA-Z0-9\sÀ-ỹ]'), '').trim(),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: filterState.trendingSearches.map((trend) {
+              return GestureDetector(
+                onTap: () => _onSelectKeyword(
+                  trend.replaceAll(RegExp(r'[^a-zA-Z0-9\sÀ-ỹ]'), '').trim(),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.softPeach,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: AppColors.cardBorder, width: 0.8),
-                ),
-                child: Text(
-                  trend,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softPeach,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: AppColors.cardBorder, width: 0.8),
+                  ),
+                  child: Text(
+                    trend,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-        ),
+              );
+            }).toList(),
+          ),
+        ],
       ],
     );
   }

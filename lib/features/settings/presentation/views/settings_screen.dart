@@ -532,8 +532,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const Divider(height: 1, color: Color(0xFFF0EBE3)),
             _buildSettingTile(
               icon: Icons.credit_card_outlined,
-              title: 'Phương thức thanh toán & Thẻ',
-              subtitle: 'Quản lý thẻ ngân hàng & ví điện tử',
+              title: 'Phương thức thanh toán',
+              subtitle: 'Thanh toán khi nhận hàng (COD)',
               onTap: () {
                 Navigator.push(
                   context,

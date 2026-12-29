@@ -3,9 +3,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../data/local/demo_entity_codec.dart';
-import '../../domain/repositories/address_repository.dart';
-import 'mock_address_repository.dart';
+import 'package:ecommerce_fe/data/local/demo_entity_codec.dart';
+import 'package:ecommerce_fe/features/address/domain/repositories/address_repository.dart';
+import 'package:ecommerce_fe/features/address/data/repositories/mock_address_repository.dart';
 
 class SharedPreferencesAddressRepository implements AddressRepository {
   SharedPreferencesAddressRepository(this._preferences);

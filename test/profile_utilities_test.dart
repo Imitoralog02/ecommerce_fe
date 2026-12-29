@@ -86,6 +86,9 @@ void main() {
       addTearDown(container.dispose);
       await tester.pumpWidget(_app(container, const ProfileScreen()));
       await tester.pumpAndSettle();
+      expect(find.text('Gợi ý phối đồ'), findsOneWidget);
+      expect(find.text('4 bản phối'), findsNothing);
+      expect(find.text('Outfit đã lưu'), findsNothing);
       await _tap(tester, find.text('Ví NÉORA'));
       expect(find.byType(NeoraWalletScreen), findsOneWidget);
       await _tap(tester, find.byKey(const ValueKey('activate-neora-wallet')));

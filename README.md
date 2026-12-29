@@ -8,6 +8,7 @@ Thay đổi icon/splash cần build và cài lại app, không cập nhật qua 
 
 Tiến độ và các việc cần làm được theo dõi trong [FRONTEND_ROADMAP.md](FRONTEND_ROADMAP.md).
 Phạm vi API và dữ liệu còn mô phỏng được đối chiếu trong [FRONTEND_API_STATUS.md](FRONTEND_API_STATUS.md).
+Các phần mock đã dọn và cách chuyển dữ liệu cũ nằm trong [báo cáo cleanup](docs/mock-data-audit.md).
 Kết quả kiểm thử app ↔ admin và các chức năng quản trị mới nằm trong
 [báo cáo nghiệm thu](ACCEPTANCE_REPORT.md). Backend chính đã nâng cấp; kết quả
 kiểm tra và thiết lập OWNER đã hoàn tất ở [báo cáo triển khai](DEPLOYMENT_REPORT.md).

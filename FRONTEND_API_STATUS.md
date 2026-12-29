@@ -73,17 +73,21 @@ repository của luồng COD bằng Remote repositories.
 | Phần | Hiện trạng |
 | --- | --- |
 | Thực hiện hoàn tiền/đổi hàng | Yêu cầu và tiến độ đã có API; trang ecommerce_admin đã nối xử lý, ảnh minh chứng và ghi nhận vận đơn/giao dịch đã thực hiện. Chưa tự chuyển tiền, thu hồi/gửi hàng hay điều chỉnh tồn kho. |
-| Chat/stylist | Tab Chatbot mới gọi POST /chatbot/messages qua backend Google Gemini, cần khóa server và rollout Gateway/Customer mới để chạy thật. Hội thoại trong bộ nhớ, có ngữ cảnh và nút điều hướng; không tự sửa tài khoản/đơn. Stylist mẫu cũ vẫn mô phỏng; ticket nhân viên giữ API riêng. Xem docs/chatbot.md cho cấu hình và giới hạn. |
-| Thanh toán điện tử | Thẻ/Apple Pay/MoMo/ZaloPay là mẫu; chưa có cổng thanh toán/webhook. API checkout chỉ cho COD. |
+| Chat/stylist | Tab Chatbot gọi POST /chatbot/messages qua backend Google Gemini và đã nghiệm thu live. Hội thoại trong bộ nhớ, có ngữ cảnh và nút điều hướng; không tự sửa tài khoản/đơn. Stylist mẫu cũ vẫn mô phỏng; ticket nhân viên giữ API riêng. Xem docs/chatbot.md cho cấu hình và giới hạn. |
+| Thanh toán điện tử | Hiện chỉ hỗ trợ COD. Màn phương thức thanh toán không còn form thẻ hoặc thao tác liên kết ví giả; thẻ/Apple Pay/MoMo/ZaloPay hiển thị chưa hỗ trợ. Repository demo khởi tạo rỗng, dọn đúng thẻ mẫu cũ và bỏ trạng thái tự liên kết. |
 | Ví xu/hội viên/điểm danh/quà | Profile → Tiện ích: kích hoạt ví nhận 100.000đ demo một lần, điểm danh 100 xu/ngày (tương đương 100đ demo). Số dư/lịch sử lưu riêng theo tài khoản trên thiết bị; chưa có loyalty/wallet API, thanh toán/rút/chuyển tiền. Kho voucher vẫn đọc mã ưu đãi API. |
 | Tìm kiếm ảnh | So khớp asset mẫu; chưa có nhận diện ảnh. |
 | Push/cài đặt thông báo | Chưa có token thiết bị/FCM/APNs; công tắc lưu trên máy. |
 | Tài khoản nâng cao | Sinh trắc học, 2FA, đổi mật khẩu từ Cài đặt và xóa tài khoản chưa có luồng/API hoạt động thật. Quên mật khẩu qua email đã có API riêng. |
 | Giao vận | Đọc trạng thái/mã vận đơn/ETA backend; chưa nối hãng giao hàng, webhook hay vị trí thực tế. |
-| Lookbook/nội dung | Banner/editorial cố định; ghép outfit bằng quy tắc local trên catalog. “Outfit đã lưu” hiển thị cố định “4 bản phối”, chưa lưu/quản lý outfit thật. |
-| Gợi ý tìm kiếm | Từ khóa xu hướng vẫn là mẫu, chưa có API gợi ý. Lịch sử tìm kiếm lưu trên máy. Tìm chữ/danh mục đã gọi API thật; backend tìm trong tên và thương hiệu. |
+| Lookbook/nội dung | Banner/editorial cố định; ghép outfit bằng quy tắc local trên catalog. Profile mở “Gợi ý phối đồ”, không còn số outfit đã lưu giả. Chưa có chức năng lưu/quản lý outfit riêng. |
+| Gợi ý tìm kiếm | Chưa có API xu hướng; đã bỏ từ khóa xu hướng giả. Lịch sử mới bắt đầu rỗng và chỉ ghi từ người dùng nhập, lưu trên máy; chuyển dữ liệu cũ chỉ dọn cụm mặc định nhận diện được. Tìm chữ/danh mục đã gọi API thật; backend tìm trong tên và thương hiệu. |
 
 Lịch sử tìm kiếm, sản phẩm đã xem, ngôn ngữ và onboarding lưu trên thiết bị.
+Đã xóa17 widget cũ không còn tham chiếu, chuyển4 repository demo chỉ dùng trong
+test sang `test/support/repositories` và bỏ metadata cache48.5MB giả không có UI
+sử dụng. Ví NÉORA/xu và các fixture còn được test sử dụng vẫn giữ. Chi tiết ở
+[báo cáo cleanup](docs/mock-data-audit.md).
 Sản phẩm đã xem lưu tối đa50 snapshot thật, không seed; khởi động kiểm tra lại
 catalog, gỡ hàng ẩn/xóa; mất mạng giữ snapshot có báo lỗi. Clear không bị
 response muộn phục hồi; không đồng bộ nhiều thiết bị/tài khoản qua server.

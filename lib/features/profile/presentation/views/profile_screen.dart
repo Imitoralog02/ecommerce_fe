@@ -173,9 +173,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: _buildCollectionCard(
-                        icon: Icons.bookmark_border_rounded,
-                        title: 'Outfit đã lưu',
-                        subtitle: '4 bản phối',
+                        icon: Icons.checkroom_outlined,
+                        title: 'Gợi ý phối đồ',
+                        subtitle: 'Khám phá theo dịp',
                         onTap: () => Navigator.push(
                           context,
                           AppRouter.page(

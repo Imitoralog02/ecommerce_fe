@@ -8,48 +8,43 @@ class MockPaymentMethodsRepository implements PaymentMethodsRepository {
     if (saved is! Map) return;
     try {
       final map = Map<String, dynamic>.from(saved);
+      final legacy = map['version'] != 2;
       _state = PaymentMethodsState(
-        cards: (map['cards'] as List).map((value) {
-          final card = Map<String, dynamic>.from(value as Map);
-          return PaymentCardEntity(
-            id: card['id'] as String,
-            bankName: card['bankName'] as String,
-            cardType: card['cardType'] as String,
-            lastFour: card['lastFour'] as String,
-            holderName: card['holderName'] as String,
-            expiry: card['expiry'] as String,
-            gradientValues: List<int>.from(card['gradientValues'] as List),
-            isDefault: card['isDefault'] as bool,
-          );
-        }).toList(),
-        momoLinked: map['momoLinked'] as bool,
-        zalopayLinked: map['zalopayLinked'] as bool,
-        deviceWalletEnabled: map['deviceWalletEnabled'] as bool,
+        cards: (map['cards'] as List)
+            .map((value) {
+              final card = Map<String, dynamic>.from(value as Map);
+              return PaymentCardEntity(
+                id: card['id'] as String,
+                bankName: card['bankName'] as String,
+                cardType: card['cardType'] as String,
+                lastFour: card['lastFour'] as String,
+                holderName: card['holderName'] as String,
+                expiry: card['expiry'] as String,
+                gradientValues: List<int>.from(card['gradientValues'] as List),
+                isDefault: card['isDefault'] as bool,
+              );
+            })
+            .where((card) => !legacy || !_isLegacySample(card))
+            .toList(),
+        momoLinked: !legacy && map['momoLinked'] == true,
+        zalopayLinked: !legacy && map['zalopayLinked'] == true,
+        deviceWalletEnabled: !legacy && map['deviceWalletEnabled'] == true,
       );
+      if (legacy) saveState(_state);
     } catch (_) {
-      // Keep the demo fixture when a prior local snapshot is invalid.
+      // Invalid local data must not recreate a card or a linked wallet.
     }
   }
 
   static const _key = 'demo_payment_methods_v1';
   final DemoPreferencesStore? _store;
-  PaymentMethodsState _state = const PaymentMethodsState(
-    cards: [
-      PaymentCardEntity(
-        id: 'sample-card-4242',
-        bankName: 'NÉORA Mock Bank',
-        cardType: 'Visa',
-        lastFour: '4242',
-        holderName: 'NEORA TEST',
-        expiry: '12/30',
-        gradientValues: [0xFF2C241E, 0xFF16120E],
-        isDefault: true,
-      ),
-    ],
-    momoLinked: true,
-    zalopayLinked: true,
-    deviceWalletEnabled: true,
-  );
+  PaymentMethodsState _state = const PaymentMethodsState();
+
+  static bool _isLegacySample(PaymentCardEntity card) =>
+      card.id == 'sample-card-4242' &&
+      card.bankName == 'NÉORA Mock Bank' &&
+      card.holderName == 'NEORA TEST' &&
+      card.lastFour == '4242';
 
   @override
   PaymentMethodsState getState() => _state;
@@ -58,6 +53,7 @@ class MockPaymentMethodsRepository implements PaymentMethodsRepository {
   void saveState(PaymentMethodsState state) {
     _state = state;
     _store?.write(_key, {
+      'version': 2,
       'cards': state.cards
           .map(
             (card) => {

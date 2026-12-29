@@ -61,7 +61,6 @@ class SettingsViewModel extends Notifier<UserSettings> {
       _save(state.copyWith(notifyPromotions: value));
   void setStylistNotifications(bool value) =>
       _save(state.copyWith(notifyStylist: value));
-  void clearCache() => _save(state.copyWith(cacheSizeMb: 0));
 }
 
 final settingsViewModelProvider =
