@@ -234,7 +234,8 @@ class AuthViewModel extends Notifier<AuthState> {
         return;
       }
       final current = ref.read(settingsViewModelProvider.notifier);
-      if (!identical(settings, current) || current.profileRevision != revision) {
+      if (!identical(settings, current) ||
+          current.profileRevision != revision) {
         return;
       }
       ref
