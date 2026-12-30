@@ -71,8 +71,16 @@ class RemoteAuthRepository implements AuthRepository {
   Future<Map<String, dynamic>> updateProfile({
     required String fullName,
     required String phone,
-  }) async =>
-      asMap(await api.put('/me', {'fullName': fullName, 'phone': phone}));
+    required String? birthday,
+    required String? gender,
+  }) async => asMap(
+    await api.put('/me', {
+      'fullName': fullName,
+      'phone': phone,
+      'birthday': birthday,
+      'gender': gender,
+    }),
+  );
 }
 
 class RemoteProductRepository

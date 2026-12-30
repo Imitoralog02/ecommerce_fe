@@ -108,11 +108,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showEditProfileSheet() {
+    final auth = ref.read(authRepositoryProvider);
+    final editingOwner = auth is RemoteAuthRepository ? auth.api.userId : null;
+    final editingVersion = auth is RemoteAuthRepository
+        ? auth.api.sessionVersion
+        : null;
     final nameCtrl = TextEditingController(text: _userName);
     final phoneCtrl = TextEditingController(text: _userPhone);
     final emailCtrl = TextEditingController(text: _userEmail);
     final birthdayCtrl = TextEditingController(text: _userBirthday);
     String selectedGender = _userGender;
+    bool saving = false;
 
     showModalBottomSheet(
       context: context,
@@ -194,8 +200,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 // Gender Selector
                 _buildFieldLabel('Giới tính'),
-                Row(
-                  children: ['Nữ', 'Nam', 'Khác'].map((g) {
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 8,
+                  children: ['Nữ', 'Nam', 'Khác', ''].map((g) {
                     final isSelected = selectedGender == g;
                     return GestureDetector(
                       onTap: () => setSheetState(() => selectedGender = g),
@@ -217,7 +225,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                         ),
                         child: Text(
-                          g,
+                          g.isEmpty ? 'Chưa cung cấp' : g,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: isSelected
@@ -238,44 +246,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: () async {
-                      try {
-                        await ref
-                            .read(settingsViewModelProvider.notifier)
-                            .updateProfile(
-                              UserProfile(
-                                name: nameCtrl.text.trim(),
-                                phone: phoneCtrl.text.trim(),
-                                email: emailCtrl.text.trim(),
-                                birthday: birthdayCtrl.text.trim(),
-                                gender: selectedGender,
+                    key: const ValueKey('profile-save'),
+                    onPressed: saving
+                        ? null
+                        : () async {
+                            setSheetState(() => saving = true);
+                            try {
+                              await ref
+                                  .read(settingsViewModelProvider.notifier)
+                                  .updateProfile(
+                                    UserProfile(
+                                      name: nameCtrl.text.trim(),
+                                      phone: phoneCtrl.text.trim(),
+                                      email: emailCtrl.text.trim(),
+                                      birthday: birthdayCtrl.text.trim(),
+                                      gender: selectedGender,
+                                    ),
+                                    expectedOwnerId: editingOwner,
+                                    expectedSessionVersion: editingVersion,
+                                  );
+                            } catch (error) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(this.context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Không lưu được hồ sơ: $error'),
+                                ),
+                              );
+                              return;
+                            } finally {
+                              if (ctx.mounted) {
+                                setSheetState(() => saving = false);
+                              }
+                            }
+                            if (!mounted || !ctx.mounted) return;
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: const Text(
+                                  'Đã cập nhật hồ sơ cá nhân thành công ✨',
+                                ),
+                                backgroundColor: AppColors.brandBlack,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                duration: const Duration(seconds: 2),
                               ),
                             );
-                      } catch (error) {
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(this.context).showSnackBar(
-                          SnackBar(
-                            content: Text('Không lưu được hồ sơ: $error'),
-                          ),
-                        );
-                        return;
-                      }
-                      if (!mounted || !ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text(
-                            'Đã cập nhật hồ sơ cá nhân thành công ✨',
-                          ),
-                          backgroundColor: AppColors.brandBlack,
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
-                    },
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.brandBlack,
                       foregroundColor: Colors.white,

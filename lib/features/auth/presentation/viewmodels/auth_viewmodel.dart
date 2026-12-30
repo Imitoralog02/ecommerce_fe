@@ -10,6 +10,7 @@ import '../../../wishlist/presentation/viewmodels/wishlist_viewmodel.dart';
 import '../../../orders/presentation/viewmodels/order_viewmodel.dart';
 import '../../../notifications/presentation/viewmodels/notification_viewmodel.dart';
 import '../../../settings/presentation/viewmodels/settings_viewmodel.dart';
+import '../../../settings/domain/services/profile_details.dart';
 import '../../../home/presentation/viewmodels/home_viewmodel.dart';
 import '../../../reviews/presentation/viewmodels/review_viewmodel.dart';
 import '../../../returns/di/return_api_providers.dart';
@@ -195,14 +196,10 @@ class AuthViewModel extends Notifier<AuthState> {
   void logout() {
     final repository = ref.read(authRepositoryProvider);
     if (repository is RemoteAuthRepository) {
-      unawaited(
-        repository
-            .logout()
-            .catchError((Object _) {})
-            .whenComplete(_invalidateSessionData),
-      );
+      unawaited(repository.logout().catchError((Object _) {}));
     }
     state = const AuthState();
+    _invalidateSessionData();
   }
 
   void _invalidateSessionData() {
@@ -223,12 +220,21 @@ class AuthViewModel extends Notifier<AuthState> {
 
   Future<void> _loadProfile(RemoteAuthRepository repository) async {
     final owner = repository.api.userId;
+    final version = repository.api.sessionVersion;
+    final settings = ref.read(settingsViewModelProvider.notifier);
+    final revision = settings.profileRevision;
     try {
       final profile = await repository.profile();
       if (!ref.mounted ||
           owner == null ||
           repository.api.userId != owner ||
+          repository.api.sessionVersion != version ||
+          profile['id'] != owner ||
           !repository.api.isAuthenticated) {
+        return;
+      }
+      final current = ref.read(settingsViewModelProvider.notifier);
+      if (!identical(settings, current) || current.profileRevision != revision) {
         return;
       }
       ref
@@ -237,6 +243,8 @@ class AuthViewModel extends Notifier<AuthState> {
             name: profile['fullName'] as String? ?? '',
             email: profile['email'] as String? ?? '',
             phone: profile['phone'] as String? ?? '',
+            birthday: ProfileDetails.birthdayFromApi(profile['birthday']),
+            gender: ProfileDetails.genderFromApi(profile['gender']),
           );
     } catch (_) {}
   }

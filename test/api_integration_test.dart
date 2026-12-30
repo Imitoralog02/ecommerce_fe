@@ -87,6 +87,8 @@ void main() {
         expect(jsonDecode(request.body), {
           'fullName': 'Lan Nguyễn',
           'phone': '0901234567',
+          'birthday': null,
+          'gender': null,
         });
         return jsonResponse({
           'id': 'u1',
@@ -96,9 +98,12 @@ void main() {
         });
       }),
     );
-    final updated = await RemoteAuthRepository(
-      client,
-    ).updateProfile(fullName: 'Lan Nguyễn', phone: '0901234567');
+    final updated = await RemoteAuthRepository(client).updateProfile(
+      fullName: 'Lan Nguyễn',
+      phone: '0901234567',
+      birthday: null,
+      gender: null,
+    );
     expect(updated['fullName'], 'Lan Nguyễn');
   });
 

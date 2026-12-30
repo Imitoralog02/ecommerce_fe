@@ -4,8 +4,11 @@ import '../../../auth/di/auth_providers.dart';
 import '../../../../core/network/remote_repositories.dart';
 import '../../di/settings_providers.dart';
 import '../../domain/entities/user_settings.dart';
+import '../../domain/services/profile_details.dart';
 
 class SettingsViewModel extends Notifier<UserSettings> {
+  int _profileRevision = 0;
+  int get profileRevision => _profileRevision;
   @override
   UserSettings build() => ref.read(settingsRepositoryProvider).load();
 
@@ -13,9 +16,18 @@ class SettingsViewModel extends Notifier<UserSettings> {
     required String name,
     required String email,
     required String phone,
+    String birthday = '',
+    String gender = '',
   }) {
+    _profileRevision++;
     state = state.copyWith(
-      profile: state.profile.copyWith(name: name, email: email, phone: phone),
+      profile: state.profile.copyWith(
+        name: name,
+        email: email,
+        phone: phone,
+        birthday: birthday,
+        gender: gender,
+      ),
     );
   }
 
@@ -24,16 +36,34 @@ class SettingsViewModel extends Notifier<UserSettings> {
     state = next;
   }
 
-  Future<void> updateProfile(UserProfile profile) async {
+  Future<void> updateProfile(
+    UserProfile profile, {
+    String? expectedOwnerId,
+    int? expectedSessionVersion,
+  }) async {
     final auth = ref.read(authRepositoryProvider);
     if (auth is RemoteAuthRepository) {
       final owner = auth.api.userId;
+      final version = auth.api.sessionVersion;
+      if (owner == null ||
+          !auth.api.isAuthenticated ||
+          (expectedOwnerId != null && owner != expectedOwnerId) ||
+          (expectedSessionVersion != null &&
+              version != expectedSessionVersion)) {
+        throw StateError('Phiên đăng nhập đã thay đổi');
+      }
+      final revision = ++_profileRevision;
       final updated = await auth.updateProfile(
         fullName: profile.name,
         phone: profile.phone,
+        birthday: ProfileDetails.birthdayForApi(profile.birthday),
+        gender: ProfileDetails.genderForApi(profile.gender),
       );
-      if (owner == null ||
+      if (!ref.mounted ||
+          revision != _profileRevision ||
           auth.api.userId != owner ||
+          auth.api.sessionVersion != version ||
+          updated['id'] != owner ||
           !auth.api.isAuthenticated) {
         throw StateError('Phiên đăng nhập đã thay đổi');
       }
@@ -41,7 +71,12 @@ class SettingsViewModel extends Notifier<UserSettings> {
         name: updated['fullName'] as String? ?? profile.name,
         phone: updated['phone'] as String? ?? profile.phone,
         email: updated['email'] as String? ?? state.profile.email,
+        birthday: ProfileDetails.birthdayFromApi(updated['birthday']),
+        gender: ProfileDetails.genderFromApi(updated['gender']),
       );
+      // The server owns remote profile data. Do not rewrite unscoped legacy keys.
+      state = state.copyWith(profile: profile);
+      return;
     }
     _save(state.copyWith(profile: profile));
   }

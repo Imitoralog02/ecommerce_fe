@@ -415,6 +415,7 @@ void main() {
             expect(request.url.path, '/api/v1/me');
             return Future.value(
               _json({
+                'id': 'restored',
                 'fullName': 'Restored User',
                 'email': 'restored@example.test',
                 'phone': '',

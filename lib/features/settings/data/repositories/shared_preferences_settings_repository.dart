@@ -58,9 +58,9 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       _preferences.setString(_profileNameKey, settings.profile.name);
       _preferences.setString(_profileEmailKey, settings.profile.email);
       _preferences.setString(_profilePhoneKey, settings.profile.phone);
+      _preferences.setString(_profileBirthdayKey, settings.profile.birthday);
+      _preferences.setString(_profileGenderKey, settings.profile.gender);
     }
-    _preferences.setString(_profileBirthdayKey, settings.profile.birthday);
-    _preferences.setString(_profileGenderKey, settings.profile.gender);
     _preferences.setBool(_biometricsKey, settings.enableBiometrics);
     _preferences.setBool(_twoFactorKey, settings.enableTwoFactor);
     _preferences.setBool(_notifyOrdersKey, settings.notifyOrders);
