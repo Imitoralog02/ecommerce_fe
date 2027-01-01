@@ -22,6 +22,7 @@ import '../../di/order_providers.dart';
 import '../../di/order_activity_providers.dart';
 import '../viewmodels/order_viewmodel.dart';
 import '../widgets/order_activity_cards.dart';
+import '../../../payment_methods/presentation/views/online_payment_screen.dart';
 
 class OrderDetailScreen extends ConsumerStatefulWidget {
   final OrderEntity order;
@@ -220,7 +221,25 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
             const SizedBox(height: 18),
 
             if (hasActivity) ...[
-              CodReceiptCard(orderId: _currentOrder.id),
+              if (_currentOrder.isOnlinePayment)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.account_balance_outlined),
+                    title: Text(_currentOrder.paymentMethod),
+                    subtitle: const Text(
+                      'Xem giao dịch và kiểm tra trạng thái thanh toán',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OnlinePaymentScreen(orderId: _currentOrder.id),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                CodReceiptCard(orderId: _currentOrder.id),
               const SizedBox(height: 18),
               OrderEventsCard(orderId: _currentOrder.id),
               const SizedBox(height: 18),

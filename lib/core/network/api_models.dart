@@ -195,7 +195,13 @@ OrderEntity orderFromApi(dynamic value, {AddressEntity? address}) {
     shippingAddress: shippingAddress,
     trackingNumber: data['trackingNumber'] as String?,
     estimatedDelivery: data['estimatedDelivery'] as String?,
-    paymentMethod: 'Thanh toán khi nhận hàng (COD)',
+    paymentMethod: switch (data['paymentType']) {
+      'SEPAY' => 'Thanh toán online qua SePay',
+      'SEPAY_SANDBOX' => 'SePay Sandbox (thử nghiệm)',
+      _ => 'Thanh toán khi nhận hàng (COD)',
+    },
+    paymentType: data['paymentType'] as String? ?? 'CASH_ON_DELIVERY',
+    inventoryState: data['inventoryState'] as String?,
     shippingType: switch (data['shippingType']) {
       'EXPRESS' => ShippingType.express,
       'STORE_PICKUP' => ShippingType.storePickup,

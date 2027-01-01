@@ -14,7 +14,7 @@ extension ShippingTypeDisplay on ShippingType {
   };
 }
 
-enum PaymentType { creditCard, applePay, momo, zalopay, cashOnDelivery }
+enum PaymentType { creditCard, applePay, momo, zalopay, cashOnDelivery, sepay }
 
 class CheckoutSelection {
   final ShippingType shippingType;

@@ -2,6 +2,386 @@
 
 Repository: D:\app\admin\AndroidStudioProject\ecommerce_fe
 
+## Active task: Backend SePay Production enabled; portal IPN sync pending
+
+User explicitly asked to diagnose sepay=false and configure real payment while
+preserving existing data/wallet/coins. New authorization includes backend.env
+configuration and Payment reload, superseding earlier frontend-only constraints.
+Backend actual root D:\app\srcvscode\ecommerce_be, separate handoff updated there.
+No agents/commit/push; clean-code-context absent, supplied continuity followed.
+
+Cause confirmed: LIVE IPN secret equaled historic sandbox IPN secret and was URL
+shaped. Backend configured(PRODUCTION) rejects realm-key collision; enabled,
+environment and merchant were already correct. Fresh live provider GET for random
+nonexistent invoice: invalidBasic401/configuredBasic404, publicGateway200.
+Changed ONLY SEPAY_PRODUCTION_IPN_SECRET to random32bytes/64hex in ignored.env;
+other settings/keys preserved, no secrets displayed. Backed up original private
+dotenv and runtime evidence. Ran existing guarded preflight/restart helper against
+same immutable tested Payment JAR. Payment38028 replaced28564; other8 identities
+unchanged, including Order12888. Do not use stale old manager to manage them.
+
+Verified: ALL9UP; Payment/localGateway/publicGateway codtrue/sepaytrue/
+sepaySandboxfalse/environmentProduction. Public wrong IPN key401; newLIVE and
+historicSandbox key + EMPTYbody400 (auth/forwarding only, no real paid callback).
+Financial counts unchanged:14COD,3oldSandbox attempts,0Production attempts.
+No real order/payment/fake paid IPN, migration, seed, reset, app restart or install.
+
+Evidence .dart_tool/sepay-live-enable/current.json -> owned run
+7732a404-e3ac-4c0b-94f3-964bc17edffc. Fresh7DB+Redis backup
+b20270101174903934-dada5500, restore-verified in owned temporary resources; root
+has no notifications/schedule/old backups to prune. Compared87tables/1697rows and
+17carts: all original rows except2Payment attempt scheduler next_check_at values
+unchanged; all17carts exact. Restored Payment backup into own no-network PG,
+all6business tables/37rows unchanged excluding ONLY next_check_at; environment
+and every financial column included. Owned audit container removed by exact
+identity/labels. All normal Android app persistent bytes and install identity
+exact; ALL3wallet/coin/history blobs exact. Normal app untouched throughout.
+Reports: configuration-result, connection-before, activation-verification,
+financial-preservation, app-preservation-result; private originals/snapshots.
+
+REMAINING: User must synchronize NEW server IPN secret to SePay LIVE portal:
+Cổng thanh toán > Cấu hình > IPN; auth SECRET_KEY, same local.env variable
+SEPAY_PRODUCTION_IPN_SECRET, callback public origin + /api/v1/payments/sepay/ipn.
+Portal update not performed/verified yet. Backend readiness true does not prove
+real merchant paid delivery. Need dedicated IAB login/config manual takeover;
+never request passwords/keys in chat. Prior native Chrome rejection must not be
+retried/bypassed via unrelated browser tabs/cookies/protocol. No real-money
+transaction until user agrees actual amount and personally confirms at bank.
+Backend canonical portal-ipn-pending.json records this pending synchronization.
+No source feature changes this turn; prior504tests/analyze/APK remain evidence
+for installed frontend, not rerun in config-only task. Saved context is not new
+authorization for bank authentication or a real-money charge.
+
+## Historical task: SePay Production frontend and bank-payment flow
+
+User is migrating backend to real payments and removing sandbox checkout.
+Initially requested true buyer-bank linking/authentication, opening banking app
+with amount/memo. Clarified they have ONLY SePay Payment Gateway, no bank-link
+API/SDK. User explicitly chose: allow real payment through SePay first, without
+buyer account linking. Do not build fake saved-bank/link states or promise all
+banks support autofill. All merchant-supported banks remain selected on SePay.
+
+Read current backend source/docs and its handoff (separate concurrent Production
+work): methods now expose cod/sepay/sepaySandbox/sepayEnvironment; orders accept
+SEPAY, existing sandbox history retained. No buyer-bank linking endpoint or
+direct bank deeplink payload in API. Official SePay checkout supports one-time
+hosted payment. Official VietQR docs have bank/platform-specific deeplink and
+autofill support, but this app has no server-verified recipient/memo or integration
+for that route. No direct bank deeplink implemented or buyer credentials stored.
+
+Frontend edits: PaymentType.sepay replaces selectable sandbox; RemoteCheckout
+sends SEPAY, server quotes/selected revisions/idempotency unchanged. Available
+methods parser supports new schema and enables Production ONLY if sepaytrue,
+sandboxfalse/environmentProduction; missing/legacy/conflicting readiness stays
+disabled. Rechecks before order and before browser launch. Order mapping treats
+SEPAY as online and displays proper method; historical SEPAY_SANDBOX still online,
+readable, never becomes COD/Production and cannot start new sandbox payment.
+Online option/screen/settings use real-payment text, hosted bank-transfer guide,
+clear linking unavailable status, no fake account forms or autofill guarantee.
+Existing session fences, UUID persistence, expiry/refund/poll/resume and cart/
+wallet separation retained. No wallet/xu persistence or migration changed.
+
+Paths: lib/core/network/{api_models,remote_repositories}.dart;
+lib/features/checkout/{domain/entities/checkout_selection.dart,
+domain/usecases/place_order_use_case.dart,data/repositories/mock_checkout_repository.dart,
+presentation/viewmodels/checkout_viewmodel.dart,presentation/views/checkout_screen.dart};
+orders entity/detail; payment_methods online entity/repository/option/screen/settings;
+test/online_payment_test.dart; docs/online-payment.md, README/API_STATUS/ROADMAP.
+Preserved prior uncommitted online-payment implementation and unrelated changes.
+clean-code-context skill absent at expected repository/home paths; followed user
+continuity workflow directly. No agents, commits/push or backend writes/restarts.
+
+Completed checks:29 targeted payment/mock/wallet UI tests PASS, including4new
+Production regressions (legacy/sandbox/conflicting readiness, malformed schema,
+historical sandbox read-only and readiness change before browser). Flutter analyze
+clean/60.6s; ALL504 unit/widget tests PASS/46s, format225files unchanged and
+diff check clean. Built devDebug android-x64 APK/36.6s, SHA256
+A48EF11F91A5DB4541C3DA5315F01947E44E5F67EF1F95C5DDB63D8EFF61D93F,
+build/app/outputs/flutter-apk/app-dev-debug.apk. This is a local dev app using
+the backend-selected payment environment, not a signed store Production release.
+Logs build/sepay-production-{targeted,analyze,tests,apk}.log.
+Read-only live Gateway: codtrue/sepayfalse/sepaySandboxfalse/environmentProduction.
+Backend Production IPN configuration remains a separate pending task, do not
+restart or edit its snapshots/env from frontend. No merchant order/charge created.
+
+Normal emulator app UPDATED successfully using prior explicit payment-task app
+install authorization. Fresh guarded install-r on emulator-5554, same package
+com.ecommerce.app.ecommerce_fe/certificate/version-compatible/UID10213 and first
+install time. Original APK + persistent app tar backed up BEFORE update; every
+persistent byte exact immediately after install before launch. Launched new app;
+authenticated with SAME fresh pre-update owner, no login entered. ALL3 wallet/
+coin/history preference blobs remain byte-exact after launch. No clear/uninstall,
+normal logout, token restoration or data migration. No native bank-app launch.
+Private evidence: .dart_tool/sepay-production-ui/current.json points to owned run
+with release.json, install-result.json, acceptance-result.json and private data
+snapshots/backup. Never print/share preferences, session IDs or private backups.
+VM WebSocket measurement failed before install (no device update performed on
+failed tries); HTTP VM protocol metadata read succeeded, fresh baseline captured
+before actual guarded install and matched after launch. No full token read/stored.
+
+Work completed for agreed hosted-checkout scope. Remaining: user's separate
+backend config must make sepaytrue/production before real checkout can be used.
+Bank-account linking and direct app-call-app/autofill require official API/SDK
+integration and on-device acceptance; user agreed to defer buyer linking.
+No real payment or native bank-app autofill acceptance claimed. Saved context
+does not authorize bank authentication/OTP or a real-money charge.
+
+## Historical task: SePay sandbox verification and normal app update
+
+User authorized connection/IPN verification, normal app update and sandbox
+checkout, preserving existing data, wallet/coins and normal login. No production
+money, normal uninstall/clear/logout, commits/push or agents. clean-code-context
+skill still absent at repository/Codex-home paths; supplied continuity workflow
+applied directly. Backend is separate at D:\app\srcvscode\ecommerce_be.
+
+Normal app update COMPLETED on emulator-5554, 2027-01-01. Installed the previously
+tested online-payment devDebug APK using install-r, SHA256
+E1E76D9F29CE6E49503D7A8D64097A2BA2C88084158ED9174FB61954C8BA2722.
+Package com.ecommerce.app.ecommerce_fe, UID10213, signing key and first-install
+time preserved. Exact persistent-data digest matched immediately after install,
+before launch. Original APK and app tar backed up privately. App then launched;
+VM metadata confirmed authenticated with same account as prior verified rollout,
+without reading token value. All3 wallet preference blobs remained byte-exact
+after launch, including balances/coins/history. No normal logout or data restore.
+No source implementation changes or suite rerun in this continuation; prior
+500 tests/analyzer/build are historical evidence for the installed artifact.
+
+Evidence (ignored/private): .dart_tool/sepay-app-live/current.json points to
+baabd5a5-79d2-4f03-ae03-1391f0d5111e with install-result.json,
+app-session-result.json, wallet-preservation-result.json, baseline tar/APK and
+private snapshots. Do not print/share preferences, tokens or private receipts.
+Install helper originally rejected adb pull progress stderr before installation;
+fixed exit-code handling, then successful guarded install. No repeat needed.
+
+Backend preflight: all9 services UP, merchant test-key format enabled. Actual
+.env still had URL-shaped SEPAY_IPN_SECRET; .env.example credentials empty.
+Only merchant secret key differed from prior Payment runtime environment.
+FOLLOWUP2027-01-01T13:50Z: user reported done and requested another test. Re-read
+actual on-disk D:\app\srcvscode\ecommerce_be\.env: modification time still
+13:17:52.059Z, IPN secret still URL-shaped and equal to prior runtime snapshot.
+No corrected IPN value observed. Asked async whether file was saved at exact
+path or edited elsewhere; answer pending. Never ask for secret in chat.
+
+Read-only connection checks on current env: all9UP, local methods COD/SePaytrue,
+public methods200, wrong IPN key401, configured key + empty body400, merchant
+provider GET for nonexistent invoice404 (not401/403). Empty-body IPN probe is
+only authentication forwarding evidence, not a successful payment callback.
+No restart or new transaction in followup. Did not reload mismatched/pending
+configuration. Re-read normal app preferences afterward: all3 original wallet/
+coin blobs still EXACT. Connection evidence in same ignored run directory:
+connection.json and connection-followup-result.json. probe.mjs now performs all
+read-only checks even if URL-shaped secret, records that flag and providerHTTP.
+Await clarification of saved file before dependent reload/new sandbox test.
+
+Earlier separate backend sandbox acceptance captured249000VND and confirmed
+Order via provider QUERY reconciliation, then cancelled its own QA order and
+released stock; refund REVIEW_REQUIRED. This is historical backend evidence,
+NOT the requested new native checkout or successful HTTP IPN delivery.
+Actual IPN delivery remains unproved. Payment is live bootRun/unmanaged,
+not an old manager JAR; identify exact PID/creation/arguments before restarting
+only Payment after corrected env. Other8 services and shared secrets unchanged.
+Existing Cloudflare tunnel present; no duplicate tunnel. Do not run stale manager
+or helpers that read old frozen payment-environment.private.json.
+
+Next after user reports done: validate current env without exposing values;
+reload only verified Payment process if required; check local/public readiness,
+wrong IPN key401 and configured key400 on empty body (auth check only). Create
+fresh guarded backend preservation baseline and use isolated .e2e QA app/account
+for actual native online checkout and provider sandbox capture. Distinguish HTTP
+IPN from query fallback, verify Payment/Order, clean only own QA cart/order/stock,
+retain audit/refund-review records, remove only .e2e. Never use plain flutter test
+integration_test against normal package; use guarded native runner. Keep exact
+installed normal APK/artifact and wallet/session integrity through QA.
+Dedicated IAB browser only if merchant UI is needed. Earlier backend workflow
+native Chrome action was auto-review rejected due unrelated YouTube tab; do not
+retry through another native/browser-protocol path. Portal login requires user
+manual auth/takeover. Saved context grants no new external authorization.
+
+## Historical task: SePay configuration guidance, read-only checks
+
+User asked for setup/test instructions. Re-read actual backend guide/controller/
+SePay readiness and manager behavior, plus official SePay sandbox/IPN and
+Cloudflare Quick Tunnel docs. No config edit, tunnel launch, runtime restart,
+merchant/account action or transaction. Current live Gateway methods now returns
+codtrue,sepaySandboxtrue, superseding the earlier false observation below.
+Payment listener39204 is bootRun/unmanaged, not the JAR described by older active
+manager pointer. cloudflared installed and one process already runs; don't start
+another tunnel/service blindly. .env enabled/test-key-format/merchant-presence
+checks pass without printing credentials. IPN secret is URL-shaped: tell user
+to replace with private random secret and configure identical SECRET_KEY value
+on merchant IPN; callback URL belongs in IPN URL, not secret. Readiness alone
+does not establish valid merchant credentials, IPN delivery or captured payment.
+No live provider acceptance was run. Keep keys out of chat/Git/.env.example.
+Restart only the user's Payment bootRun after private config; if reverting to
+manager, frozen snapshot still needs guarded rollout rather than manual edits.
+App needs new native APK for url_launcher. Guide docs/online-payment.md remains
+canonical. No agents/commit/push/app changes in this instructions-only turn.
+
+## Latest task: online checkout matched to existing Payment backend
+
+User asked to add online payment and read backend for compatibility. Actual
+backend now9services/7DB, Payment service8088 supports SePay sandbox only.
+Read actual PaymentController/Service/SePaySandbox, OrderResponse/Pricing/
+OnlinePaymentCoordinator and docs/inventory-payment.md; older flutter API
+contract's COD-only wording is stale. No backend source/runtime/secret change.
+Read-only live GET Gateway/payments/methods returned codtrue,sepaySandboxfalse.
+Merchant live acceptance is blocked until server sandbox configuration is ready;
+did not enable provider or inspect merchant secret values. No real transaction.
+
+Added online_payment entity/repository/providers/attempt store/ViewModel/screen/
+option under features/payment_methods. Checkout reads readiness and only allows
+SEPAY_SANDBOX when available; rechecks before create. Sends matching paymentType,
+selected cart IDs/revisions and server quote; existing pending-order recovery
+still applies. Online PENDING keeps cart via read-only refresh, no demo wallet
+deduction/reward or local removal. OrderEntity/API mapping preserves method and
+inventoryState; detail uses online entry instead of COD receipt. Can resume from
+order detail; deadline15min from order creation matches backend. Poll5s only while
+screen foreground, resume checks server; browser redirect/open is never proof
+of success. Refund review distinct from refunded, success validates VND/amount.
+
+Native url_launcher6.3.3 opens HTTPS backend checkout-token bridge in external
+browser only on click; no bearer/key in URL and no direct form signing in app.
+UUID4.6.0 moved dev→runtime; SharedPreferences owner/order key persists before
+checkout POST, retries/restarts reuse it. Main adds only attempt-store override;
+existing wallet override/features unchanged. Owner/sessionVersion and generation
+fences stop late response/browser launch after logout/account change. Added
+checkout owner fences around async readiness/persist steps. Failure/disabled,
+expired, unreserved, paid/refund and invalid URL cases do not launch a new charge.
+
+17 new HTTP/browser/unit/widget regression cases in test/online_payment_test.dart;
+updated payment cleanup widget to ProviderScope. Initial targeted53tests passed;
+full suite initially499tests passed; added actual lifecycle/resume regression,
+corrected its invalid paused→resumed fixture sequence to the full Flutter state
+sequence. Final500tests pass,17payment tests pass, analyzer clean/11.1s and
+devDebug APK built/28.9s. Initial curly-brace lints corrected. Final format283
+files/diff check clean. Logs build/online-payment-{analyze-final,tests-final,
+contract-final,apk-final}.log. APK build/app/outputs/flutter-apk/app-dev-debug.apk
+SHA256 E1E76D9F29CE6E49503D7A8D64097A2BA2C88084158ED9174FB61954C8BA2722.
+On verified paid+confirmed transition, read-only cart reconciliation also waits
+for backend's async cart-consume worker; cancelled/unpaid only refresh.
+No Android install/run/clear/logout/native E2E,
+no API/business write, financial transaction, DB/migration or backend restart.
+Plugin native change needs a newly installed build before device use; current
+user app unchanged. Generated Linux/macOS/Windows registrants updated normally.
+No unrelated dependency upgrade. README/API_STATUS/ROADMAP and
+docs/online-payment.md describe exact contract, sandbox-only status and safe
+server configuration names. docs/mock-data-audit remains historical cleanup.
+
+Started with pre-existing dirty PROJECT_CONTEXT only, preserved it. No agents,
+commit/push/PR; clean-code-context absent at expected paths, direct continuity
+workflow followed. Source implementation and checks complete; user can configure
+private merchant/public HTTPS/IPN on backend for real sandbox acceptance.
+Do not use production money/keys, fake success, old retired7service manager or
+manually modify frozen runtime snapshots. NÉORA wallet/coins remain local demo.
+
+## Rollout completed: normal profile-sync app installed after backend
+
+User authorized backend-first then normal app install-r, profile verification and
+data/wallets/coins/session preservation. Supersedes older no-install/deploy notes.
+No agents; clean-code-context absent, supplied continuity workflow followed.
+Normal devDebug x64 app now runs b41e00295ffbad7293b85862d455f0a7ab2216fc,
+APK SHA256 17B10823B12520637103239C696579DFDB6E4070A9943255728ADCBF3AF26004.
+Built privately from git archive; package com.ecommerce.app.ecommerce_fe,
+certificate/versionCode checked against installed original. install-r retained
+UID10213,first-install time,Keystore and all persistent bytes before launch.
+No normal clear/uninstall/logout or credential/key/signing/config replacement.
+
+After launch and a second actual force-stop/reopen, same account restored,
+live /me200 includes details and app UserSettings profile matches birthday/
+gender/email. Verification reads VM heap only: expression evaluation on direct
+APK lacks compilation service, not an app defect. Notifier→element→AsyncData→
+Record→UserSettings traversal fixes measurement. Never print/store access token.
+Expected extracted kernel/cache and Android install markers changed with APK;
+verified kernel against APK ZIP and markers against package version/update time.
+Do not mistake these generated code/metadata files for lost user preferences.
+Remote DOB/gender remain server-owned; original ownerless legacy keys retained
+unchanged, no auto-upload into real account. QA form saves tested on separate
+.e2e/new7JAR/empty DBs, official native driver true twice; QA package removed.
+
+Backend6b2c5b5/V10 active on8080-8086 via explicit task managed state/wrapper
+(see backend context); old default manager remains stopped. Main app points to
+original dev API10.0.2.2:8080. No canonical build/signing/global Flutter changes.
+Evidence pointer backend .local-runtime/profile-rollout/current.txt owner
+f6e287d48d5a49c08638e193b34fa390. final.json, backend-verification.json,
+normal-result.json, normal-cold-restart.json, native-result.json and cleanup.json.
+Original sessions retained with valid active refresh successor; natural original
+consumptions=1,new rows=3. Never restore
+tokens from old data tar.3wallet JSON blobs/cash/coins/transaction histories and
+all original preferences/viewed identity/order unchanged.68business tables'
+original data preserved (Auth user projection excludes only new null columns;
+9old Flyway rows exact, V10 added once). No main profile writes during QA.
+Owned QA Node/7JVMs/3containers/ports,private Gradle daemon/source/build/JAR
+copies/QA APK/credentials cleaned. Main managed release/env/logs, before5DB+
+Redis verified backup, original APK/app tar and rollback classpath357files kept
+private. No secrets/logs/backups committed or pushed. README/roadmap/crash log
+and canonical Flutter build artifacts preserved. No new source commit/push.
+
+Next: no app-rollout blocker. No production/release deployment or email/OTP,
+notification preference sync or wallet backend changes in this task.
+
+## Publication completed: account profile synchronization
+
+User authorized scoped profile source/tests/guide commit/push and exact-SHA
+GitHub CI fixes, preserving current app/data/wallets/coins/login. No deployment,
+app installation,service restart or agents. clean-code-context absent;
+supplied continuity rules followed.11paths published as feature commit
+8d8dd8cbfb15e3b444f0c51d7d2c9c008319a87b. Initial CI52785079643 failed one
+AuthViewModel condition line wrap. Formatting-only fix committed/pushed as
+b41e00295ffbad7293b85862d455f0a7ab2216fc; Dart3.12 full275-file check passes.
+Final Flutter CI52786740253 success on that exact remote main SHA: format,
+analyze,483tests,9native runner guards and dev debug APK build. No workflow
+config/signing/dependency change. Backend prerequisite6b2c5b5 also published,
+CI52785068984 successful with332tests/Checkstyle/7JAR; no main V10 deployment.
+
+Reviewed hashes match except the verified formatting fix. PROJECT_CONTEXT kept
+local as continuity rather than mixing past history into the feature commits.
+Private receipt pointer in backend .local-runtime/profile-publication/current.txt,
+owner0a135c1d2f48412c980310d7d7103452: hashes,commits/runs/jobs/logs,initial
+failure/fix and final preservation. No credentials,APKs/private fixtures published.
+Normal package/UID/install/local files/wallets/coins/login and build APKs remain
+unchanged.68business tables/cart/all original sessions,7main services/.env also
+preserved; exact natural refresh counts in preservation.json. Native A/B/restart
+results below remain previous QA-only evidence, not a new hosted emulator run.
+No new local build or app QA resources were needed for source publication.
+
+Next: coordinated Auth V10-before-Flutter rollout only when requested. Normal
+installed APK/backend/database remain pre-feature. No publication blocker.
+Notification preferences,SMTP/OTP and wallet backend remain separate work.
+
+## Current task completed: account-owned birthday/gender profile synchronization
+
+User requested profile sync plus isolated QA account switching/reopen while
+preserving normal app/data/wallets/coins/login. No normal deployment, commit/push
+or agents. clean-code-context absent; supplied continuity workflow followed.
+
+Applied10 source/test paths after initial HEAD/hash guards, exactly matching
+tested private source. RemoteAuthRepository sends nullable birthday/gender;
+ProfileDetails validates DD/MM/YYYY/ISO calendar and enum without timezone
+conversion. Remote profile is server-owned, never imports/writes ownerless
+legacy personal keys. Settings/Auth guard owner,session,form and revision;
+late GET/PUT/logout cannot overwrite switched identity or a newer saved profile.
+Form prevents double save and supports null clearing; Wrap fixes narrow layout.
+Nine regression cases added plus API/startup fixture updates. Guide is
+docs/profile-sync.md, native target integration_test/profile_sync_test.dart.
+
+483unit/widget tests pass, analyzer clean,9native-runner guards pass. QA native
+official driver passes both stages: actual A/B form saves, switching, separate
+client read, force-stop/reopen SAME APK/UID with secure A session/profile
+restore; B distinct and4wallet/transaction fixtures unchanged. Backend332tests/
+75suites plus Checkstyle/7JAR passed on disposable databases (see backend context).
+
+QA app/7service stack/containers,owned idle launcher and temporary source/build/
+credential files cleaned. Evidence is backend ignored pointer
+.local-runtime/profile-sync/current.txt owner ff049d7019934e4a9a3fd8cd750bbb72.
+Normal package/UID/install/local files/wallets/coins/login and canonical build
+APKs unchanged;68business tables/cart/sessions,7main services/.env unchanged.
+Canonical Android signing/config/global Flutter settings not edited.
+
+Backend source V10 and Flutter source are ready; normal Auth runtime/database
+and installed normal APK still pre-task. Next: scoped review/publication and
+Auth-before-Flutter rollout when requested. No new GitHub Actions run claimed.
+No notification preference sync, SMTP/OTP or wallet backend work in this task.
+
 ## Publication: local-data upgrade acceptance assets
 
 User now explicitly authorizes committing/pushing the native upgrade tests and

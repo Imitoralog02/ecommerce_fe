@@ -6,6 +6,9 @@ import '../../domain/repositories/checkout_repository.dart';
 class MockCheckoutRepository implements CheckoutRepository {
   @override
   Future<OrderEntity> placeOrder(CheckoutRequest request) async {
+    if (request.selection.paymentType == PaymentType.sepay) {
+      throw UnsupportedError('SePay requires the backend');
+    }
     await Future<void>.delayed(const Duration(milliseconds: 900));
     final quote = request.quote;
     return OrderEntity(
@@ -26,6 +29,9 @@ class MockCheckoutRepository implements CheckoutRepository {
         PaymentType.momo => 'MoMo (mô phỏng)',
         PaymentType.zalopay => 'ZaloPay (mô phỏng)',
         PaymentType.cashOnDelivery => 'Thanh toán khi nhận hàng (COD)',
+        PaymentType.sepay => throw UnsupportedError(
+          'SePay requires the backend',
+        ),
       },
       shippingType: request.selection.shippingType,
       couponCode: request.couponCode,

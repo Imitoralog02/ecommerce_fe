@@ -1,5 +1,12 @@
 # Trạng thái frontend và API NÉORA
 
+Cập nhật thanh toán online: đã nối SePay Production, gửi `SEPAY` theo Payment/
+Order API; readiness, checkout idempotent, trình duyệt ngoài, trạng thái/resume
+và lịch sử đơn online. Không tạo sandbox mới, lịch sử thử nghiệm vẫn giữ.
+Runtime local/public: sepay=true/sandbox=false/environment=production sau khi sửa
+khóa IPN; còn đồng bộ khóa trên SePay LIVE, chưa nghiệm thu thu tiền thật. Chưa có liên kết tài khoản người mua
+hoặc deeplink ngân hàng trực tiếp. Xem [hướng dẫn](docs/online-payment.md).
+
 ## Nghiệm thu hiện tại — 29/12/2026 UTC
 
 464 unit/widget tests,9 native-runner guards, format/analyze và APK debug đạt.
@@ -74,7 +81,7 @@ repository của luồng COD bằng Remote repositories.
 | --- | --- |
 | Thực hiện hoàn tiền/đổi hàng | Yêu cầu và tiến độ đã có API; trang ecommerce_admin đã nối xử lý, ảnh minh chứng và ghi nhận vận đơn/giao dịch đã thực hiện. Chưa tự chuyển tiền, thu hồi/gửi hàng hay điều chỉnh tồn kho. |
 | Chat/stylist | Tab Chatbot gọi POST /chatbot/messages qua backend Google Gemini và đã nghiệm thu live. Hội thoại trong bộ nhớ, có ngữ cảnh và nút điều hướng; không tự sửa tài khoản/đơn. Stylist mẫu cũ vẫn mô phỏng; ticket nhân viên giữ API riêng. Xem docs/chatbot.md cho cấu hình và giới hạn. |
-| Thanh toán điện tử | Hiện chỉ hỗ trợ COD. Màn phương thức thanh toán không còn form thẻ hoặc thao tác liên kết ví giả; thẻ/Apple Pay/MoMo/ZaloPay hiển thị chưa hỗ trợ. Repository demo khởi tạo rỗng, dọn đúng thẻ mẫu cũ và bỏ trạng thái tự liên kết. |
+| Thanh toán điện tử | Đã nối SePay Production theo readiness của Payment service, gửi SEPAY, checkout UUID idempotent và trạng thái attempts/refunds. Backend đã bật Production, còn đồng bộ IPN key trên portal LIVE; COD vẫn dùng được. Chưa nghiệm thu thu tiền thật, liên kết tài khoản người mua, deeplink ngân hàng trực tiếp hoặc Apple Pay/MoMo/ZaloPay. Không có form thẻ/liên kết ví giả. |
 | Ví xu/hội viên/điểm danh/quà | Profile → Tiện ích: kích hoạt ví nhận 100.000đ demo một lần, điểm danh 100 xu/ngày (tương đương 100đ demo). Số dư/lịch sử lưu riêng theo tài khoản trên thiết bị; chưa có loyalty/wallet API, thanh toán/rút/chuyển tiền. Kho voucher vẫn đọc mã ưu đãi API. |
 | Tìm kiếm ảnh | So khớp asset mẫu; chưa có nhận diện ảnh. |
 | Push/cài đặt thông báo | Chưa có token thiết bị/FCM/APNs; công tắc lưu trên máy. |

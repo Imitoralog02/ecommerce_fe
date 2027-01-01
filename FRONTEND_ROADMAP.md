@@ -1,5 +1,13 @@
 # Lộ trình hoàn thiện frontend NÉORA
 
+Cập nhật online payment: frontend đã nối SePay Production theo backend9service,
+tạo đơn SEPAY, checkout idempotent, mở trình duyệt và xác minh trạng thái server.
+Đã bỏ lựa chọn sandbox mới, giữ lịch sử cũ và xử lý hoàn tiền cần rà soát.
+Backend Production đã bật, còn đồng bộ IPN key trên SePay LIVE và nghiệm thu
+thu tiền thật. Liên kết tài
+khoản người mua và deeplink ngân hàng trực tiếp cần API/SDK riêng, chưa tích hợp.
+Xem [hướng dẫn](docs/online-payment.md). Ví NÉORA/xu giữ nguyên.
+
 Cập nhật dọn mock29/12/2026: đã bỏ lịch sử/xu hướng tìm kiếm được điền sẵn,
 thẻ/liên kết ví điện tử mẫu và con số “4 bản phối”; Profile chuyển thành lối mở
 “Gợi ý phối đồ”, thanh toán hiện đúng phạm vi COD. Xóa17 widget không tham chiếu,

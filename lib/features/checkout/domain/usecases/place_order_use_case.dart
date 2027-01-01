@@ -62,6 +62,7 @@ class PlaceOrderUseCase {
 
     final paymentAvailable = switch (selection.paymentType) {
       PaymentType.cashOnDelivery => true,
+      PaymentType.sepay => serverPricing,
       PaymentType.applePay => paymentMethods.deviceWalletEnabled,
       PaymentType.momo => paymentMethods.momoLinked,
       PaymentType.zalopay => paymentMethods.zalopayLinked,

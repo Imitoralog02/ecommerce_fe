@@ -13,6 +13,8 @@ import '../../../cart/domain/entities/cart_snapshot.dart';
 import '../../../cart/presentation/viewmodels/cart_viewmodel.dart';
 import '../../../payment_methods/presentation/viewmodels/payment_methods_viewmodel.dart';
 import '../../../payment_methods/presentation/views/payment_methods_screen.dart';
+import '../../../payment_methods/presentation/views/online_payment_screen.dart';
+import '../../../payment_methods/presentation/widgets/online_payment_option.dart';
 import '../../../orders/presentation/viewmodels/order_viewmodel.dart';
 import '../../../wallet/presentation/viewmodels/wallet_viewmodel.dart';
 import '../../domain/entities/checkout_quote.dart';
@@ -97,6 +99,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     final realOrder =
         ref.read(checkoutRepositoryProvider) is RemoteCheckoutRepository;
+    if (realOrder && order.isOnlinePayment) {
+      Navigator.pushReplacement(
+        context,
+        AppRouter.page(builder: (_) => OnlinePaymentScreen(orderId: order.id)),
+      );
+      return;
+    }
     Navigator.pushReplacement(
       context,
       AppRouter.page(
@@ -124,6 +133,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final selected = ref.read(checkoutViewModelProvider).paymentType;
     final available = switch (selected) {
       PaymentType.cashOnDelivery => true,
+      PaymentType.sepay => true,
       PaymentType.creditCard => methods.cards.isNotEmpty,
       PaymentType.applePay => methods.deviceWalletEnabled,
       PaymentType.momo => methods.momoLinked,
@@ -481,6 +491,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           : strings.paymentUnavailableLabel,
                     ),
                   ],
+                  if (remoteMode) ...[
+                    const SizedBox(height: 10),
+                    OnlinePaymentOption(
+                      selected: checkoutState.paymentType == PaymentType.sepay,
+                      onSelected: checkoutState.isProcessing
+                          ? null
+                          : () =>
+                                checkoutNotifier.setPayment(PaymentType.sepay),
+                    ),
+                  ],
                   const SizedBox(height: 22),
 
                   // 4. Đơn hàng của bạn (compact items + note)
@@ -699,6 +719,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           _buildPaymentBar(
             totalText: totalText,
             isProcessing: checkoutState.isProcessing,
+            online: checkoutState.paymentType == PaymentType.sepay,
             onPlaceOrder: canPlaceOrder ? _processPayment : null,
           ),
         ],
@@ -709,6 +730,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget _buildPaymentBar({
     required String totalText,
     required bool isProcessing,
+    required bool online,
     required VoidCallback? onPlaceOrder,
   }) => Container(
     key: const ValueKey('checkout-payment-summary'),
@@ -776,9 +798,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Đặt hàng →',
-                        style: TextStyle(
+                    : Text(
+                        online ? 'Tạo đơn và thanh toán →' : 'Đặt hàng →',
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),

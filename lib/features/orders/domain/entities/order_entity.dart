@@ -71,6 +71,10 @@ class OrderEntity {
   final String? trackingNumber;
   final String? estimatedDelivery;
   final String paymentMethod;
+  final String paymentType;
+  final String? inventoryState;
+  bool get isOnlinePayment =>
+      paymentType == 'SEPAY' || paymentType == 'SEPAY_SANDBOX';
   final ShippingType shippingType;
   final String? couponCode;
   final int coinReward;
@@ -96,6 +100,8 @@ class OrderEntity {
     this.trackingNumber,
     this.estimatedDelivery,
     this.paymentMethod = 'Thanh toán khi nhận hàng (COD)',
+    this.paymentType = 'CASH_ON_DELIVERY',
+    this.inventoryState,
     this.shippingType = ShippingType.standard,
     this.couponCode,
     this.coinReward = 0,
@@ -140,6 +146,8 @@ class OrderEntity {
     String? trackingNumber,
     String? estimatedDelivery,
     String? paymentMethod,
+    String? paymentType,
+    String? inventoryState,
     ShippingType? shippingType,
     String? couponCode,
     int? coinReward,
@@ -160,6 +168,8 @@ class OrderEntity {
       trackingNumber: trackingNumber ?? this.trackingNumber,
       estimatedDelivery: estimatedDelivery ?? this.estimatedDelivery,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      paymentType: paymentType ?? this.paymentType,
+      inventoryState: inventoryState ?? this.inventoryState,
       shippingType: shippingType ?? this.shippingType,
       couponCode: couponCode ?? this.couponCode,
       coinReward: coinReward ?? this.coinReward,

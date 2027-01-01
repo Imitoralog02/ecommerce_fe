@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../widgets/online_payment_option.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
-class PaymentMethodsScreen extends StatelessWidget {
+class PaymentMethodsScreen extends ConsumerWidget {
   const PaymentMethodsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     backgroundColor: AppColors.background,
     appBar: AppBar(
       backgroundColor: AppColors.background,
@@ -50,6 +52,26 @@ class PaymentMethodsScreen extends StatelessWidget {
               style: AppTypography.editorialTitle,
             ),
             const SizedBox(height: 14),
+            const OnlinePaymentOption(),
+            const SizedBox(height: 14),
+            _section(
+              child: const ListTile(
+                contentPadding: EdgeInsets.all(16),
+                leading: Icon(
+                  Icons.account_balance_outlined,
+                  color: AppColors.primary,
+                ),
+                title: Text('Liên kết tài khoản ngân hàng'),
+                subtitle: Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Hiện chưa hỗ trợ lưu liên kết tài khoản. Bạn vẫn có thể thanh toán từng đơn trên cổng SePay và xác nhận tại ngân hàng.',
+                    style: TextStyle(height: 1.5),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             _section(
               child: const Column(
                 children: [
@@ -59,8 +81,8 @@ class PaymentMethodsScreen extends StatelessWidget {
                       Icons.credit_card_outlined,
                       color: AppColors.textMuted,
                     ),
-                    title: Text('Thẻ ngân hàng'),
-                    subtitle: Text('Chưa hỗ trợ thanh toán bằng thẻ.'),
+                    title: Text('Thẻ đã lưu'),
+                    subtitle: Text('Chưa hỗ trợ lưu thẻ trong NÉORA.'),
                   ),
                   Divider(height: 1, color: AppColors.cardBorder),
                   ListTile(

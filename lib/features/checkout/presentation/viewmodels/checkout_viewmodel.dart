@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import '../../../payment_methods/di/online_payment_providers.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -121,7 +122,18 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
   void setPayment(PaymentType type) {
     if (state.isProcessing) return;
     if (ref.read(checkoutRepositoryProvider) is RemoteCheckoutRepository &&
-        type != PaymentType.cashOnDelivery) {
+        type != PaymentType.cashOnDelivery &&
+        (type != PaymentType.sepay ||
+            ref
+                    .read(availablePaymentMethodsProvider)
+                    .asData
+                    ?.value
+                    .productionAvailable !=
+                true)) {
+      return;
+    }
+    if (type == PaymentType.sepay &&
+        ref.read(checkoutRepositoryProvider) is! RemoteCheckoutRepository) {
       return;
     }
     state = state.copyWith(paymentType: type);
@@ -368,6 +380,18 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     }
   }
 
+  void _refreshCartAfterOrder(OrderEntity order) {
+    final cart = ref.read(cartViewModelProvider.notifier);
+    // Online PENDING must keep the cart. Only the backend consumes it after payment.
+    if (order.isOnlinePayment) {
+      unawaited(cart.refreshFromServer());
+    } else {
+      unawaited(
+        cart.reconcilePurchasedItems(order.items.map((item) => item.serverId)),
+      );
+    }
+  }
+
   Future<OrderEntity?> resolvePendingOrder() async {
     if (state.isProcessing) return null;
     final repository = ref.read(checkoutRepositoryProvider);
@@ -394,11 +418,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
         );
         return null;
       }
-      unawaited(
-        ref
-            .read(cartViewModelProvider.notifier)
-            .reconcilePurchasedItems(order.items.map((item) => item.serverId)),
-      );
+      _refreshCartAfterOrder(order);
       return order;
     } catch (error) {
       if (ref.mounted) {
@@ -421,6 +441,10 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
     try {
       final checkoutRepository = ref.read(checkoutRepositoryProvider);
       final remote = checkoutRepository is RemoteCheckoutRepository;
+      final checkoutOwner = remote ? checkoutRepository.api.userId : null;
+      final checkoutSession = remote
+          ? checkoutRepository.api.sessionVersion
+          : null;
       if (checkoutRepository is RemoteCheckoutRepository) {
         final recovered = await checkoutRepository.recoverPendingOrder();
         if (recovered != null) {
@@ -434,13 +458,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
             );
             return null;
           }
-          unawaited(
-            ref
-                .read(cartViewModelProvider.notifier)
-                .reconcilePurchasedItems(
-                  recovered.items.map((item) => item.serverId),
-                ),
-          );
+          _refreshCartAfterOrder(recovered);
           return recovered;
         }
       }
@@ -475,13 +493,33 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
       final addresses = remote && addressRepository is RemoteAddressRepository
           ? await addressRepository.refresh()
           : addressRepository.load();
-      if (remote && state.paymentType != PaymentType.cashOnDelivery) {
+      if (remote &&
+          state.paymentType != PaymentType.cashOnDelivery &&
+          state.paymentType != PaymentType.sepay) {
         throw const PlaceOrderException(PlaceOrderFailure.paymentUnavailable);
+      }
+      if (remote && state.paymentType == PaymentType.sepay) {
+        final available = await ref
+            .read(onlinePaymentRepositoryProvider)!
+            .methods();
+        if (!ref.mounted) return null;
+        if (!available.productionAvailable) {
+          ref.invalidate(availablePaymentMethodsProvider);
+          throw const ApiException(
+            503,
+            'Thanh toán SePay chưa sẵn sàng. Vui lòng chọn COD hoặc thử lại sau.',
+          );
+        }
       }
       final paymentMethods = ref.read(paymentMethodsViewModelProvider);
       final selectedCard =
           paymentMethods.cards.where((card) => card.isDefault).firstOrNull ??
           paymentMethods.cards.firstOrNull;
+      if (remote &&
+          (checkoutOwner != checkoutRepository.api.userId ||
+              checkoutSession != checkoutRepository.api.sessionVersion)) {
+        throw const ApiException(401, 'Phiên đăng nhập đã thay đổi.');
+      }
       final order = await ref.read(placeOrderUseCaseProvider)(
         cart: CartSnapshot(
           items: selectedItems,
@@ -524,13 +562,7 @@ class CheckoutViewModel extends Notifier<CheckoutState> {
             .removePurchasedItems(order.items);
       } else {
         ref.read(orderViewModelProvider.notifier).refresh();
-        unawaited(
-          ref
-              .read(cartViewModelProvider.notifier)
-              .reconcilePurchasedItems(
-                order.items.map((item) => item.serverId),
-              ),
-        );
+        _refreshCartAfterOrder(order);
       }
       return order;
     } on PlaceOrderException catch (error) {

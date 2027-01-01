@@ -1,6 +1,13 @@
 # NÉORA — ứng dụng mua sắm thời trang
 
-NÉORA là ứng dụng thương mại thời trang được xây dựng bằng Flutter. Đăng nhập, catalog, giỏ hàng, địa chỉ, wishlist, đặt COD, lịch sử đơn, thông báo, ảnh, đánh giá, đổi trả và ticket hỗ trợ đã gọi backend qua API Gateway. Admin có thể quản lý banner, ảnh catalog, quyền nhân viên và gửi thông báo trong app. Một số tính năng vẫn là demo; chưa có cổng thanh toán điện tử hay chuyển tiền hoàn tự động.
+NÉORA là ứng dụng thương mại thời trang được xây dựng bằng Flutter. Đăng nhập, catalog, giỏ hàng, địa chỉ, wishlist, đặt COD, lịch sử đơn, thông báo, ảnh, đánh giá, đổi trả và ticket hỗ trợ đã gọi backend qua API Gateway. Admin có thể quản lý banner, ảnh catalog, quyền nhân viên và gửi thông báo trong app. Một số tính năng vẫn là demo; chưa có thu tiền online production hay chuyển tiền hoàn tự động.
+
+Thanh toán online đã có adapter **SePay Production** theo Payment service: tạo
+đơn `SEPAY`, mở cổng thanh toán và xác minh trạng thái backend. Đặt đơn mới không
+có lựa chọn sandbox; lịch sử thử nghiệm cũ giữ nguyên. Backend đã bật Production;
+còn cần đồng bộ khóa IPN mới trên SePay LIVE và nghiệm thu giao dịch thật.
+Chưa có liên kết tài khoản người mua hoặc deeplink ngân hàng trực tiếp. Xem
+[hướng dẫn online payment](docs/online-payment.md).
 
 Icon và màn khởi động dùng logo chữ N của NÉORA, tông xanh ô liu/kem. Logo nguồn,
 prompt tạo ảnh và cách xuất lại icon/splash nằm trong [hướng dẫn branding](tools/branding/README.md).

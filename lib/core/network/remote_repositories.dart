@@ -813,10 +813,16 @@ class RemoteCheckoutRepository implements CheckoutRepository {
 
   @override
   Future<OrderEntity> placeOrder(CheckoutRequest request) async {
-    if (request.selection.paymentType != PaymentType.cashOnDelivery) {
-      throw const ApiException(400, 'Hiện chỉ hỗ trợ COD');
+    final requestOwner = api.userId;
+    final requestSession = api.sessionVersion;
+    if (request.selection.paymentType != PaymentType.cashOnDelivery &&
+        request.selection.paymentType != PaymentType.sepay) {
+      throw const ApiException(400, 'Chỉ hỗ trợ COD hoặc SePay');
     }
     final recovered = await resolvePendingOrder();
+    if (requestOwner != api.userId || requestSession != api.sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
     if (recovered != null) return recovered;
     final owner = api.userId;
     if (owner == null) {
@@ -842,6 +848,9 @@ class RemoteCheckoutRepository implements CheckoutRepository {
       );
     }
     await cart.settle();
+    if (owner != api.userId || requestSession != api.sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
     final expectedCartItems =
         request.items
             .map(
@@ -855,7 +864,9 @@ class RemoteCheckoutRepository implements CheckoutRepository {
           ..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
     final body = <String, Object?>{
       'shippingType': request.selection.shippingType.name.toUpperCase(),
-      'paymentType': 'CASH_ON_DELIVERY',
+      'paymentType': request.selection.paymentType == PaymentType.sepay
+          ? 'SEPAY'
+          : 'CASH_ON_DELIVERY',
       'recipientName': request.address.recipientName,
       'phone': request.address.phoneNumber,
       'addressLine': request.address.fullAddress,
@@ -871,6 +882,9 @@ class RemoteCheckoutRepository implements CheckoutRepository {
       fingerprint: fingerprint,
     );
     await pendingStore.write(owner, pending);
+    if (owner != api.userId || requestSession != api.sessionVersion) {
+      throw const ApiException(401, 'Phiên đăng nhập đã thay đổi');
+    }
     final result = await api.post(
       '/orders',
       body,
@@ -880,7 +894,9 @@ class RemoteCheckoutRepository implements CheckoutRepository {
     await pendingStore.write(owner, null);
     for (
       var attempt = 0;
-      attempt < 5 && order.status == OrderStatus.pendingConfirmation;
+      attempt < 5 &&
+          order.status == OrderStatus.pendingConfirmation &&
+          (!order.isOnlinePayment || order.inventoryState != 'RESERVED');
       attempt++
     ) {
       await Future<void>.delayed(const Duration(seconds: 2));

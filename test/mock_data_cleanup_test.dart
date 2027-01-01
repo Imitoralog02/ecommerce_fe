@@ -6,6 +6,7 @@ import 'package:ecommerce_fe/features/payment_methods/presentation/views/payment
 import 'package:ecommerce_fe/features/search/data/repositories/mock_search_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _legacySearches = [
@@ -148,17 +149,20 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.lightTheme,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(config.scale)),
-              child: child!,
+          ProviderScope(
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(config.scale)),
+                child: child!,
+              ),
+              home: const PaymentMethodsScreen(),
             ),
-            home: const PaymentMethodsScreen(),
           ),
         );
+        await tester.pumpAndSettle();
         expect(find.text('Thanh toán khi nhận hàng (COD)'), findsOneWidget);
         expect(find.text('THÊM THẺ THANH TOÁN'), findsNothing);
         expect(find.textContaining('4242'), findsNothing);

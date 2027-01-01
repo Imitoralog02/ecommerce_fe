@@ -38,6 +38,8 @@ import 'features/history/di/history_providers.dart';
 import 'features/notifications/di/notification_providers.dart';
 import 'features/payment_methods/data/repositories/mock_payment_methods_repository.dart';
 import 'features/payment_methods/di/payment_methods_providers.dart';
+import 'features/payment_methods/di/online_payment_providers.dart';
+import 'features/payment_methods/data/payment_attempt_store.dart';
 import 'features/returns/data/repositories/mock_return_repository.dart';
 import 'features/returns/di/return_providers.dart';
 import 'features/returns/di/return_api_providers.dart';
@@ -119,6 +121,9 @@ Future<void> main() async {
         ),
         paymentMethodsRepositoryProvider.overrideWithValue(
           MockPaymentMethodsRepository(demoStore),
+        ),
+        paymentAttemptStoreProvider.overrideWithValue(
+          PreferencesPaymentAttemptStore(preferences),
         ),
         returnRepositoryProvider.overrideWithValue(
           MockReturnRepository(demoStore),
